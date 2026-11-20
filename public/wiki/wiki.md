@@ -3,8 +3,8 @@ source: craft
 document: KERNEL · Wiki
 blockId: c766b207-f3e8-7a29-9b21-a3c784937fb6
 craftUrl: craftdocs://open?spaceId=0e92e3e6-8f0c-04b9-a009-64c691c75f28&blockId=c766b207-f3e8-7a29-9b21-a3c784937fb6
-modified: 2026-11-20T05:40:00-06:00
-synced: 2026-11-20T05:40:00-06:00
+modified: 2026-11-20T06:10:00-06:00
+synced: 2026-11-20T06:10:00-06:00
 ---
 
 Fuente única del diseño junto con el GDD. Actualizado 2026-11-20.
@@ -719,9 +719,9 @@ Prompt 21 (Claude), 2026-11-20. Pedido de Jefté: en celular era difícil jugar 
 | Qué | Cómo |
 | --- | --- |
 | Pulgar izquierdo | mueve; la palanca aparece donde tocas (mitad izquierda) |
-| Apuntado y disparo | opcional: automáticos al enemigo visible más cercano, en el alcance del arma (disco 620, katana 260, escopeta 380, riel 720); marca lima sobre el objetivo |
-| Pulgar derecho | arrastrar el mando rosa apunta y dispara (si activas el automático, solo corrige la puntería); Salto, PEM y Usar |
-| Ajuste | Pausa → Apuntado y disparo automáticos (apagado por defecto desde el prompt 23) |
+| Apuntado y disparo | Apuntado asistido (activo por defecto en celular, prompt 26): la mira se pega al enemigo visible más cercano, o al más cercano a la dirección en que arrastras; marca lima sobre el objetivo. Disparo automático (opcional, apagado): dispara solo dentro del alcance del arma (disco 620, katana 260, escopeta 380, riel 720) |
+| Pulgar derecho | mantener el mando rosa sin moverlo dispara al objetivo asistido; arrastrarlo elige otro enemigo en esa dirección (cono de ±35°); Salto, PEM y Usar |
+| Ajuste | Pausa → Apuntado asistido (activo por defecto) y Disparo automático (apagado por defecto) |
 | Cámara | se acerca hasta 1.8× y sigue al jugador; el minimapa y los avisos quedan fijos en pantalla |
 | Flechas en el borde | enemigos fuera de vista (rosa; jefe naranja) y puertas abiertas (cian) |
 | Piso | cuadrícula al 40 % y sin puntos; balas enemigas 1.4× más grandes con borde oscuro |
@@ -832,5 +832,7 @@ Los 7 pendientes del 2026-11-20 quedaron como Propuesta de diseño (pendiente de
 - Prompt 22 (Claude) · Tutorial interactivo de 8 pasos, versión escritorio y versión táctil; botón Tutorial en el inicio y Repetir tutorial en la pausa.
 - Prompt 23 (Claude) · Dificultad Fácil / Medio / Difícil; apuntado automático apagado por defecto; menú de pausa táctil en dos columnas con botones de 44 px y casillas neón; las ventanas de la portada ocupan toda la pantalla en celular.
 - Prompt 24 (Claude) · Ranuras 1 arma · 2 PEM · 3 power-up (teclas y toques), 4 power-ups ligados al calor, tutorial en dos partes (6 pasos + consejos de mecánica la primera vez que pasa algo).
+- Prompt 25 (Claude) · Miniaturas OG 1200×630 con la composición de cvltmag, SEO y archivos para IAs (robots.txt, sitemap.xml, llms.txt, JSON-LD, wiki.md como alternativa Markdown), pie con «2026 • Jefté Montenegro • ISNOM AI Labs» y portada móvil rediseñada.
+- Prompt 26 (Claude) · Apuntado asistido en celular activo por defecto, separado del disparo automático (apagado): mantener el mando rosa dispara al objetivo y arrastrarlo elige otro enemigo en esa dirección. Pie con solo la cita Josué 1:9 · NTV enlazada a BibleGateway.
 - Antes: pasada grande (Ripperdoc con NPC y stats, escudo del Aegis rompible, 8 pisos en 4 sectores con sus jefes, mejoras Mk II/III con mods, cosméticos y vestidor), prompt 15 (trampas por sector, precios de Ripperdoc +15 % por piso con Backup en 60, Rootkit con 60 de vida, sala NULLWALL, Q/E para armas y PEM en C) y prompt 16 (F para interactuar y teclas visibles en desktop).
 - Falta probar en iPhone físico: «Agregar a inicio» y 60 fps.
