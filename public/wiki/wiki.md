@@ -3,8 +3,8 @@ source: craft
 document: KERNEL · Wiki
 blockId: c766b207-f3e8-7a29-9b21-a3c784937fb6
 craftUrl: craftdocs://open?spaceId=0e92e3e6-8f0c-04b9-a009-64c691c75f28&blockId=c766b207-f3e8-7a29-9b21-a3c784937fb6
-modified: 2026-11-20T05:00:00-06:00
-synced: 2026-11-20T05:00:00-06:00
+modified: 2026-11-20T05:40:00-06:00
+synced: 2026-11-20T05:40:00-06:00
 ---
 
 Fuente única del diseño junto con el GDD. Actualizado 2026-11-20.
@@ -730,18 +730,16 @@ El Rootkit solo se apunta a menos de 180 px (o con la Córnea táctica).
 
 ### Tutorial — En código
 
-Prompt 22 (Claude), 2026-11-20. Interactivo: cada paso se completa haciendo la acción. Sale solo en la primera partida; se repite con el botón Tutorial del inicio o con Pausa → Repetir tutorial; se puede saltar. Hay una versión de escritorio (teclas y mouse) y otra táctil (palanca, SALTO, apuntado automático).
+Prompts 22 y 24 (Claude), 2026-11-20. Dos partes. (1) Lo básico, interactivo: cada paso se completa haciendo la acción; sale en la primera partida, se repite con el botón Tutorial del inicio o Pausa → Repetir tutorial, y se puede saltar. (2) Consejos de mecánica: salen una sola vez, la primera vez que pasa algo (Overclock a 50 °C, sobrecalentarte, tu power-up, el primer cofre, la Ripperdoc, la grieta NULLWALL, el primer jefe, el último corazón); se apagan en Pausa → Consejos de juego. Hay textos de escritorio y de celular.
 
 | # | Paso | Se completa al |
 | --- | --- | --- |
 | 1 | Moverte | moverte un poco (WASD o la palanca izquierda) |
 | 2 | Salto | hacer blink (Espacio / clic derecho, o SALTO) |
 | 3 | Puertas | cruzar a otra sala caminando |
-| 4 | Combate | eliminar un enemigo (mouse, o disparo automático) |
-| 5 | Calor y Overclock | limpiar la sala o a los 10 s |
-| 6 | Recoger | a los 6 s |
-| 7 | Armas, inventario y PEM | a los 8 s |
-| 8 | Listo | a los 6 s |
+| 4 | Combate | eliminar un enemigo |
+| 5 | Ranuras 1 · 2 · 3 | usar PEM (2) o tu power-up (3) |
+| 6 | Listo | a los 5 s; después vienen los consejos |
 
 ### Pantalla completa — Aprobado, en implementación
 
@@ -761,14 +759,33 @@ Prompt 15, 2026-11-20.
 | Apuntar | Mouse |
 | Disparar | Clic izquierdo |
 | Blink / dash | Clic derecho o Espacio |
-| Cambiar arma | 1–4, rueda, Q / E |
+| Cambiar arma | 1 (cicla), rueda, Q / E |
 | Interactuar | F |
 | Inventario / baúl | Tab |
 | Mapa | M |
 | Pausar | Esc |
-| PEM | C (adaptación; antes Q) |
+| PEM | 2 o C |
 
 Ya coincidían: WASD, mouse, clic izquierdo, clic derecho o Espacio, rueda, F, Esc. Cambios: **1–4** (hoy 1–3; el slot 4 vacío no inventa un 4.º espacio de inventario), **Q/E** ciclan armas (hoy Q es PEM y E abre el inventario), **Tab** abre el baúl, **M** abre el mapa. El PEM, que el esquema objetivo no asignaba, se mueve a **C**. Se quedan R y ?.
+
+### Ranuras 1 · 2 · 3 y power-ups — En código
+
+Prompt 24 (Claude), 2026-11-20. Idea de Jefté: 1 es el arma; 2 y 3 son poderes. En escritorio con las teclas; en celular, la tira de abajo muestra las tres ranuras y se activan con un toque.
+
+| Ranura | Tecla | Celular | Qué hace |
+| --- | --- | --- | --- |
+| 1 · Arma | 1 (también Q/E y rueda) | toque = siguiente arma, deslizar = ciclar | cambia entre tus armas |
+| 2 · PEM | 2 (o C) | toque | borra las balas cercanas; 2 cargas |
+| 3 · Power-up | 3 | toque | usa el consumible que traigas; se gasta |
+
+Power-ups (solo cabe uno; cada partida empieza con uno al azar; salen de cofres comunes al 40 % si la ranura está vacía y de cofres raros al 25 %; si la ranura está llena, +10 CR):
+
+| Power-up | Efecto |
+| --- | --- |
+| Purga térmica | −40 °C al instante; si estabas ventilando y bajas de 54 °C, terminas de ventilar |
+| Sobrecarga | Overclock 6 s aunque estés frío |
+| Escudo de datos | +1 de blindaje (máximo 3): absorbe el siguiente golpe |
+| Dron centinela | orbita 8 s y dispara cada 0.35 s al enemigo más cercano (alcance 560) |
 
 ### Teclas visibles en desktop — Aprobado, en implementación
 
@@ -814,5 +831,6 @@ Los 7 pendientes del 2026-11-20 quedaron como Propuesta de diseño (pendiente de
 - Prompt 21 (Claude) · Móvil jugable: apuntado y disparo automáticos, palanca flotante más grande, cámara que sigue al jugador con flechas a enemigos y puertas, piso más limpio y balas enemigas más visibles. Tipografía IBM Plex Mono en todo el juego (salvo los logotipos).
 - Prompt 22 (Claude) · Tutorial interactivo de 8 pasos, versión escritorio y versión táctil; botón Tutorial en el inicio y Repetir tutorial en la pausa.
 - Prompt 23 (Claude) · Dificultad Fácil / Medio / Difícil; apuntado automático apagado por defecto; menú de pausa táctil en dos columnas con botones de 44 px y casillas neón; las ventanas de la portada ocupan toda la pantalla en celular.
+- Prompt 24 (Claude) · Ranuras 1 arma · 2 PEM · 3 power-up (teclas y toques), 4 power-ups ligados al calor, tutorial en dos partes (6 pasos + consejos de mecánica la primera vez que pasa algo).
 - Antes: pasada grande (Ripperdoc con NPC y stats, escudo del Aegis rompible, 8 pisos en 4 sectores con sus jefes, mejoras Mk II/III con mods, cosméticos y vestidor), prompt 15 (trampas por sector, precios de Ripperdoc +15 % por piso con Backup en 60, Rootkit con 60 de vida, sala NULLWALL, Q/E para armas y PEM en C) y prompt 16 (F para interactuar y teclas visibles en desktop).
 - Falta probar en iPhone físico: «Agregar a inicio» y 60 fps.
