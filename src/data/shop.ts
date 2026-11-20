@@ -60,16 +60,22 @@ export const shopNames = {
   stash: "Ampliar baúl",
   backup: "Backup de conciencia",
 } as const;
+// Prompt 36: floor events and endless modifiers scale every clinic price (set by the Game).
+let priceScale = 1;
+export function setShopPriceScale(scale: number) { priceScale = scale > 0 ? scale : 1; }
+const scaled = (price: number) => price <= 0 ? 0 : Math.max(1, Math.round(price * priceScale));
+export const shopBackupPrice = (floor: number) => scaled(RIPPERDOC_PRICES.price("backup", floor));
+export const shopStashPrice = () => scaled(SHOP_TUNING.stashPrice);
 export function shopStockPrice(item: string, floor: number) {
-  if (item === shopNames.repair) return RIPPERDOC_PRICES.price("heal", floor);
-  if (implants.includes(item)) return RIPPERDOC_PRICES.price("implant", floor);
-  return SHOP_TUNING.stockPrice;
+  if (item === shopNames.repair) return scaled(RIPPERDOC_PRICES.price("heal", floor));
+  if (implants.includes(item)) return scaled(RIPPERDOC_PRICES.price("implant", floor));
+  return scaled(SHOP_TUNING.stockPrice);
 }
 export function shopUpgradePrice(next: 2 | 3, floor: number) {
-  return RIPPERDOC_PRICES.price(next === 2 ? "mk2" : "mk3", floor);
+  return scaled(RIPPERDOC_PRICES.price(next === 2 ? "mk2" : "mk3", floor));
 }
 export function shopRerollPrice(state: Pick<ShopState, "freeReroll" | "level">) {
-  return state.freeReroll ? 0 : RIPPERDOC_PRICES.price("reroll", state.level);
+  return state.freeReroll ? 0 : scaled(RIPPERDOC_PRICES.price("reroll", state.level));
 }
 export const markName = (mk: ShopState["mk"]) => ["Mk I", "Mk II", "Mk III"][mk - 1];
 export const statNumber = (value: number) =>
@@ -255,12 +261,12 @@ export function shopOffers(state: ShopState): ShopOffer[] {
   const offers: ShopOffer[] = [
     ...stock,
     {
-      id: "stash", name: shopNames.stash, icon: shopNames.stash, price: SHOP_TUNING.stashPrice, rarity: "común",
+      id: "stash", name: shopNames.stash, icon: shopNames.stash, price: shopStashPrice(), rarity: "común",
       stats: [`+${SHOP_TUNING.stashSlots} espacio de almacenamiento`], flavor: "Un bolsillo más para piezas de repuesto.",
       comparisons: [comparison("Espacios de baúl", state.stashCapacity, state.stashCapacity + SHOP_TUNING.stashSlots)],
     },
     {
-      id: "backup", name: shopNames.backup, icon: shopNames.backup, price: RIPPERDOC_PRICES.price("backup", state.level), rarity: "raro",
+      id: "backup", name: shopNames.backup, icon: shopNames.backup, price: shopBackupPrice(state.level), rarity: "raro",
       status: state.hasBackup ? "INSTALADO" : undefined,
       stats: [
         `Revive en el sitio con ${PROGRESSION.reviveHearts} corazones y ${SHOP_TUNING.backupHeat} °C`,

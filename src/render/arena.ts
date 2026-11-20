@@ -15,7 +15,9 @@ import {
   roomNames,
   SECTOR_PALETTES, BOSS_NAMES, CHEST_TUNING, NULLWALL_ROOM, AEGIS_SHIELD, PROGRESSION,
 } from "../data/catalog";
-export const MINIMAP_LAYOUT = { left: W - 145, bottom: 120, cell: 15, marker: 4 };
+import { drawMinimap } from "./minimap";
+// The minimap box lives in ./minimap (it is sized per floor every frame); re-exported for old imports.
+export { MINIMAP_LAYOUT } from "./minimap";
 const movementKeys = MOVEMENT_ACTIONS.flatMap((action) => bindingLabels(action).slice(0, 1)).join(" ");
 const jumpKey = bindingLabels("blink")[0];
 const interactKey = bindingLabels("interact")[0];
@@ -99,7 +101,7 @@ export function arena(
   };
   c.save();
   const palette = SECTOR_PALETTES[g.sector.palette];
-  const dark = g.roomTrap?.kind === "glitch";
+  const dark = g.roomTrap?.kind === "glitch" || (g.runMods.darkRooms && g.room.type === "combat" && !g.room.clear);
   const touch = control === "tactil";
   setVfxQuality(touch);
   // Touch and desktop Modo grande draw the floor past the arena so the screen edges are never empty.
@@ -401,6 +403,8 @@ export function arena(
   }
   if (g.weapon === 3 && g.railCharge > 0) drawRailCharge(c, g.p, g.aim, g.railCharge);
   drawFxV2(c, g);
+  // Audit: darkness goes under the objective text drawn by drawFront, so it stays readable.
+  if (dark) drawRoomDarkness(c, g.p);
   for (const encounter of g.encounters) encounter.drawFront?.(c, g, touch);
   for (const f of g.fx) {
     if (f.type !== "shield-line") continue;
@@ -409,10 +413,7 @@ export function arena(
     line(f.x, f.y, f.x + Math.cos(a) * 6, f.y + Math.sin(a) * 6, f.color, 2);
   }
   c.globalAlpha = 1;
-  if (dark) {
-    drawRoomDarkness(c, g.p);
-    drawShotsV2(c, g, "foe");
-  }
+  if (dark) drawShotsV2(c, g, "foe");
   c.restore();
   if (hud) c.setTransform(hud.scale, 0, 0, hud.scale, hud.x, hud.y);
   const boss = g.foes.find((f) => f.k === "boss" && f.hp > 0);
@@ -421,45 +422,7 @@ export function arena(
     rect(W * 0.27, 44, (W * 0.46 * boss.hp) / boss.max, 5, pink);
     label(BOSS_NAMES[g.bossId], W / 2, 35, pink);
   }
-  if (showMap) {
-    // Las conexiones se dibujan debajo de los marcadores de sala.
-    const rooms = g.visibleRooms,
-      map = MINIMAP_LAYOUT,
-      minX = Math.min(...rooms.map((r) => r.x)),
-      maxY = Math.max(...rooms.map((r) => r.y));
-    const pos = (r: { x: number; y: number }) => [
-      map.left + (r.x - minX) * map.cell,
-      map.bottom + (r.y - maxY) * map.cell,
-    ];
-    for (const r of rooms) {
-      const [x, y] = pos(r);
-      for (const next of rooms)
-        if (Math.abs(r.x - next.x) + Math.abs(r.y - next.y) === 1) {
-          const [u, v] = pos(next);
-          line(x, y, u, v, "#45616e", 2);
-        }
-    }
-    for (const r of rooms) {
-      const [x, y] = pos(r);
-      rect(
-        x - map.marker,
-        y - map.marker,
-        map.marker * 2,
-        map.marker * 2,
-        r === g.room
-          ? palette.accent
-          : r.type === "boss"
-            ? pink
-            : r.type === "vault" ? "#ffbb55" : r.type === "chest"
-              ? lime
-              : r.type === "clinic"
-                ? "#c385ff"
-                : r.clear
-                  ? "#7595a0"
-                  : "#404957",
-      );
-    }
-  }
+  if (showMap) drawMinimap(c, g, { touch, time: g.time });
   if (g.cosmeticToastTime > 0) label(g.cosmeticToast, W / 2, 108, "#ffc548", 15);
   if (g.noticeTime > 0) label(g.notice, W / 2, 82, "#e7ffff", 18);
 }

@@ -133,5 +133,5 @@ export function drawRoomDarkness(c: CanvasRenderingContext2D, player: Point) {
   light.addColorStop(display.glowStart, "#080e1600");
   light.addColorStop(1, "#080e16");
   c.fillStyle = light;
-  c.fillRect(0, 0, W, H);
+  c.fillRect(-W, -H, W * 3, H * 3); // also covers the floor drawn past the walls on touch
 }

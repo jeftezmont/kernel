@@ -1,0 +1,72 @@
+/* Prompt 37 · Full floor map dialog ("mapa"). */
+.card--mapa.has-bar { width: min(920px, 100%); height: min(620px, 100%); }
+.card--mapa .card-body {
+  display: grid; grid-template-columns: minmax(0, 1fr) 190px; grid-template-rows: auto minmax(0, 1fr);
+  gap: 10px 16px; overflow: hidden; padding: 12px 18px 16px;
+}
+.card--mapa .card-body > * { max-width: none; margin: 0; }
+.card.card--mapa .map-meta {
+  grid-column: 1 / -1; margin: 0; font: 600 12px/1.4 var(--mono); letter-spacing: .4px; color: #9bb6c2;
+}
+.card.card--mapa .map-meta b { color: #e6f4f7; }
+.card--mapa .map-stage {
+  position: relative; min-height: 0; min-width: 0;
+  border: 1px solid #1e303a; background: radial-gradient(circle at 50% 40%, #0d1a23 0%, #070c12 75%);
+}
+.card--mapa .map-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.card--mapa .map-legend { min-height: 0; overflow: auto; display: grid; align-content: start; gap: 10px; }
+.card--mapa .map-legend ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.card--mapa .map-legend ul + ul { padding-top: 8px; border-top: 1px solid #1e303a; }
+.card--mapa .map-legend li {
+  display: flex; align-items: center; gap: 8px; font: 500 12px/1.2 var(--mono); color: #c8d4dd;
+}
+.card--mapa .map-ico { flex: none; width: 30px; height: 22px; display: block; }
+.card--mapa .map-route {
+  flex: none; width: 30px; height: 4px; margin: 9px 0; border-radius: 2px; background: var(--route);
+}
+
+@media (max-width: 600px) {
+  .card--mapa .card-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  .card--mapa .map-legend { max-height: 32vh; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+}
+/* Touch landscape (e.g. 740×360): the card fills the screen, so keep the legend narrow and dense. */
+@media (pointer: coarse) {
+  .card--mapa .card-body {
+    grid-template-columns: minmax(0, 1fr) 160px; gap: 6px 12px;
+    padding: 8px max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+  .card.card--mapa .map-meta { font-size: 11px; }
+  .card--mapa .map-legend { gap: 6px; }
+  .card--mapa .map-legend ul { gap: 2px; }
+  .card--mapa .map-legend ul + ul { padding-top: 5px; }
+  .card--mapa .map-legend li { font-size: 11px; gap: 6px; }
+  .card--mapa .map-ico { width: 26px; height: 18px; }
+}
+@media (pointer: coarse) and (orientation: portrait) {
+  .card--mapa .card-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  .card--mapa .map-legend { max-height: 30vh; grid-template-columns: 1fr 1fr; }
+}
+
+/* Prompt 36 · Floor event line + endless modifier pick */
+.card .map-meta span.run-event { display: inline-block; margin: 4px 0 0; }
+.run-event, .endless-active { margin: 0 0 10px; font-size: 12px; line-height: 1.5; color: #9fb4c2; }
+.run-event b { color: #ffcf5c; letter-spacing: .08em; margin-right: 6px; }
+.endless-active { color: #ff8fb0; }
+.endless-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.endless-card { position: relative; display: grid; gap: 6px; align-content: start; min-height: 150px; padding: 14px 12px 12px;
+  text-align: left; font: inherit; color: #dff6ff; background: rgba(9, 16, 24, .92); border: 1px solid #2b4656; border-radius: 6px; cursor: pointer; }
+.endless-card:hover, .endless-card:focus-visible { border-color: #53f8ed; outline: none; box-shadow: 0 0 0 1px #53f8ed inset; }
+.endless-card kbd { position: absolute; top: 8px; right: 8px; min-width: 20px; padding: 1px 5px; text-align: center; font: inherit; font-size: 11px; color: #53f8ed; border: 1px solid #2b4656; border-radius: 3px; }
+.card.card--endless-pick.has-bar { width: min(780px, 100%); }
+.card--endless-pick .card-body > * { max-width: none; }
+.endless-card small { font-size: 10px; letter-spacing: .12em; color: #a8ff35; }
+.endless-card b { font-size: 14px; letter-spacing: .06em; padding-right: 26px; }
+.endless-card span { font-size: 12px; line-height: 1.45; color: #9fb4c2; }
+.endless-card em { margin-top: auto; font-style: normal; font-size: 11px; color: #ff537f; }
+@media (max-width: 700px), (pointer: coarse) and (orientation: portrait) {
+  .endless-cards { grid-template-columns: 1fr; }
+  .endless-card { min-height: 0; }
+}
+@media (pointer: coarse) { .endless-card kbd { display: none; } }
+/* A global canvas rule positions canvases absolutely; legend icons must stay in the flow. */
+.card.card--mapa canvas.map-ico { position: static; inset: auto; }

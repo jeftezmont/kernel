@@ -19,7 +19,7 @@ export const INPUT_BINDINGS = {
     menuSlot2: { description: "Elegir arma en el inventario", keys: [{ code: "Digit2" }] },
     menuSlot3: { description: "Elegir arma en el inventario", keys: [{ code: "Digit3" }] },
     inventory: { description: "Abrir inventario y baúl", keys: [{ code: "Tab", shift: false }] },
-    minimap: { description: "Mostrar u ocultar el mapa", keys: [{ code: "KeyM" }] },
+    minimap: { description: "Abrir el mapa del piso", keys: [{ code: "KeyM" }] },
     largeMode: { description: "Modo grande", keys: [{ code: "KeyG" }] },
     fullscreen: { description: "Pantalla completa", keys: [{ code: "F11" }] },
     pause: { description: "Pausar / cerrar menú", keys: [{ code: "Escape" }] },

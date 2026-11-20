@@ -1,8 +1,14 @@
-import { H, ROOM_TEMPLATES, TRAP_TUNING, W, sectorAt } from "../data/catalog";
+import { H, ROOM_TEMPLATES, SECTORS, TRAP_TUNING, W, sectorAt } from "../data/catalog";
+import { FLOOR_GEN, SECTOR_ROOM_TEMPLATES, SECTOR_TEMPLATE_SETS, type SectorRoomTemplate } from "../data/sectorRooms";
 import type { Point } from "../game/battle";
 import type { Box, Room } from "./floor";
 
-export type RoomTemplate = keyof typeof ROOM_TEMPLATES.cover;
+export type GenericRoomTemplate = keyof typeof ROOM_TEMPLATES.cover;
+export type RoomTemplate = GenericRoomTemplate | SectorRoomTemplate;
+const coverOf = (template: RoomTemplate): readonly Box[] =>
+  template in SECTOR_ROOM_TEMPLATES
+    ? SECTOR_ROOM_TEMPLATES[template as SectorRoomTemplate]
+    : ROOM_TEMPLATES.cover[template as GenericRoomTemplate];
 type Axis = "x" | "y";
 export type StreamLane = { area: Box; axis: Axis; direction: number };
 export type RoomTrapLayout =
@@ -70,20 +76,27 @@ function rollTrap(room: Room, sector: ReturnType<typeof sectorAt>, random: () =>
   return { kind, points: [first, ...separated.slice(0, traps.mines.count - 1)] };
 }
 
+// Combat rooms must come in path order (floor-1 trap grace uses the index).
 export function furnishCombatRooms(rooms: Room[], level: number, random: () => number) {
-  const templates = Object.keys(ROOM_TEMPLATES.cover) as RoomTemplate[];
+  const templates = Object.keys(ROOM_TEMPLATES.cover) as GenericRoomTemplate[];
   const firstHalf = level % 2 === 1;
   const group = ROOM_TEMPLATES.templatesPerHalf;
-  // Give each floor three complementary templates so every sector shows all six.
+  // Generic templates: three complementary ones per floor so every sector still shows all six.
   const core = firstHalf ? templates.slice(0, group) : templates.slice(group);
   const extra = firstHalf ? templates.slice(group) : templates.slice(0, group);
   const combat = rooms.filter((room) => room.type === "combat");
-  const choices = shuffled([...core, ...shuffled(extra, random).slice(0, combat.length - core.length)], random);
   const sector = sectorAt(level);
+  // Prompt 37 · At least ~60 % of the rooms use the sector's own geometry.
+  const own = SECTOR_TEMPLATE_SETS[SECTORS.indexOf(sector)] ?? [];
+  const ownCount = Math.min(combat.length, Math.ceil(combat.length * FLOOR_GEN.sectorTemplateShare));
+  const ownPicks: RoomTemplate[] = [];
+  while (ownPicks.length < ownCount && own.length) ownPicks.push(...shuffled([...own], random));
+  const generic = shuffled([...shuffled(core, random), ...shuffled(extra, random)].slice(0, combat.length - ownCount), random);
+  const choices = shuffled([...ownPicks.slice(0, ownCount), ...generic], random);
   combat.forEach((room, index) => {
-    const template = choices[index];
+    const template = choices[index] ?? "open";
     room.template = template;
-    room.cover = ROOM_TEMPLATES.cover[template].map((box) => ({ ...box }));
+    room.cover = coverOf(template).map((box) => ({ ...box }));
     if ((level >= traps.regularFloor || index >= traps.earlySafeRooms) && random() < traps.spawnChance) {
       room.trap = rollTrap(room, sector, random);
     }

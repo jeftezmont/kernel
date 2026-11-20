@@ -1122,9 +1122,21 @@ body.desktop-large.playing.desktop-fullscreen #desktop-minimap,
 body.desktop-large.playing #desktop-minimap {
   top: max(40px, 4.5%);
 }
-/* La tira de acciones queda arriba de la pared y de los marcos de puerta. */
+/* La tira de acciones va en la esquina inferior izquierda: centrada tapaba la puerta de abajo
+   y su letrero. Atenuada hasta que el cursor pasa encima. */
 body.desktop-large.playing[data-control="raton"] #mouse-actions {
-  bottom: 5.5%;
+  left: 1.6%;
+  bottom: 8.5%; /* justo encima del rótulo «PISO · SALA» del lienzo */
+  max-width: 46%;
+  transform: none;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+body.desktop-large.playing[data-control="raton"] #mouse-actions:is(:hover, :focus-within) {
+  opacity: 1;
+}
+body.desktop-large.playing[data-control="raton"] #mouse-actions .habilidades {
+  justify-content: flex-start;
 }
 /* Las teclas de pantalla ya viven en los botones de arriba; la franja inferior solo deja los FPS. */
 body.desktop-large.playing #desktop-display-keys,

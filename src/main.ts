@@ -25,6 +25,7 @@ import {
   bindingHeld, bindingLabels, keyCaps, matchesBinding, pressedBindingIds, type KeyAction,
 } from "./game/input";
 import { arena } from "./render/arena";
+import { fullMapHtml, paintFullMap, MINIMAP_AVOID, MINIMAP_LAYOUT } from "./render/minimap";
 import { openLore } from "./render/lore";
 import type { LoreLog } from "./data/lore";
 import { createFullscreenController } from "./game/fullscreen";
@@ -36,7 +37,9 @@ import { FixedClock } from "./game/clock";
 import { readSave, writeSave } from "./game/save";
 import { floorDebug } from "./levels/floor";
 import { openRipperdoc, ripperdocGreeting, ripperdocGoodbye } from "./render/ripperdoc";
-import { shopStockPrice, shopUpgradePrice, type ShopId } from "./data/shop";
+import { shopBackupPrice, shopStashPrice, shopStockPrice, shopUpgradePrice, type ShopId } from "./data/shop";
+import { describeEvent } from "./game/floorEvents";
+import { activeModifiers, describeModifier, endlessScoreMultiplier } from "./game/endless";
 import { openVestidor } from "./render/vestidor";
 import {
   W,
@@ -65,7 +68,6 @@ let g: Game | undefined,
   mode: "title" | "play" | "pause" | "dead" | "clear" | "victory" = "title",
   panel = "",
   crt = true,
-  showMap = true,
   best = 0,
   record = 0,
   prev = 0,
@@ -267,7 +269,7 @@ function hud() {
       ? "PISO " +
         String(g!.level).padStart(2, "0") +
         "  /  " +
-        roomNames[g!.room.type].toUpperCase()
+        (g!.objective || roomNames[g!.room.type].toUpperCase())
       : "SISTEMA EN LÍNEA",
     link: playing
       ? g!.breaching
@@ -390,7 +392,7 @@ function setBehindInert(on: boolean) {
 }
 function close() {
   setBehindInert(false);
-  const restoreFocus = panel === "arsenal" || panel === "shop" || panel === "lore";
+  const restoreFocus = panel === "arsenal" || panel === "shop" || panel === "lore" || panel === "mapa";
   lore?.dispose();
   lore = undefined;
   if (shop) {
@@ -561,7 +563,7 @@ function shopPurchase(game: Game, item: ShopId, choice?: string | number) {
     return { status: game.buyWeaponUpgrade(mod?.id) ? "ok" : "unavailable" } as const;
   }
   if (item === "stash" || item === "backup") {
-    const price = item === "stash" ? SHOP_TUNING.stashPrice : RIPPERDOC_PRICES.price("backup", game.level);
+    const price = item === "stash" ? shopStashPrice() : shopBackupPrice(game.level);
     if (game.credits < price) return { status: "insufficient" } as const;
     const bought = item === "stash" ? game.buyStash() : game.buyBackup();
     return { status: bought ? "ok" : "unavailable" } as const;
@@ -653,6 +655,18 @@ function dialog(type: string, log?: LoreLog) {
       ${g.cosmeticToastTime > 0 ? `<p class="victory-kicker">${g.cosmeticToast}</p>` : ""}
       <div class="progression-actions">${btn("next", `Modo sin fin ${keyCaps("interact")}`, true)}${btn("victory-terminal", "Terminal")}</div>`;
   }
+  // Prompt 36: endless mode. After the kernel falls, every floor starts by choosing one of three
+  // modifiers: each makes the run harder and raises the score multiplier. They stack.
+  if (type === "endless-pick" && g) {
+    const active = activeModifiers(g.endlessState);
+    text = `<h2>MODO SIN FIN · ELIGE UN MODIFICADOR</h2>
+      <p class="run-meta">Piso ${g.level + 1} · cada uno sube la dificultad y tus puntos. Se acumulan.</p>
+      <div class="endless-cards">${g.prepareEndlessOffer().map((m, i) => {
+        const d = describeModifier(m, g!.endlessState);
+        return `<button type="button" class="endless-card" data-action="endless-${m.id}"><kbd>${i + 1}</kbd><small>${d.stackLabel}</small><b>${d.title}</b><span>${d.line}</span><em>${d.scoreLabel}</em></button>`;
+      }).join("")}</div>
+      ${active.length ? `<p class="endless-active">Activos · ${active.map((a) => a.modifier.name + (a.stacks > 1 ? " ×" + a.stacks : "")).join(" · ")}</p>` : ""}`;
+  }
   if (type === "arsenal" && g) {
     const modal = el("modal");
     modal.innerHTML = arsenalDialog(g, coarse.matches);
@@ -665,6 +679,8 @@ function dialog(type: string, log?: LoreLog) {
   if (type === "controls") {
     text = "<h2>CONTROLES</h2>" + controlsReference();
   }
+  // Prompt 37: full floor map (M / "Mapa" button / tap on the minimap).
+  if (type === "mapa" && g) text = fullMapHtml(g);
   if (type === "settings" && (!g || settingsTab === "ajustes"))
     text =
       "<h2>AJUSTES</h2>" +
@@ -694,6 +710,7 @@ function dialog(type: string, log?: LoreLog) {
     text =
       "<h2>PARTIDA EN PAUSA</h2>" +
       `<p class="run-meta">Piso ${g.level} · Dificultad ${DIFFICULTY[g.difficulty].label} · Puntos ${g.score}</p>` +
+      runStatusHtml(g) +
       "<p>Implantes · " + ([...g.mods].map((i) => implants[i]).join(", ") || "Ninguno instalado") + "</p>" +
       btn("back", `Reanudar partida ${keyCaps("pause")}`, true) +
       '<div class="menu-grid">' + btn("tutorial", "Repetir tutorial") + btn("home", "Salir al menú principal") + "</div>";
@@ -724,7 +741,7 @@ function dialog(type: string, log?: LoreLog) {
   const tabs = menuTabs();
   const current = type === "settings" ? (g && settingsTab === "partida" ? "partida" : "ajustes") : type;
   const inFamily = tabs.some(([id]) => id === current);
-  const closable = inFamily || type === "terminal" || type === "run-start";
+  const closable = inFamily || type === "terminal" || type === "run-start" || type === "mapa" || type === "endless-pick";
   const bar = inFamily
     ? '<nav class="card-tabs" aria-label="Menús">' + tabs.map(([id, label], i) =>
         `<button type="button" class="card-tab${id === current ? " is-on" : ""}" data-action="tab-${id}" aria-current="${id === current ? "page" : "false"}"><b>${i + 1}</b>${label}</button>`).join("") + "</nav>"
@@ -736,6 +753,7 @@ function dialog(type: string, log?: LoreLog) {
     (closable ? '<button type="button" class="card-x" data-action="back" aria-label="Cerrar" title="Cerrar (Esc)">✕</button>' : "") +
     '</header><div class="card-body">' + body + "</div></div>";
   el("modal").hidden = false;
+  if (type === "mapa" && g) paintFullMap(el("modal"), g);
   for (const [id, value] of typed) { const input = el("modal").querySelector<HTMLInputElement>("#" + id); if (input) input.value = value; }
   ((focusKey ? el("modal").querySelector<HTMLElement>(focusKey) : null) ??
     (type === "cuenta" ? el("modal").querySelector<HTMLElement>("#acc-email") : null) ??
@@ -765,13 +783,21 @@ el("modal").onchange = (e) => {
   save("control", control);
   mostrarControl();
 };
+// Floor event + endless modifiers, shown in the pause menu (the full map shows them too).
+function runStatusHtml(game: Game) {
+  const event = game.floorEvent ? describeEvent(game.floorEvent) : null;
+  const active = activeModifiers(game.endlessState);
+  return (event ? `<p class="run-event"><b>${event.title}</b> ${event.line}</p>` : "") +
+    (active.length ? `<p class="endless-active">Sin fin · ${active.map((a) => a.modifier.name + (a.stacks > 1 ? " ×" + a.stacks : "")).join(" · ")} · puntos ×${endlessScoreMultiplier(game.endlessState).toFixed(2)}</p>` : "");
+}
 function back() {
   if (g) g.pendingWeapon = null;
   if (panel === "vestidor") dialog("terminal");
+  else if (panel === "endless-pick") dialog(mode);
   else close();
 }
 el("modal").onclick = (e) => {
-  const action = (e.target as HTMLElement).closest("button")?.dataset.action;
+  let action = (e.target as HTMLElement).closest("button")?.dataset.action;
   if (g && panel === "arsenal" && g.pendingWeapon === null && action) {
     if (action.startsWith("guardar-")) {
       g.storeItem([...weapons, ...implants][Number(action.slice(8))]);
@@ -809,6 +835,11 @@ el("modal").onclick = (e) => {
   if (action?.startsWith("unlock-")) unlock(action.slice(7));
   if (action === "restart" || action === "launch") start();
   if (action === "revive" && g?.reviveWithFragments()) close();
+  if (action === "next" && g!.needsEndlessPick) return dialog("endless-pick");
+  if (action?.startsWith("endless-") && g) {
+    if (!g.chooseEndless(action.slice(8))) return;
+    action = "next";
+  }
   if (action === "next") {
     g!.next();
     remember();
@@ -838,12 +869,32 @@ function interact(fromPrompt = false) {
     dialog("lore", result);
   }
 }
-function toggleMap() {
-  if (mode !== "play") return;
-  showMap = !showMap;
-  el("desktop-minimap").setAttribute("aria-pressed", String(showMap));
+// Prompt 37: the minimap is always on; M, the "Mapa" button or a tap on the minimap (touch)
+// opens the full floor map, which pauses like any other dialog. M or Esc closes it.
+function toggleFullMap() {
+  if (panel === "mapa") return close();
+  if (mode === "play" && g && g.state === "play" && !panel) dialog("mapa");
 }
-el("desktop-minimap").onclick = () => { toggleMap(); canvas.focus({ preventScroll: true }); };
+// Keep the canvas minimap clear of the HTML buttons that share its corner.
+function placeMinimap() {
+  const rect = canvas.getBoundingClientRect();
+  const box = (coarse.matches ? document.getElementById("pausa-movil") : el("desktop-minimap"))?.getBoundingClientRect();
+  MINIMAP_AVOID.leftOf = Infinity; MINIMAP_AVOID.below = 0;
+  if (!box || !box.width || !rect.width) return;
+  const a = pointInArena(box.left, box.bottom, rect);
+  if (coarse.matches) { if (a.y > 14) MINIMAP_AVOID.leftOf = a.x; } else MINIMAP_AVOID.below = a.y;
+}
+window.addEventListener("resize", placeMinimap);
+el("desktop-minimap").onclick = () => toggleFullMap();
+canvas.addEventListener("pointerdown", (e) => {
+  if (!coarse.matches || mode !== "play" || !g || g.state !== "play" || panel) return;
+  const p = pointInArena(e.clientX, e.clientY, canvas.getBoundingClientRect()), m = MINIMAP_LAYOUT, slop = 10;
+  if (p.x < m.left - slop || p.x > m.right + slop || p.y < m.top - slop || p.y > m.bottom + slop) return;
+  e.preventDefault();
+  e.stopPropagation();
+  dialog("mapa");
+});
+window.addEventListener("resize", () => { if (panel === "mapa" && g) paintFullMap(el("modal"), g); });
 el("desktop-salto").onclick = () => juego("salto");
 el("controls").onclick = () => dialog("controls");
 el("audio").onclick = () => { mute(); if (mode === "play") canvas.focus({ preventScroll: true }); };
@@ -892,6 +943,12 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   if (shop?.keydown(e)) return;
+  if (panel === "endless-pick" && !e.repeat) {
+    const pick = /^(?:Digit|Numpad)([1-3])$/.exec(e.code);
+    const card = pick && el("modal").querySelectorAll<HTMLButtonElement>(".endless-card")[Number(pick[1]) - 1];
+    if (card) { e.preventDefault(); return card.click(); }
+    if (e.code === "Escape") { e.preventDefault(); return back(); }
+  }
   if (panel === "arsenal") {
     const card = el("modal").querySelector<HTMLElement>(".card--arsenal");
     if (card && inventoryKeydown(card, e)) return;
@@ -909,7 +966,7 @@ window.addEventListener("keydown", (e) => {
         return button.click();
       }
     }
-    if (bound("restart") && (mode === "dead" || mode === "clear")) return start();
+    if (bound("restart") && (mode === "dead" || mode === "clear") && panel !== "endless-pick") return start();
     if (bound("pause") && mode !== "dead" && mode !== "clear" && mode !== "victory") {
       if (panel) back();
       else dialog("settings");
@@ -917,6 +974,7 @@ window.addEventListener("keydown", (e) => {
     }
     if (bound("controls") && !panel && (mode === "title" || mode === "play")) return dialog("controls");
     if (bound("controls") && (panel === "settings" || panel === "cuenta")) return openTab("controls");
+    if (bound("minimap") && panel === "mapa") { e.preventDefault(); return close(); }
   }
   if (mode !== "play" || !g) return;
   if (stickHintTime > 0) hideStickHints();
@@ -928,7 +986,7 @@ window.addEventListener("keydown", (e) => {
   if (bound("weaponPrevious")) cycleWeapon(-1);
   if (bound("weaponNext")) cycleWeapon(1);
   if (inventoryKey) dialog("arsenal");
-  if (bound("minimap")) toggleMap();
+  if (bound("minimap") && g.state === "play") dialog("mapa");
   // Prompt 24: 1 = weapon (cycles), 2 = PEM (emp binding), 3 = power-up.
   if (WEAPON_SLOT_ACTIONS.some(bound)) cycleWeapon(1);
   if (bound("powerup")) { if (!g.usePowerup()) g.msg("RANURA 3 VACÍA"); hud(); }
@@ -1238,7 +1296,7 @@ function frame(now: number) {
         ? touchView(g, canvas.width, canvas.height, dpr, dt)
         : { ...arenaTransform(canvas.width, canvas.height), zoomed: false };
       ctx.setTransform(view.scale, 0, 0, view.scale, view.x, view.y);
-      arena(ctx, g, control, showMap, showKeys, document.body.classList.contains("desktop-large"),
+      arena(ctx, g, control, true, showKeys, document.body.classList.contains("desktop-large"),
         view.zoomed ? arenaTransform(canvas.width, canvas.height) : undefined);
       if (!coarse.matches && deskAssist && mode === "play") {
         ctx.setTransform(view.scale, 0, 0, view.scale, view.x, view.y);
@@ -1251,13 +1309,14 @@ function frame(now: number) {
       }
       document.body.classList.toggle("glitch", g.breaching || g.vent > 0 || g.damageFlash > 0);
       if (frameCount % 5 === 0) hud();
+      if (frameCount % 30 === 0) placeMinimap();
     } else {
       ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
       titleArt(ctx, w, h, now / 1000);
     }
   }
   const nearby = mode === "play" && g && (keyPrompts || g.nearNullwallTerminal) ? g.nearbyInteraction : undefined;
-  updateWorldPrompt(!coarse.matches && (keyPrompts || nearby?.kind === "terminal") ? nearby : undefined, showMap);
+  updateWorldPrompt(!coarse.matches && (keyPrompts || nearby?.kind === "terminal") ? nearby : undefined, true);
   lightPressedKeys(now);
   fpsFrames++;
   if (now - fpsStart >= 1000) {
@@ -1384,3 +1443,5 @@ const redirectResult = takeRedirectResult();
     dialog("cuenta");
   }
 });
+// Local testing hook (never on the deployed site): lets a dev console reach the running game.
+if (location.hostname === "localhost") (window as unknown as { __kernel: unknown }).__kernel = { get g() { return g; }, dialog, hud };

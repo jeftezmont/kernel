@@ -1,7 +1,7 @@
 import { arenaTransform } from "./desktopLayout";
 import { keyCaps } from "../game/input";
 import type { WorldInteraction } from "../game/sim";
-import { MINIMAP_LAYOUT } from "./arena";
+import { MINIMAP_LAYOUT } from "./minimap";
 import "./worldPrompt.css";
 
 type Area = Pick<DOMRectReadOnly, "left" | "right" | "top" | "bottom">;
@@ -48,8 +48,9 @@ export function createWorldPrompt(canvas: HTMLCanvasElement, interact: () => voi
       });
     });
     if (showMap) obstacles.push({
-      left: offsetX + (MINIMAP_LAYOUT.left - MINIMAP_LAYOUT.marker) * scale, right: scene.width,
-      top: 0, bottom: offsetY + (MINIMAP_LAYOUT.bottom + MINIMAP_LAYOUT.marker) * scale,
+      // The minimap box is measured each frame (it grows with the floor), so read it live.
+      left: offsetX + MINIMAP_LAYOUT.left * scale, right: scene.width,
+      top: 0, bottom: offsetY + MINIMAP_LAYOUT.bottom * scale,
     });
 
     const xs = [desiredLeft], ys = [desiredTop];

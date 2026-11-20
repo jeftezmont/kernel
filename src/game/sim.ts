@@ -35,11 +35,15 @@ import { advanceRoomTrap, createRoomTrap, type RoomTrap } from "./roomTraps";
 import { combatRewardPosition } from "../levels/rooms";
 import { ARENA_BOUNDS, type Bounds, type Encounter } from "./battle";
 import { createProxy } from "./proxy";
-import { createRoomMode } from "./roomModes";
+import { createRoomMode, roomObjective } from "./roomModes";
 import { createSector2 } from "./sector2";
 import { createSector3 } from "./sector3";
 import { createSector4, fireFirewallRing } from "./sector4";
-import { nearRipperdoc, RIPPERDOC_COUNTER, RIPPERDOC_INTERCOM, shopNames, shopRerollPrice, shopStockPrice, shopUpgradePrice } from "../data/shop";
+import { nearRipperdoc, RIPPERDOC_COUNTER, RIPPERDOC_INTERCOM, setShopPriceScale, shopBackupPrice, shopNames, shopRerollPrice, shopStashPrice, shopStockPrice, shopUpgradePrice } from "../data/shop";
+import { combineMods, describeEvent, eventMods, rollFloorEvent, type FloorEvent } from "./floorEvents";
+import type { RunMods } from "../data/floorEvents";
+import { applyPick, endlessMods, endlessScoreMultiplier, modifierById, newEndlessState, offerModifiers, type EndlessState } from "./endless";
+import { ENDLESS_TUNING, type EndlessModifier } from "../data/endless";
 import { COSMETIC_TOAST, dropCosmetic, unlockBreachCosmetic, unlockVictoryCosmetics, type Cosmetic } from "../data/cosmetics";
 type Point = { x: number; y: number };
 type Orb = Room["orbs"][number];
@@ -209,13 +213,49 @@ export class Game {
   sound: string[] = [];
   stock: string[] = [];
   sold = new Set<number>();
-  freeReroll: boolean;
+  freeReroll = false;
   hasBackup = false;
   keys = 0;
   kills = 0;
   runFragments = 0;
   runDeaths = 0;
   endless = false;
+  // Prompt 36 · One random event per floor + stacking endless modifiers, combined into runMods.
+  floorEvent: FloorEvent | null = null;
+  endlessState: EndlessState = newEndlessState();
+  endlessOffer: EndlessModifier[] = [];
+  runMods: Required<RunMods> = eventMods(null);
+  private baseScoreMultiplier = 1;
+  private roomCrowd = new WeakMap<Room, number>();
+  private crowdHp = 1;
+  private refreshRunMods() {
+    this.runMods = combineMods(eventMods(this.floorEvent), endlessMods(this.endlessState));
+    this.scoreMultiplier = this.baseScoreMultiplier * endlessScoreMultiplier(this.endlessState);
+    setShopPriceScale(this.runMods.shopPrice);
+  }
+  private beginFloor() {
+    const m = this.runMods;
+    if (m.noClinic) for (const r of this.rooms) if (r.type === "clinic") { r.type = "chest"; r.cover = []; r.chests = [createChest("common")]; }
+    this.emp = Math.max(0, ENDLESS_TUNING.baseEmp + m.empDelta);
+    this.freeReroll = this.save.unlocks.reroll || m.freeReroll;
+    if (m.startPowerup) this.grantPowerup();
+    if (this.floorEvent) this.msg(describeEvent(this.floorEvent).title);
+  }
+  get needsEndlessPick() { return this.state === "victory" || (this.endless && this.state === "clear"); }
+  prepareEndlessOffer() {
+    if (!this.endlessOffer.length) this.endlessOffer = offerModifiers(this.endlessState, Math.random, { maxHp: this.maxHp });
+    return this.endlessOffer;
+  }
+  chooseEndless(id: string) {
+    const m = modifierById(id);
+    if (!m || !this.endlessOffer.some((o) => o.id === id)) return false;
+    this.endlessState = applyPick(this.endlessState, id);
+    const d = m.mods.maxHpDelta ?? 0; // one-shot: never re-applied from runMods each floor
+    if (d) { this.maxHp = Math.max(ENDLESS_TUNING.minMaxHp, this.maxHp + d); this.hp = Math.min(this.hp, this.maxHp); }
+    this.endlessOffer = [];
+    this.refreshRunMods();
+    return true;
+  }
   victoryTime = 0;
   encounters: Encounter[] = [];
   roomTrap?: RoomTrap;
@@ -234,15 +274,18 @@ export class Game {
   noticeTime = 0;
   constructor(public save: Save = readSave(), floorNumber = 1, weapon = 0, public difficulty: Difficulty = "medio") {
     this.level = save.checkpoints.includes(floorNumber) ? floorNumber : 1;
-    this.rooms = floor(Math.random, this.level);
+    this.floorEvent = rollFloorEvent(this.level);
+    this.runMods = combineMods(eventMods(this.floorEvent), endlessMods(this.endlessState));
+    this.rooms = floor(Math.random, this.level, this.runMods.extraVault);
     this.room = this.rooms[0];
     this.weapon = save.unlocks.weapons.includes(weapon) ? weapon : 0;
     this.inventory = [this.weapon];
-    this.scoreMultiplier = (this.level === 1 ? 1 : PROGRESSION.checkpointScore) * DIFFICULTY[difficulty].score;
+    this.scoreMultiplier = this.baseScoreMultiplier = (this.level === 1 ? 1 : PROGRESSION.checkpointScore) * DIFFICULTY[difficulty].score;
+    this.refreshRunMods();
     this.credits = this.level === 1 ? (save.unlocks.credits ? PROGRESSION.startingCredits : 0)
       : (this.level - 1) * PROGRESSION.checkpointCredits;
     if (save.unlocks.heart) this.hp = this.maxHp += PROGRESSION.extraHeart;
-    this.freeReroll = save.unlocks.reroll;
+    this.beginFloor();
     save.stats.runs++;
     save.stats.bestFloor = Math.max(save.stats.bestFloor, this.level);
     writeSave(save);
@@ -253,12 +296,18 @@ export class Game {
   get bossId() {
     return bossAt(this.level);
   }
+  // Prompt 36: short label of the current room objective for the HUD/map ("" when none).
+  get objective() {
+    return roomObjective(this);
+  }
   get canRevive() {
     return this.state === "dead" && !this.usedFragmentRevive && this.save.fragments >= PROGRESSION.reviveCost;
   }
-  private awardFragments(count: number) {
+  awardFragments(count: number) {
+    count = Math.round(count * this.runMods.fragmentGain);
     this.save.fragments += count;
     this.runFragments += count;
+    return count;
   }
   private toastCosmetics(...items: (Cosmetic | undefined)[]) {
     const names = items.flatMap((item) => item ? [item.name] : []);
@@ -525,18 +574,30 @@ export class Game {
     const boss = r.type === "boss" && !r.clear ? this.bossId : undefined;
     this.encounters = [createSector2(boss), createSector3(boss), createSector4(boss)];
     if (boss === "proxy") this.encounters.push(createProxy());
+    this.crowdHp = this.roomCrowd.get(r) ?? 1;
     const roomMode = !r.clear ? createRoomMode(this, r) : undefined;
     if (roomMode) this.encounters.push(roomMode);
     if (r.type === "clinic") r.cover = [RIPPERDOC_COUNTER];
     this.railCharge = 0;
     this.railCharging = false;
     this.cancelChargedShot();
+    // Rest room before the boss: one heart back, once per floor, and the core cools down.
+    if (r.type === "rest" && !r.rewarded) {
+      r.rewarded = true;
+      const healed = this.hp < this.maxHp;
+      if (healed) this.hp++;
+      this.temp(-tuning.heat.overheatAt);
+      this.msg(healed ? "RESPIRO · +1 VIDA · NÚCLEO FRÍO" : "RESPIRO · NÚCLEO FRÍO");
+      this.sound.push("pickup");
+    }
     this.inv = Math.max(this.inv, 0.65);
     // Audit: a NULLWALL breach un-clears the room for its Hunters; reviving there must not respawn
     // a boss or group that was already beaten.
     if (!r.clear && retry && (r.rewarded || (r.type !== "combat" && r.type !== "boss"))) r.clear = true;
     if (!r.clear) {
       if (retry) {
+        // An unclaimed objective reward (still on the floor) is owed again; a claimed one is not.
+        if ([...r.vaultKeys, ...r.orbs].some((drop) => (drop as { sure?: boolean }).sure)) r.modePaid = false;
         r.orbs = [];
         r.vaultKeys = [];
       }
@@ -544,7 +605,14 @@ export class Game {
       else {
         let spawns = this.roomSpawns.get(r);
         if (!spawns) {
-          const group = scaleGroup(this.combatGroup(), this.difficulty, this.assisted ? ASSIST_MOBS : 1);
+          const baseGroup = this.combatGroup(), assist = this.assisted ? ASSIST_MOBS : 1;
+          const group = scaleGroup(baseGroup, this.difficulty, assist * this.runMods.mobCount);
+          // Audit: when the room is already at the mob cap, extra mobs from events/modifiers
+          // become extra enemy HP instead of silently doing nothing.
+          const plain = scaleGroup(baseGroup, this.difficulty, assist).length;
+          const wanted = Math.round(plain * this.runMods.mobCount);
+          this.roomCrowd.set(r, wanted > group.length ? wanted / group.length : 1);
+          this.crowdHp = this.roomCrowd.get(r)!;
           const away = Math.atan2(H / 2 - y, W / 2 - x);
           spawns = group.map((k, i) => {
             const a = away + i * TAU / group.length;
@@ -554,7 +622,8 @@ export class Game {
           });
           this.roomSpawns.set(r, spawns);
         }
-        for (const f of spawns) this.spawn(f.k, f.x, f.y);
+        // Prompt 36: an objective mode takes over the scaled group and spawns the rest itself.
+        for (const f of roomMode ? roomMode.takeGroup(this, spawns) : spawns) this.spawn(f.k, f.x, f.y);
       }
     }
     for (const encounter of this.encounters) encounter.start?.(this);
@@ -609,20 +678,27 @@ export class Game {
     return true;
   }
   spawn(k: Kind, x: number, y: number) {
-    for (const b of this.room.cover) {
-      if (
-        x > b.x - 20 &&
-        x < b.x + b.w + 20 &&
-        y > b.y - 20 &&
-        y < b.y + b.h + 20
-      )
-        y = b.y - 24;
+    // Audit: repeat the nudge, since moving out of one cover box can land inside another.
+    for (let pass = 0, moved = true; moved && pass < 6; pass++) {
+      moved = false;
+      for (const b of this.room.cover) {
+        if (
+          x > b.x - 20 &&
+          x < b.x + b.w + 20 &&
+          y > b.y - 20 &&
+          y < b.y + b.h + 20
+        ) {
+          y = b.y - 24;
+          moved = true;
+        }
+      }
     }
+    y = Math.max(ARENA_BOUNDS.top + 30, y);
     const early = this.introductoryRoom >= 0 && this.introductoryRoom < 2;
     const base = k === "boss"
       ? this.level === 1 ? ENEMY_TUNING.firstBossHp : BOSS_TUNING[this.bossId].hp
       : enemies[k].hp;
-    const max = Math.round((early && k === "sentry" ? ENEMY_TUNING.earlySentryHp : floorHp(base, this.level)) * DIFFICULTY[this.difficulty].hp);
+    const max = Math.round((early && k === "sentry" ? ENEMY_TUNING.earlySentryHp : floorHp(base, this.level)) * DIFFICULTY[this.difficulty].hp * (k === "boss" ? this.runMods.bossHp : this.runMods.enemyHp * this.crowdHp));
     const shield = k === "aegis" ? floorHp(AEGIS_SHIELD.shieldHp, this.level) : 0;
     const foe: Foe = {
       x,
@@ -1162,7 +1238,7 @@ export class Game {
     this.effect("ring", f, color, vfx.killRingLife);
     if (bounce) this.effect("ring", f, enemies[f.k].color, vfx.killRingLife, String(vfx.bounceRingScale));
     this.weaponSound("kill");
-    const killHeat = (this.idle < 2.5 ? 10 : 5) + (bounce ? 9 : 0);
+    const killHeat = ((this.idle < 2.5 ? 10 : 5) + (bounce ? 9 : 0)) * this.runMods.heatGain;
     this.idle = 0;
     this.sinceKill = 0;
     if (reward === "heat") {
@@ -1172,14 +1248,15 @@ export class Game {
     }
     const v = Math.ceil(
       (bounce ? 8 : 5) * (this.hot ? 2 : 1) *
-        (this.mods.has(IMPLANT.magnet) ? tuning.magnet.creditMultiplier : 1),
+        (this.mods.has(IMPLANT.magnet) ? tuning.magnet.creditMultiplier : 1) * this.runMods.creditGain,
     );
     this.loot.push({ x: f.x, y: f.y, v });
-    if ((f.k === "hunter" || f.k === "aegis") && Math.random() < CHEST_TUNING.eliteKeyChance) {
+    if ((f.k === "hunter" || f.k === "aegis") && Math.random() < CHEST_TUNING.eliteKeyChance &&
+      !this.room.vaultKeys.some((key) => key.x === f.x && key.y === f.y)) {
       this.room.vaultKeys.push({ x: f.x, y: f.y });
     }
-    const roll = Math.random();
-    if (f.k === "boss" || roll < 0.25) {
+    const roll = Math.random() / Math.max(0.01, this.runMods.orbChance);
+    if (f.k === "boss" || (!this.runMods.noOrbs && roll < 0.25)) {
       const kind =
         f.k === "boss"
           ? "vital"
@@ -1190,7 +1267,7 @@ export class Game {
               : "curacion";
       this.room.orbs.push({ x: f.x, y: f.y, kind });
     }
-    this.score += (bounce ? 160 : 100) * this.scoreMultiplier;
+    this.score = Math.round(this.score + (bounce ? 160 : 100) * this.scoreMultiplier);
     if (bounce) this.stop = 0.05;
     this.shake = Math.max(this.shake, 3);
     if (f.k === "boss") this.clearBoss(f);
@@ -1202,7 +1279,7 @@ export class Game {
     this.clearHostileShots();
     if (this.room.rewarded) return;
     this.room.rewarded = true;
-    this.score += 1000 * this.scoreMultiplier;
+    this.score = Math.round(this.score + 1000 * this.scoreMultiplier);
     this.awardFragments(PROGRESSION.bossFragments);
     const next = this.level + 1;
     if (PROGRESSION.checkpointFloors.some((floor) => floor === next) && !this.save.checkpoints.includes(next))
@@ -1293,13 +1370,13 @@ export class Game {
     return true;
   }
   buyStash() {
-    if (!this.nearRipperdoc || this.credits < SHOP_TUNING.stashPrice) return false;
-    this.credits -= SHOP_TUNING.stashPrice;
+    if (!this.nearRipperdoc || this.credits < shopStashPrice()) return false;
+    this.credits -= shopStashPrice();
     this.stashCapacity += SHOP_TUNING.stashSlots;
     return true;
   }
   buyBackup() {
-    const price = RIPPERDOC_PRICES.price("backup", this.level);
+    const price = shopBackupPrice(this.level);
     if (!this.nearRipperdoc || this.hasBackup || this.credits < price) return false;
     this.credits -= price;
     this.hasBackup = true;
@@ -1308,8 +1385,7 @@ export class Game {
   private chestFragments() {
     const [min, max] = CHEST_TUNING.commonFragments;
     const amount = min + Math.floor(Math.random() * (max - min + 1));
-    this.awardFragments(amount);
-    this.msg("+" + amount + " FRAGMENTOS");
+    this.msg("+" + this.awardFragments(amount) + " FRAGMENTOS");
   }
   private openChest(chest: Chest) {
     const nullwallChance = this.availableImplant(IMPLANT.nullwall) && this.level >= 2 ? tuning.nullwall.implantRollChance : 0;
@@ -1425,9 +1501,9 @@ export class Game {
     if (!this.room.secret) return;
     const { fragments } = NULLWALL_ROOM;
     this.room.secret.fragmentsTaken = true;
-    this.awardFragments(fragments.amount);
+    const got = this.awardFragments(fragments.amount);
     writeSave(this.save);
-    this.msg("+" + fragments.amount + " FRAGMENTOS");
+    this.msg("+" + got + " FRAGMENTOS");
     this.sound.push("pickup");
   }
   interact(desktop = false): "shop" | LoreLog | void {
@@ -1470,11 +1546,12 @@ export class Game {
   next() {
     if (this.state === "victory") this.endless = true;
     this.level++;
-    this.rooms = floor(Math.random, this.level);
-    this.emp = 2;
+    this.floorEvent = rollFloorEvent(this.level, Math.random, this.floorEvent?.id);
+    this.refreshRunMods();
+    this.rooms = floor(Math.random, this.level, this.runMods.extraVault);
     this.stock = [];
     this.sold.clear();
-    this.freeReroll = this.save.unlocks.reroll;
+    this.beginFloor();
     this.save.stats.bestFloor = Math.max(this.save.stats.bestFloor, this.level);
     writeSave(this.save);
     this.state = "play";
@@ -1537,8 +1614,8 @@ export class Game {
       this.heat = Math.max(tuning.heat.ventFloor, this.heat - dt * thermal.ventCooling);
     } else if (thermal === tuning.coolant) {
       const coolingTime = Math.min(dt, Math.max(0, this.sinceKill - thermal.passiveDelay));
-      if (coolingTime > 0) this.temp(-coolingTime * thermal.passiveCooling);
-    } else if (this.idle > thermal.passiveDelay) this.temp(-dt * thermal.passiveCooling);
+      if (coolingTime > 0) this.temp(-coolingTime * thermal.passiveCooling * this.runMods.coolingRate);
+    } else if (this.idle > thermal.passiveDelay) this.temp(-dt * thermal.passiveCooling * this.runMods.coolingRate);
     // The unmodified rail has a brief visual charge within its cooldown.
     if (this.weaponUpgrade().mod === "chargedRail") {
       this.railCharging = false;
@@ -1781,7 +1858,7 @@ export class Game {
     if (this.encounters.some((encounter) => encounter.ai?.(this, f, dt))) return;
     const a = Math.atan2(this.p.y - f.y, this.p.x - f.x),
       d = dist(f, this.p),
-      v = enemies[f.k].speed;
+      v = enemies[f.k].speed * this.runMods.enemySpeed;
     const shoot = (a: number, v = 175) =>
       this.projectile(f, a, v, "hostile", 1, 7, 0, true);
     if (f.k === "hunter" && f.charge > 0) {

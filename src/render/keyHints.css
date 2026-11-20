@@ -68,10 +68,6 @@ body:not(.playing) :is(.desktop-hud-action, .pause-key, .equipment-pem) {
   right: max(2.4%, env(safe-area-inset-right, 0px));
 }
 
-#desktop-minimap[aria-pressed="false"] {
-  color: #718592;
-}
-
 .playing:has(#modal:not([hidden])) :is(#desktop-minimap, #desktop-salto) {
   visibility: hidden;
 }
