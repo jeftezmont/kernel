@@ -21,7 +21,31 @@ let g: Game | undefined,
   fire = false,
   px = W / 2 + 120,
   py = H / 2;
+type Control = "teclado" | "raton" | "tactil";
+const nombres = {
+  teclado: "Teclado + ratón",
+  raton: "Solo ratón",
+  tactil: "Multitáctil",
+};
+let control: Control = navigator.maxTouchPoints > 0 ? "tactil" : "teclado";
+let seguir = false;
+const movimiento = { x: 0, y: 0 },
+  disparo = { x: 0, y: 0 };
+const liberar: (() => void)[] = [];
+function mostrarControl() {
+  document.body.dataset.control = control;
+  el("tipo-mando").textContent = nombres[control].toUpperCase();
+}
+function limpiarEntrada() {
+  seguir = false;
+  fire = false;
+  held.clear();
+  liberar.forEach((fn) => fn());
+}
 try {
+  const previo = localStorage.getItem("kernel-control");
+  if (previo === "teclado" || previo === "raton" || previo === "tactil")
+    control = previo;
   best = Number(localStorage.getItem("kernel-floor")) || 0;
   record = Number(localStorage.getItem("kernel-score")) || 0;
   crt = localStorage.getItem("kernel-crt") !== "off";
@@ -53,16 +77,39 @@ function mute() {
   toggles();
   if (panel === "settings") dialog("settings");
 }
-const input = (): Input => ({
-  dx:
-    Number(held.has("KeyD") || held.has("ArrowRight")) -
-    Number(held.has("KeyA") || held.has("ArrowLeft")),
-  dy:
-    Number(held.has("KeyS") || held.has("ArrowDown")) -
-    Number(held.has("KeyW") || held.has("ArrowUp")),
-  aim: { x: px, y: py },
-  fire,
-});
+const input = (): Input => {
+  if (g && control === "raton") {
+    const dx = px - g.p.x,
+      dy = py - g.p.y;
+    const mover = seguir && Math.hypot(dx, dy) > 6;
+    return {
+      dx: mover ? dx : 0,
+      dy: mover ? dy : 0,
+      aim: { x: px, y: py },
+      fire,
+    };
+  }
+  if (g && control === "tactil") {
+    const activo = Math.hypot(disparo.x, disparo.y) > 0;
+    const a = activo ? Math.atan2(disparo.y, disparo.x) : g.aim;
+    return {
+      dx: movimiento.x,
+      dy: movimiento.y,
+      aim: { x: g.p.x + 100 * Math.cos(a), y: g.p.y + 100 * Math.sin(a) },
+      fire: activo,
+    };
+  }
+  return {
+    dx:
+      Number(held.has("KeyD") || held.has("ArrowRight")) -
+      Number(held.has("KeyA") || held.has("ArrowLeft")),
+    dy:
+      Number(held.has("KeyS") || held.has("ArrowDown")) -
+      Number(held.has("KeyW") || held.has("ArrowUp")),
+    aim: { x: px, y: py },
+    fire,
+  };
+};
 function hud() {
   const playing = !!g;
   const val: Record<string, string> = {
@@ -135,23 +182,42 @@ const btn = (action: string, s: string, primary = false) =>
   s +
   "</button>";
 function dialog(type: string) {
+  limpiarEntrada();
   panel = type;
   fire = false;
   held.clear();
   if (g && mode === "play") mode = "pause";
   let text = "";
   if (type === "controls") {
-    const rows = [
-      ["WASD / Flechas", "Moverse"],
-      ["Ratón", "Apuntar"],
-      ["Clic izquierdo", "Disparar o lanzar"],
-      ["Espacio / Clic derecho", "Saltar o ir al disco"],
-      ["Q", "Lanzar pulso PEM"],
-      ["1–4 / Rueda", "Cambiar de arma"],
-      ["E", "Interactuar"],
-      ["Esc", "Pausar"],
-      ["R", "Reiniciar tras la derrota"],
-    ];
+    const rows =
+      control === "raton"
+        ? [
+            ["Cursor", "Moverse hacia el puntero"],
+            ["Clic izquierdo", "Disparar"],
+            ["Clic derecho", "Saltar"],
+            ["Rueda", "Cambiar arma"],
+            ["Botones bajo la arena", "PEM e interacción"],
+          ]
+        : control === "tactil"
+          ? [
+              ["Mando izquierdo", "Arrastra para moverte"],
+              ["Mando derecho", "Arrastra para apuntar y disparar"],
+              ["Salto", "Esquivar o ir al disco"],
+              ["PEM", "Limpiar proyectiles"],
+              ["Arma", "Cambiar arma"],
+              ["Usar", "Abrir, comprar o subir"],
+            ]
+          : [
+              ["WASD / Flechas", "Moverse"],
+              ["Ratón", "Apuntar"],
+              ["Clic izquierdo", "Disparar o lanzar"],
+              ["Espacio / Clic derecho", "Saltar o ir al disco"],
+              ["Q", "Lanzar pulso PEM"],
+              ["1–4 / Rueda", "Cambiar de arma"],
+              ["E", "Interactuar"],
+              ["Esc", "Pausar"],
+              ["R", "Reiniciar tras la derrota"],
+            ];
     text =
       "<h2>CONTROLES</h2>" +
       rows
@@ -167,12 +233,27 @@ function dialog(type: string) {
       "<h2>" +
       (g ? "PARTIDA EN PAUSA" : "AJUSTES DEL SISTEMA") +
       "</h2>" +
+      '<label class="selector">Controles <select id="control-mode">' +
+      Object.entries(nombres)
+        .map(
+          ([key, name]) =>
+            '<option value="' +
+            key +
+            '"' +
+            (key === control ? " selected" : "") +
+            ">" +
+            name +
+            "</option>",
+        )
+        .join("") +
+      "</select></label>" +
       btn("mute", synth.muted ? "Activar sonido" : "Silenciar sonido") +
       btn("crt", crt ? "Desactivar efecto CRT" : "Activar efecto CRT") +
       btn("controls", "Controles") +
       (g
         ? "<p>Implantes · " +
-          ([...g.mods].map((i) => implants[i]).join(", ") || "Ninguno instalado") +
+          ([...g.mods].map((i) => implants[i]).join(", ") ||
+            "Ninguno instalado") +
           "</p>"
         : "") +
       btn("back", g ? "Reanudar partida" : "Volver", true);
@@ -197,6 +278,14 @@ function dialog(type: string) {
   el("modal").hidden = false;
   el("modal").querySelector("button")?.focus();
 }
+el("modal").onchange = (e) => {
+  const selector = e.target as HTMLSelectElement;
+  if (selector.id !== "control-mode") return;
+  control = selector.value as Control;
+  limpiarEntrada();
+  save("control", control);
+  mostrarControl();
+};
 function back() {
   if (panel === "controls" && g) dialog("settings");
   else close();
@@ -275,10 +364,21 @@ function aim(e: PointerEvent) {
   py = ((e.clientY - r.top) / r.height) * H;
 }
 canvas.tabIndex = -1;
-canvas.onpointermove = aim;
+canvas.onpointermove = (e) => {
+  if (mode === "play" && e.pointerType !== "touch" && control !== "tactil") {
+    aim(e);
+    seguir = true;
+  }
+};
+canvas.onpointerleave = () => {
+  seguir = false;
+};
+
 canvas.oncontextmenu = (e) => e.preventDefault();
 canvas.onpointerdown = (e) => {
   if (mode !== "play" || !g) return;
+  if (e.pointerType === "touch" || control === "tactil") return;
+  seguir = true;
   aim(e);
   g.aim = Math.atan2(py - g.p.y, px - g.p.x);
   if (e.button === 0) {
@@ -288,7 +388,81 @@ canvas.onpointerdown = (e) => {
   if (e.button === 2) g.blink(input());
   canvas.focus();
 };
-window.onpointerup = () => (fire = false);
+window.addEventListener("pointerup", (e) => {
+  if (e.pointerType !== "touch") fire = !!(e.buttons & 1);
+});
+window.addEventListener("pointercancel", (e) => {
+  if (e.pointerType !== "touch") {
+    fire = false;
+    seguir = false;
+  }
+});
+for (const [id, vector] of [
+  ["mover", movimiento],
+  ["apuntar", disparo],
+] as const) {
+  const pad = el(id),
+    knob = pad.querySelector("i")!;
+  let pointer: number | null = null;
+  const reset = () => {
+    pointer = null;
+    vector.x = vector.y = 0;
+    knob.style.transform = "";
+  };
+  liberar.push(reset);
+  const update = (e: PointerEvent) => {
+    const r = pad.getBoundingClientRect();
+    const x = e.clientX - r.left - r.width / 2,
+      y = e.clientY - r.top - r.height / 2,
+      d = Math.hypot(x, y);
+    vector.x = d > 5 ? x / d : 0;
+    vector.y = d > 5 ? y / d : 0;
+    knob.style.transform =
+      "translate(" +
+      vector.x * Math.min(18, d) +
+      "px," +
+      vector.y * Math.min(18, d) +
+      "px)";
+  };
+  pad.onpointerdown = (e) => {
+    if (mode !== "play" || pointer !== null) return;
+    e.preventDefault();
+    pointer = e.pointerId;
+    pad.setPointerCapture(pointer);
+    update(e);
+  };
+  pad.onpointermove = (e) => {
+    if (pointer === e.pointerId) update(e);
+  };
+  pad.onpointerup =
+    pad.onpointercancel =
+    pad.onlostpointercapture =
+      (e) => {
+        if (pointer === e.pointerId) reset();
+      };
+}
+el("mandos").onclick = (e) => {
+  if (mode !== "play" || !g) return;
+  switch ((e.target as HTMLElement).closest("button")?.dataset.juego) {
+    case "salto":
+      g.blink(input());
+      break;
+    case "pem":
+      g.pulse();
+      break;
+    case "usar":
+      g.interact();
+      break;
+    case "arma":
+      g.weapon =
+        g.inventory[(g.inventory.indexOf(g.weapon) + 1) % g.inventory.length];
+      break;
+  }
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && mode === "play") dialog("settings");
+});
+
 canvas.onwheel = (e) => {
   if (!g || mode !== "play") return;
   e.preventDefault();
@@ -329,7 +503,7 @@ function frame(now: number) {
   if (w && h) {
     if (g) {
       ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
-      arena(ctx, g);
+      arena(ctx, g, control);
       document.body.classList.toggle("glitch", g.vent > 0 || g.damageFlash > 0);
       if (frameCount % 5 === 0) hud();
     } else {
@@ -347,6 +521,7 @@ function frame(now: number) {
   frameCount++;
   requestAnimationFrame(frame);
 }
+mostrarControl();
 toggles();
 hud();
 requestAnimationFrame(frame);

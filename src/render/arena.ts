@@ -10,7 +10,11 @@ import {
   weapons,
   roomNames,
 } from "../data/catalog";
-export function arena(c: CanvasRenderingContext2D, g: Game) {
+export function arena(
+  c: CanvasRenderingContext2D,
+  g: Game,
+  control = "teclado",
+) {
   const rect = (x: number, y: number, w: number, h: number, col: string) => {
     c.fillStyle = col;
     c.fillRect(x, y, w, h);
@@ -131,7 +135,11 @@ export function arena(c: CanvasRenderingContext2D, g: Game) {
   if (g.room.type === "start") {
     label("SECTOR DE ENTRADA", W / 2, H / 2 - 65, "#427681", 24);
     label(
-      "WASD · MOVERSE     /     CLIC IZQ. · LANZAR     /     ESPACIO · SALTO",
+      control === "tactil"
+        ? "MANDO IZQUIERDO · MOVERSE     /     MANDO DERECHO · DISPARAR"
+        : control === "raton"
+          ? "CURSOR · MOVERSE     /     CLIC IZQ. · DISPARAR     /     CLIC DER. · SALTO"
+          : "WASD · MOVERSE     /     CLIC IZQ. · LANZAR     /     ESPACIO · SALTO",
       W / 2,
       H / 2 + 76,
       "#69939a",

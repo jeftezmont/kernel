@@ -456,3 +456,160 @@ footer i {
     align-items: safe center;
   }
 }
+.selector {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 12px 0;
+  gap: 10px;
+}
+.selector select {
+  font: inherit;
+  padding: 8px;
+  border: 1px solid #43616f;
+  color: #d2e9ec;
+  background: #101d29;
+  border-radius: 3px;
+}
+#mandos {
+  display: none;
+}
+.playing:is([data-control="tactil"], [data-control="raton"]) #mandos {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.habilidades {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin: auto;
+}
+.habilidades button {
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--c);
+}
+.palanca {
+  width: 84px;
+  height: 84px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid #38727a;
+  background: radial-gradient(circle, #15343b, #0a101b);
+  position: relative;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+}
+.palanca i {
+  width: 30%;
+  height: 30%;
+  background: #38646b;
+  border: 1px solid #6ae5df;
+  box-shadow: none;
+}
+.palanca span {
+  position: absolute;
+  bottom: 6px;
+  font: 10px monospace;
+  color: #b9d5db;
+}
+.playing[data-control="raton"] .palanca {
+  display: none;
+}
+.playing[data-control="tactil"] canvas {
+  touch-action: none;
+}
+.playing:has(#modal:not([hidden])) #mandos {
+  pointer-events: none;
+  opacity: 0.35;
+}
+@media (pointer: coarse), (max-width: 700px) {
+  main {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .playing .viewport {
+    aspect-ratio: 1.8;
+    min-height: 0;
+  }
+  .playing .viewport:has(#modal:not([hidden])) {
+    min-height: min(320px, 65dvh);
+  }
+  .tools button {
+    min-height: 44px;
+  }
+  .row {
+    gap: 8px;
+  }
+  .row span {
+    text-align: right;
+  }
+  .playing .stats {
+    margin-top: 6px;
+  }
+  .playing footer {
+    display: none;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  body.playing main {
+    max-width: calc((100dvh - 106px) * 1.8 + 190px);
+    position: relative;
+    padding-inline: 95px;
+  }
+  .playing header {
+    height: 44px;
+  }
+  .playing .rail {
+    height: 20px;
+  }
+  .playing .stats {
+    padding: 5px;
+  }
+  .playing .stats > div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .playing .stats strong {
+    font-size: 14px;
+  }
+  .playing #mandos {
+    margin: 0 !important;
+  }
+  .playing .palanca {
+    position: absolute;
+    top: 44%;
+    width: 70px;
+    height: 70px;
+  }
+  .playing #mover {
+    left: max(8px, env(safe-area-inset-left));
+  }
+  .playing #apuntar {
+    right: max(8px, env(safe-area-inset-right));
+  }
+  .playing .habilidades {
+    position: absolute;
+    bottom: 2px;
+    right: max(5px, env(safe-area-inset-right));
+    width: 87px;
+    gap: 3px;
+  }
+  .habilidades button {
+    font-size: 11px;
+  }
+  .playing .habilidades button {
+    min-width: 40px;
+    padding: 0 3px;
+  }
+}

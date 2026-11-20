@@ -2,7 +2,10 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <meta name="theme-color" content="#080b10" />
     <title>KERNEL — Arcade vectorial</title>
     <link
@@ -35,7 +38,10 @@
           ><span id="version">SO KERNEL <strong>//</strong> V1.0</span>
         </div>
         <div class="viewport">
-          <canvas id="screen" aria-label="Arena de combate vectorial de KERNEL"></canvas>
+          <canvas
+            id="screen"
+            aria-label="Arena de combate vectorial de KERNEL"
+          ></canvas>
           <div class="scan"></div>
           <div id="title">
             <div class="eyebrow"><em></em> SISTEMA DE COMBATE VECTORIAL</div>
@@ -56,10 +62,29 @@
           ><span id="fps"></span>
         </div>
       </section>
+      <section id="mandos" aria-label="Mandos de juego">
+        <div id="mover" class="palanca" aria-label="Control de movimiento">
+          <i></i><span>Mover</span>
+        </div>
+        <div class="habilidades">
+          <button data-juego="salto">Salto</button
+          ><button data-juego="pem">PEM</button
+          ><button data-juego="arma">Arma</button
+          ><button data-juego="usar">Usar</button>
+        </div>
+        <div
+          id="apuntar"
+          class="palanca"
+          aria-label="Control de puntería y disparo"
+        >
+          <i></i><span>Disparar</span>
+        </div>
+      </section>
       <div class="stats">
         <div><label id="l1">MEJOR PISO</label><strong id="s1">00</strong></div>
         <div>
-          <label id="l2">PUNTUACIÓN MÁXIMA</label><strong id="s2">000000</strong>
+          <label id="l2">PUNTUACIÓN MÁXIMA</label
+          ><strong id="s2">000000</strong>
         </div>
         <div>
           <label id="l3">ARMA INICIAL</label
@@ -67,7 +92,8 @@
         </div>
       </div>
       <footer>
-        <span><i></i> SISTEMA LOCAL</span><span>TECLADO + RATÓN</span>
+        <span><i></i> SISTEMA LOCAL</span
+        ><span><span id="tipo-mando">TECLADO + RATÓN</span></span>
       </footer>
     </main>
     <script type="module" src="/src/main.ts"></script>
