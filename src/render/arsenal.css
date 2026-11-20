@@ -958,10 +958,525 @@ body[data-key-hints] .slot-index:has(.keycap) .slot-order {
   margin-inline-end: 2px;
 }
 
+/* ── Prompt 33 · Inventario táctil: pantalla completa con la barra compartida (.card-bar / .card-body),
+   secciones como pestañas numeradas y una X. `.ars-m` solo existe en el marcado táctil; el prefijo
+   `.card--arsenal.ars-m` gana a las reglas antiguas de mobile.css, que se carga después. ── */
+.ars-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 @media (pointer: coarse) {
-  .card--arsenal .slot-index { align-self: center; margin: 0; }
-  body[data-key-hints] .card--arsenal .ars-foot { display: flex; }
-  body[data-key-hints] .card--arsenal .ars-foot > button { display: none; }
+  #modal:not([hidden]):has(.card--arsenal.ars-m) {
+    display: block;
+    overflow: hidden;
+    padding: 0;
+    background: #05070b;
+  }
+  .card--arsenal.ars-m.has-bar {
+    zoom: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    background: #05070b;
+    box-shadow: none;
+  }
+
+  /* barra: título, pestañas, créditos, X */
+  .card--arsenal.ars-m .card-bar {
+    align-items: stretch;
+    gap: 8px;
+    padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
+  }
+  .card--arsenal.ars-m .card-bar h2 {
+    flex: none;
+    align-self: center;
+    margin: 0 6px 0 0;
+    font: italic 700 20px/1 var(--mono);
+    letter-spacing: -0.6px;
+    color: #e6ebf2;
+  }
+  .card--arsenal.ars-m.is-swap .card-bar h2 {
+    flex: 1;
+  }
+  .card--arsenal.ars-m .card-tab {
+    min-height: 44px;
+    border-radius: 0;
+  }
+  .card--arsenal.ars-m .card-tab:active,
+  .card--arsenal.ars-m .card-x:active {
+    background: #41fce526;
+  }
+  .card--arsenal.ars-m .ars-count {
+    font: 600 12px var(--mono);
+    font-style: normal;
+    color: #6f8794;
+  }
+  .card--arsenal.ars-m .card-tab.is-on .ars-count {
+    color: #41fce5;
+  }
+  .card--arsenal.ars-m .card-bar .credits {
+    flex: none;
+    align-self: stretch;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .card--arsenal.ars-m .card-x {
+    width: 48px;
+    min-height: 44px;
+    border-radius: 0;
+  }
+
+  /* cuerpo con scroll vertical */
+  .card--arsenal.ars-m .card-body {
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    padding: 10px max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+  .card--arsenal.ars-m .card-body > * {
+    max-width: none;
+    margin-inline: 0;
+  }
+  .card--arsenal.ars-m .ars-cols {
+    display: block;
+    margin: 0;
+  }
+  .card--arsenal.ars-m [data-pane][hidden] {
+    display: none;
+  }
+  .card--arsenal.ars-m.is-swap .ars-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .card--arsenal.ars-m .col-title {
+    gap: 10px;
+    margin: 0 0 8px;
+    padding-bottom: 6px;
+    font-size: 12px;
+    letter-spacing: 1.2px;
+  }
+  .card--arsenal.ars-m .col-meta {
+    font-size: 12px;
+    color: #8fa2ae;
+    text-align: right;
+  }
+  .card--arsenal.ars-m .tag {
+    font-size: 12px;
+    letter-spacing: 0.8px;
+  }
+  .card--arsenal.ars-m button {
+    border-radius: 0;
+    touch-action: manipulation;
+  }
+
+  /* 1 · Armas: una fila por ranura con sus acciones a la derecha */
+  .card--arsenal.ars-m .slots {
+    gap: 6px;
+  }
+  .card--arsenal.ars-m .slot {
+    grid-template-columns: 22px 44px minmax(0, 1fr) auto;
+    gap: 10px;
+    height: auto;
+    min-height: 60px;
+    padding: 5px 6px 5px 8px;
+  }
+  .card--arsenal.ars-m .slot-index {
+    align-self: center;
+    margin: 0;
+  }
+  .card--arsenal.ars-m .slot-order {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .card--arsenal.ars-m .slot-icon {
+    width: 44px;
+    height: 44px;
+  }
+  .card--arsenal.ars-m .slot-icon .obj-icon {
+    width: 28px;
+    height: 28px;
+  }
+  .card--arsenal.ars-m .slot-body h4 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 8px;
+    font-size: 15px;
+  }
+  .card--arsenal.ars-m .slot-body p {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    margin: 3px 0 0;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .card--arsenal.ars-m .slot-body blockquote {
+    display: none;
+  }
+  .card--arsenal.ars-m .slot-actions {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .card--arsenal.ars-m .slot-actions button,
+  .card--arsenal.ars-m .slot-actions .tag--on {
+    min-width: 88px;
+    min-height: 48px;
+    padding: 0 12px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .card--arsenal.ars-m .slot-actions .tag--on {
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+  }
+  .card--arsenal.ars-m .slot-actions button:is(.swap, .danger) {
+    min-width: 116px;
+  }
+  .card--arsenal.ars-m .slot-actions button:active,
+  .card--arsenal.ars-m .mini:active,
+  .card--arsenal.ars-m .pending .ghost:active {
+    filter: brightness(1.35);
+    transform: translateY(1px);
+  }
+
+  /* 2 · Implantes */
+  .card--arsenal.ars-m .mods-row {
+    grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
+    gap: 6px;
+  }
+  .card--arsenal.ars-m .mod {
+    min-height: 56px;
+    gap: 10px;
+    padding: 4px 4px 4px 10px;
+    font-size: 13px;
+  }
+  .card--arsenal.ars-m .mod .obj-icon {
+    width: 24px;
+    height: 24px;
+    flex: none;
+  }
+  .card--arsenal.ars-m .mini {
+    flex: none;
+    min-width: 88px;
+    min-height: 48px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .card--arsenal.ars-m .ars-empty {
+    margin: 0;
+    padding: 18px 12px;
+    border: 1px dashed #233540;
+    color: #8fa2ae;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  /* 3 · Baúl: toda la tarjeta es el botón */
+  .card--arsenal.ars-m .stash {
+    grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+    gap: 6px;
+  }
+  .card--arsenal.ars-m .tile {
+    min-height: 108px;
+    padding: 7px 6px 8px;
+    gap: 4px;
+    border-radius: 0;
+  }
+  .card--arsenal.ars-m button.tile {
+    width: 100%;
+    font-family: var(--mono);
+    cursor: pointer;
+  }
+  .card--arsenal.ars-m button.tile:active {
+    border-color: #41fce5;
+    background: #41fce514;
+  }
+  .card--arsenal.ars-m .tile-type {
+    position: static;
+    align-self: flex-start;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  .card--arsenal.ars-m .tile .obj-icon {
+    width: 30px;
+    height: 30px;
+    margin: 0;
+  }
+  .card--arsenal.ars-m .tile :is(h4, .tile-name) {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .card--arsenal.ars-m .tile-cta {
+    padding-top: 6px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .card--arsenal.ars-m .tile.is-empty {
+    min-height: 64px;
+    font-size: 12px;
+  }
+  .card--arsenal.ars-m .tile.is-incoming small {
+    font-size: 12px;
+  }
+  .card--arsenal.ars-m .tile.is-locked {
+    min-height: 48px;
+    padding: 6px 12px;
+  }
+  .card--arsenal.ars-m .tile.is-locked .obj-icon {
+    width: 22px;
+    height: 22px;
+  }
+  .card--arsenal.ars-m .tile.is-locked h4 {
+    font-size: 13px;
+  }
+  .card--arsenal.ars-m .tile.is-locked small {
+    font-size: 12px;
+  }
+  .card--arsenal.ars-m .stash-note {
+    margin-top: 8px;
+    font-size: 12px;
+  }
+
+  /* arma pendiente: fuera del scroll, siempre visible bajo la barra */
+  .card--arsenal.ars-m .pending {
+    flex: none;
+    grid-template-columns: 44px minmax(0, 1fr) auto auto;
+    grid-template-areas: "icon body flow leave";
+    gap: 2px 12px;
+    min-height: 0;
+    margin: 8px max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
+    padding: 6px 6px 6px 14px;
+  }
+  .card--arsenal.ars-m .pending-icon {
+    grid-area: icon;
+    width: 44px;
+    height: 44px;
+  }
+  .card--arsenal.ars-m .pending-icon .obj-icon {
+    width: 28px;
+    height: 28px;
+  }
+  .card--arsenal.ars-m .pending-body {
+    grid-area: body;
+    min-width: 0;
+  }
+  .card--arsenal.ars-m .pending-tag {
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  .card--arsenal.ars-m .pending h3 {
+    margin: 2px 0;
+    font-size: 17px;
+  }
+  .card--arsenal.ars-m .pending p {
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card--arsenal.ars-m .pending-flow {
+    grid-area: flow;
+    display: block;
+    text-align: right;
+    font-size: 12px;
+  }
+  .card--arsenal.ars-m .pending-flow span,
+  .card--arsenal.ars-m .pending-flow svg {
+    display: none;
+  }
+  .card--arsenal.ars-m .pending-flow b {
+    font-size: 13px;
+  }
+  .card--arsenal.ars-m .pending .ghost {
+    grid-area: leave;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+@media (pointer: coarse) and (min-width: 700px) {
+  /* Al cambiar de arma, el baúl de destino queda a la vista junto a las ranuras. */
+  .card--arsenal.ars-m.is-swap .ars-cols {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+@media (pointer: coarse) and (max-width: 759px) {
+  /* Sin sitio para título y pestañas: las pestañas hacen de título (sigue en el árbol accesible). */
+  .card--arsenal.ars-m:not(.is-swap) .card-bar h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (pointer: coarse) and (max-width: 699px) {
+  .card--arsenal.ars-m .pending {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-areas: "icon body leave" "icon flow leave";
+  }
+  .card--arsenal.ars-m .pending p {
+    display: none;
+  }
+  .card--arsenal.ars-m .pending-flow {
+    text-align: left;
+  }
+}
+@media (pointer: coarse) and (max-width: 599px) {
+  .card--arsenal.ars-m .card-tab {
+    gap: 6px;
+    padding: 6px 9px !important;
+  }
+  .card--arsenal.ars-m .slot-actions button,
+  .card--arsenal.ars-m .slot-actions .tag--on {
+    min-width: 80px;
+    padding: 0 8px;
+  }
+  .card--arsenal.ars-m .slot-actions button:is(.swap, .danger) {
+    min-width: 104px;
+  }
+}
+@media (pointer: coarse) and (max-height: 340px) {
+  .card--arsenal.ars-m .card-bar {
+    padding-block: max(4px, env(safe-area-inset-top)) 4px;
+  }
+  .card--arsenal.ars-m .card-body {
+    padding-top: 8px;
+  }
+  .card--arsenal.ars-m .pending {
+    margin-top: 6px;
+    padding-block: 4px;
+  }
+  .card--arsenal.ars-m .pending-tag {
+    display: none;
+  }
+  .card--arsenal.ars-m .slot {
+    min-height: 56px;
+    padding-block: 4px;
+  }
+  .card--arsenal.ars-m .slot-actions button,
+  .card--arsenal.ars-m .slot-actions .tag--on {
+    min-height: 46px;
+  }
+}
+
+/* ── Prompt 33 · Selector de arma táctil: escena de referencia de 700 × 350, tarjetas más grandes
+   y texto en px legibles (≥ 12 px) en lugar de escalado. Gana a mobile.css por el id. ── */
+@media (pointer: coarse) {
+  .playing #selector-arma.wsel {
+    --selector-scale: min(1px, 0.142857vw, 0.285714dvh);
+    align-items: center;
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+  #selector-arma.wsel .wsel-head {
+    margin-top: 0;
+    gap: 14px;
+  }
+  #selector-arma.wsel .eyebrow {
+    font-size: 12px;
+    letter-spacing: 1.6px;
+  }
+  #selector-arma.wsel .wsel-count {
+    font-size: 20px;
+  }
+  #selector-arma.wsel .wsel-stage {
+    width: min(100%, calc(680 * var(--selector-scale)));
+    height: calc(272 * var(--selector-scale));
+  }
+  #selector-arma.wsel .wsel-ring {
+    top: calc(20 * var(--selector-scale));
+  }
+  #selector-arma.wsel .wsel-floor {
+    top: calc(215 * var(--selector-scale));
+  }
+  #selector-arma.wsel .wcard {
+    width: calc(190 * var(--selector-scale));
+    height: calc(230 * var(--selector-scale));
+    left: calc(-95 * var(--selector-scale));
+    -webkit-box-reflect: unset;
+  }
+  #selector-arma.wsel .wcard[data-slot="0"] { --tx: calc(-212 * var(--selector-scale)); }
+  #selector-arma.wsel .wcard[data-slot="2"] { --tx: calc(212 * var(--selector-scale)); }
+  #selector-arma.wsel .wcard[data-slot="0"].is-active { --tx: calc(-204 * var(--selector-scale)); }
+  #selector-arma.wsel .wcard[data-slot="2"].is-active { --tx: calc(204 * var(--selector-scale)); }
+  #selector-arma.wsel .wcard:not(.is-active) {
+    filter: saturate(0.7) brightness(0.8);
+  }
+  #selector-arma.wsel .wcard:active .wcard-face {
+    border-color: #41fce5;
+  }
+  #selector-arma.wsel .wcard-face {
+    padding: calc(12 * var(--selector-scale)) calc(13 * var(--selector-scale)) calc(10 * var(--selector-scale));
+  }
+  #selector-arma.wsel .weapon-slot-ordinal {
+    min-width: 22px;
+    padding: 2px 5px;
+    font: 600 12px var(--mono);
+  }
+  #selector-arma.wsel .wcard.is-active .weapon-slot-ordinal {
+    background: #41fce5;
+    border-color: #41fce5;
+    color: #051718;
+  }
+  #selector-arma.wsel .wcard-state {
+    margin-right: calc(8 * var(--selector-scale));
+    font-size: 12px;
+    letter-spacing: 0.8px;
+  }
+  #selector-arma.wsel .wcard-icon {
+    height: calc(66 * var(--selector-scale));
+    margin: calc(6 * var(--selector-scale)) 0;
+  }
+  #selector-arma.wsel .wcard-icon::before {
+    width: calc(54 * var(--selector-scale));
+    height: calc(54 * var(--selector-scale));
+  }
+  #selector-arma.wsel .wcard-icon .obj-icon {
+    width: calc(40 * var(--selector-scale));
+    height: calc(40 * var(--selector-scale));
+  }
+  #selector-arma.wsel .wcard h3 {
+    margin-bottom: 4px;
+    font-size: max(14px, calc(17 * var(--selector-scale)));
+    overflow-wrap: anywhere;
+  }
+  #selector-arma.wsel .wcard p {
+    font-size: 12px;
+    line-height: 1.35;
+    -webkit-line-clamp: 3;
+  }
+  #selector-arma.wsel .wcard footer,
+  #selector-arma.wsel .wsel-hints > :not(.wsel-touch) {
+    display: none;
+  }
+  #selector-arma.wsel .wsel-hints {
+    margin-top: 2px;
+    font-size: 12px;
+    letter-spacing: 0.6px;
+    color: #b6c6cf;
+  }
+}
+@media (pointer: coarse) and (max-height: 345px), (pointer: coarse) and (max-width: 620px) {
+  #selector-arma.wsel .wcard p {
+    -webkit-line-clamp: 2;
+  }
 }
 
 @container arsenal (max-width: 760px) {

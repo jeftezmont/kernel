@@ -26,7 +26,8 @@ export function syncDesktopLayout(preferred: boolean, fullscreen: boolean, coars
 }
 
 export function backingSize(width: number, height: number, dpr: number, coarse: boolean) {
-  const ratio = coarse ? dpr : Math.min(dpr, 2, 3840 / width, 2160 / height);
+  // Audit: phones with 3× screens render at 2× (about half the pixels, same look in motion).
+  const ratio = coarse ? Math.min(dpr, 2) : Math.min(dpr, 2, 3840 / width, 2160 / height);
   return { width: Math.round(width * ratio), height: Math.round(height * ratio) };
 }
 

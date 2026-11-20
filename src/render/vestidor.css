@@ -58,7 +58,7 @@
 .vest-balance b { font-size: 16px; color: #e1f9bb; }
 .vest-tabs { display: flex; gap: 4px; }
 .vest-tabs button { display: inline-block; text-transform: uppercase; }
-.vestidor :is(.vest-tabs, .vest-layer-tabs) button[aria-pressed="true"],
+.vestidor .vest-tabs button[aria-pressed="true"],
 .vestidor .vest-confirm { background: var(--vest-cyan); color: #071619; border-color: var(--vest-cyan); font-weight: 700; }
 
 .vest-body {
@@ -74,7 +74,6 @@
 .vest-group { padding: 6px; background: #0c151d; border: 1px solid #1d2b34; }
 .vest-group + .vest-group { margin-top: 6px; }
 .vestidor h3 { margin: 0 0 5px; color: var(--vest-cyan); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; }
-.vest-layer-tabs { display: none; }
 .vestidor .vest-chip {
   position: relative;
   width: 100%;
@@ -118,36 +117,106 @@
 .vest-status { max-width: 190px; color: #afc8d1; }
 .vest-confirm { white-space: nowrap !important; }
 
+/* Touch-only pieces (numbered tabs, X, balance next to the action). */
+.vestidor .vest-nav, .vestidor .vest-x, .vestidor .vest-balance--foot { display: none; }
+.vest-status.is-equipped { color: #a8ff35; }
+
+/* ── Prompt 33 · Touch / compact layout: full screen, top bar with title + numbered tabs + X.
+   Landscape: preview and action on the left, the section's list on the right.
+   Portrait: preview, list, sticky action row. ── */
 @media (pointer: coarse), (max-width: 740px), (max-height: 530px) {
-  #modal:has(.vestidor) { position: fixed; inset: 0; z-index: 30; }
-  .vestidor { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
-  .vest-head { gap: 7px; padding: 4px 7px; }
-  .vest-body { grid-template-columns: minmax(66px, 13%) minmax(0, 1fr) minmax(154px, 34%); gap: 4px; padding: 0 6px; }
-  .vest-layer-tabs { display: flex; flex-direction: column; gap: 5px; grid-column: 1; grid-row: 1; }
-  .vest-layer-tabs button { padding: 2px; font-size: 9px; text-transform: uppercase; }
-  .vestidor[data-tab="body"] .vest-stage { grid-column: 2; grid-row: 1; }
-  .vestidor[data-tab="body"] .vest-col { grid-column: 3; grid-row: 1; }
-  .vestidor[data-tab="body"] .vest-mini,
-  .vestidor[data-tab="body"][data-layer="modulo"] .vest-left,
-  .vestidor:is([data-layer="casco"], [data-layer="chamarra"]) .vest-right,
-  .vestidor[data-layer="casco"] [data-layer="chamarra"],
-  .vestidor[data-layer="chamarra"] [data-layer="casco"],
-  .vest-desktop { display: none; }
-  .vest-group + .vest-group { margin-top: 0; }
-  .vest-foot { margin-top: 4px; padding: 4px 7px 5px; }
-  .vest-status { max-width: 140px; font-size: 9px; }
+  html body #modal:not([hidden]):has(.vestidor) { position: fixed; inset: 0; z-index: 50; padding: 0; background: #05070b; }
+  .vestidor {
+    --st: max(6px, env(safe-area-inset-top, 0px));
+    --sr: max(10px, env(safe-area-inset-right, 0px));
+    --sb: max(8px, env(safe-area-inset-bottom, 0px));
+    --sl: max(10px, env(safe-area-inset-left, 0px));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(210px, 44%);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    font-size: 12px;
+  }
+  .vest-body, .vest-foot { display: contents; }
+  .vestidor .vest-back, .vest-tabs, .vest-desktop, .vest-mini, .vestidor h3, .vest-head .vest-balance { display: none; }
+  .vestidor button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .vestidor button:active:not(:disabled) { transform: scale(0.97); filter: brightness(1.25); }
+
+  .vest-head {
+    grid-column: 1 / -1; grid-row: 1; align-items: stretch; gap: 6px;
+    padding: var(--st) var(--sr) 6px var(--sl); background: #0a121b; border-bottom: 1px solid #233540;
+  }
+  .vest-head h2 { align-self: center; font-size: 15px; letter-spacing: 0; }
+  .vestidor .vest-nav { display: flex; flex: 1; gap: 5px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .vest-nav::-webkit-scrollbar { display: none; }
+  .vestidor .card-tab {
+    display: inline-flex; flex: 1 0 auto; align-items: center; justify-content: center; gap: 5px;
+    min-width: 44px; min-height: 44px; padding: 4px 8px !important;
+    border: 1px solid #2c3e48; border-radius: 0; background: transparent; color: #9fb2bc;
+    font: 600 12px var(--mono); white-space: nowrap;
+  }
+  .vestidor .card-tab b { display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid currentColor; font-size: 12px; }
+  .vestidor .card-tab.is-on { border-color: #41fce5; color: #41fce5; background: #41fce514; }
+  .vestidor .card-x {
+    display: grid; flex: none; width: 48px; min-height: 44px; padding: 0 !important;
+    border: 1px solid #34505c; border-radius: 0; background: transparent; color: #e6ebf2; font: 600 16px var(--mono);
+  }
+  .vestidor .card-x:active { border-color: #ff347b; color: #ff347b; }
+
+  .vest-stage { grid-column: 1; grid-row: 2; }
+  .vest-stage p { bottom: 5px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .vest-col, .vest-colors {
+    grid-column: 2; grid-row: 2 / 4; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    padding: 8px var(--sr) var(--sb) 0; -webkit-overflow-scrolling: touch;
+  }
+  /* One section at a time, chosen by the numbered tab. */
+  .vestidor:not([data-view="casco"], [data-view="chamarra"], [data-view="skins"]) .vest-left,
+  .vestidor:not([data-view="modulo"]) .vest-right,
+  .vestidor:not([data-view="color"]) .vest-colors,
+  .vestidor[data-view="casco"] [data-layer="chamarra"],
+  .vestidor[data-view="chamarra"] [data-layer="casco"] { display: none; }
+
+  .vest-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; padding: 0; border: 0; background: none; }
+  .vest-group + .vest-group, .vest-chip + .vest-chip { margin-top: 0; }
+  .vestidor .vest-chip { grid-template-columns: 46px minmax(0, 1fr); gap: 6px; min-height: 54px; padding: 5px 22px 5px 5px; }
+  .vest-icon { width: 46px; }
+  .vest-chip strong { font-size: 13px; margin-bottom: 3px; }
+  .vest-chip small { font-size: 12px; letter-spacing: 0.04em; }
+  .vest-chip small::after { content: " · "; }
+  .vest-condition { display: inline; font-size: 12px; line-height: 1.3; }
+  .vest-lock { width: 14px; height: 14px; top: 5px; right: 5px; }
+
+  .vest-colors > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; overflow: visible; }
+  .vestidor .vest-swatch { flex-direction: row; justify-content: flex-start; gap: 8px; width: auto; height: auto; min-height: 56px; padding: 6px 20px 6px 8px; }
+  .vest-swatch::before { flex: none; width: 20px; height: 20px; }
+  .vest-swatch span { font-size: 12px; line-height: 1.25; text-align: left; }
+  .vest-swatch small { font-size: 12px; margin-top: 2px; }
+  .vest-swatch .vest-lock { width: 12px; height: 12px; }
+
+  .vest-actions {
+    grid-column: 1; grid-row: 3; display: grid; grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "status status" "balance confirm"; align-items: center; gap: 5px 10px;
+    margin: 0; padding: 6px 10px var(--sb) var(--sl); border-top: 1px solid #1d2b34; background: #070c12; text-align: left;
+  }
+  .vest-status { grid-area: status; max-width: none; min-height: 16px; font-size: 12px; line-height: 1.3; }
+  .vestidor .vest-balance--foot { display: block; grid-area: balance; margin: 0; font-size: 12px; }
+  .vestidor .vest-confirm { grid-area: confirm; min-height: 48px; font-size: 13px; text-transform: uppercase; }
 }
 
-@media (max-width: 525px) {
-  .vest-back span { display: none; }
-  .vestidor .vest-tabs button { padding-inline: 5px; }
-  .vest-body { grid-template-columns: minmax(0, 1fr) minmax(136px, 48%); grid-template-rows: 44px minmax(0, 1fr); }
-  .vest-layer-tabs { flex-direction: row; grid-column: 1 / -1; }
-  .vest-layer-tabs button { flex: 1; }
-  .vestidor[data-tab="body"] .vest-stage { grid-column: 1; grid-row: 2; }
-  .vestidor[data-tab="body"] .vest-col { grid-column: 2; grid-row: 2; }
-  .vestidor[data-tab="skins"] .vest-body { grid-template-columns: minmax(135px, 50%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-  .vest-foot { flex-wrap: wrap; }
-  .vest-colors { width: 100%; }
-  .vest-actions { min-height: 44px; }
+@media (orientation: portrait) and (max-width: 740px) {
+  .vestidor {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto clamp(150px, 30vh, 300px) minmax(0, 1fr) auto;
+  }
+  .vest-head { flex-wrap: wrap; }
+  .vest-head h2 { flex: 1; font-size: 19px; }
+  .vest-head .vest-balance { display: block; align-self: center; margin: 0 4px 0 0; font-size: 12px; }
+  .vestidor .vest-nav { order: 5; flex: 1 0 100%; gap: 4px; }
+  .vestidor .card-tab { flex: 1 1 0; flex-direction: column; gap: 3px; min-height: 52px; padding: 4px 1px !important; }
+  .vest-stage { grid-column: 1; grid-row: 2; }
+  .vest-col, .vest-colors { grid-column: 1; grid-row: 3; padding: 8px var(--sr) 8px var(--sl); }
+  .vest-actions {
+    grid-column: 1; grid-row: 4; grid-template-columns: minmax(0, 1fr); grid-template-areas: "status" "confirm";
+    padding: 6px var(--sr) var(--sb) var(--sl);
+  }
+  .vestidor .vest-balance--foot { display: none; }
 }

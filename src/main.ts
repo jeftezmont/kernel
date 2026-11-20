@@ -13,13 +13,13 @@ import {
   updateWeaponPips,
 } from "./render/arsenal";
 import { Game, Input, type Foe } from "./game/sim";
-import { autoAimInRange, autoAimTarget, coneTarget, readAimAssist, readAutoAim, writeAimAssist, writeAutoAim } from "./game/autoAim";
+import { autoAimInRange, autoAimTarget, coneTarget, resetAutoAim, readAimAssist, readAutoAim, writeAimAssist, writeAutoAim } from "./game/autoAim";
 import { drawAutoAimBracket, drawOffscreenMarkers, touchView } from "./render/touchCamera";
 import { createTutorial, tutorialDone, tipsEnabled, setTipsEnabled } from "./game/tutorial";
 import { DIFFICULTY, readDifficulty, writeDifficulty, type Difficulty } from "./data/difficulty";
 import { POWERUPS } from "./data/powerups";
 import { loadVerse } from "./render/verse";
-import { account, emailLink, login as accountLogin, logout as accountLogout, register as accountRegister, setPassword as accountSetPassword, onAccount, passkeyCreate, passkeyLogin, refreshAccount, startAutoSync, syncNow, takeRedirectResult } from "./net/account";
+import { account, emailLink, emailLinkVerify, login as accountLogin, logout as accountLogout, register as accountRegister, setPassword as accountSetPassword, onAccount, passkeyCreate, passkeyLogin, refreshAccount, startAutoSync, syncNow, takeRedirectResult } from "./net/account";
 import {
   KEY_BINDINGS, POINTER_BINDINGS, MOVEMENT_ACTIONS, WEAPON_SLOT_ACTIONS,
   bindingHeld, bindingLabels, keyCaps, matchesBinding, pressedBindingIds, type KeyAction,
@@ -379,7 +379,7 @@ function remember() {
 }
 // Audit: while a window is open, everything behind it is inert, so Tab stays inside the window.
 const behindModal = () => document.querySelectorAll<HTMLElement>(
-  "main > header, #title, #estadisticas, #mouse-actions, #frame > .rail, #desktop-minimap, #mandos");
+  "main > header, main > footer, #title, #estadisticas, #mouse-actions, #frame > .rail, #desktop-minimap, #mandos");
 function setBehindInert(on: boolean) {
   behindModal().forEach((node) => { node.inert = on; });
 }
@@ -442,6 +442,8 @@ function start() {
   chestHintSeen = false;
   chestHintUntil = 0;
   g = new Game(progression, startingFloor, startingWeapon, startingDifficulty);
+  resetAutoAim();
+  seguir = false;
   g.tactile = coarse.matches;
   g.discRecycle = coarse.matches && aimAssist;
   // Prompt 22: the tutorial runs on the first run, or when asked for from the title or pause menu.
@@ -489,6 +491,7 @@ function controlsReference() {
   return keyboard + pointer.map(([, { label, description }]) => row([label], description)).join("");
 }
 function home() {
+  tutorial.stop();
   g = undefined;
   close();
   el("title").hidden = false;
@@ -514,7 +517,7 @@ function terminal() {
       ${item("reroll", "1 reroll gratis por piso", PROGRESSION.rerollCost, unlocks.reroll)}
       ${item("heart", "+1 corazón máximo", PROGRESSION.heartCost, unlocks.heart)}
     </div>
-    <div class="progression-actions">${btn("vestidor", "Vestidor", true)}${btn("back", "Volver")}</div>`;
+    <div class="progression-actions">${btn("vestidor", "Vestidor", true)}</div>`;
 }
 function unlock(id: string) {
   const u = progression.unlocks;
@@ -569,7 +572,20 @@ function shopPurchase(game: Game, item: ShopId, choice?: string | number) {
   } as const;
   return { status: game.buyStock(index, typeof choice === "number" ? choice : undefined) ? "ok" : "unavailable" } as const;
 }
+// Prompt 33: the pause family of menus is one window with numbered tabs.
+let settingsTab: "partida" | "ajustes" = "partida";
+let tabJump = false;
+function menuTabs(): [string, string][] {
+  return [...(g ? [["partida", "Partida"] as [string, string]] : []), ["ajustes", "Ajustes"], ["cuenta", "Cuenta"], ["controls", "Controles"]];
+}
+function openTab(id: string) {
+  if (id === "partida" || id === "ajustes") { settingsTab = id; tabJump = true; dialog("settings"); }
+  else dialog(id);
+}
 function dialog(type: string, log?: LoreLog) {
+  // Opening the pause menu fresh always lands on tab 1.
+  if (type === "settings" && panel !== "settings" && !tabJump) settingsTab = "partida";
+  tabJump = false;
   setBehindInert(true);
   lore?.dispose();
   lore = undefined;
@@ -617,7 +633,7 @@ function dialog(type: string, log?: LoreLog) {
       <label class="selector">Dificultad <select id="start-difficulty">${(Object.keys(DIFFICULTY) as Difficulty[]).map((d) =>
         `<option value="${d}" ${d === startingDifficulty ? "selected" : ""}>${DIFFICULTY[d].label}</option>`).join("")}</select></label>
       <p class="difficulty-note">${DIFFICULTY[startingDifficulty].note}</p>
-      <div class="progression-actions">${btn("launch", `Jugar ${keyCaps("interact")}`, true)}${btn("back", "Volver")}</div>`;
+      <div class="progression-actions">${btn("launch", `Jugar ${keyCaps("interact")}`, true)}</div>`;
   }
   if (type === "victory" && g) {
     const elapsed = Math.floor(g.runTime);
@@ -642,52 +658,40 @@ function dialog(type: string, log?: LoreLog) {
     return;
   }
   if (type === "controls") {
-    text = "<h2>CONTROLES</h2>" + controlsReference() + btn("back", `Volver ${keyCaps("pause")}`);
+    text = "<h2>CONTROLES</h2>" + controlsReference();
   }
-  if (type === "settings")
+  if (type === "settings" && (!g || settingsTab === "ajustes"))
     text =
-      "<h2>" +
-      (g ? "PARTIDA EN PAUSA" : "AJUSTES DEL SISTEMA") +
-      "</h2>" +
+      "<h2>AJUSTES</h2>" +
       (coarse.matches ? "" : '<label class="selector">Controles <select id="control-mode">' +
       Object.entries(nombres)
         .filter(([key]) => key !== "tactil")
-        .map(
-          ([key, name]) =>
-            '<option value="' +
-            key +
-            '"' +
-            (key === control ? " selected" : "") +
-            ">" +
-            name +
-            "</option>",
-        )
+        .map(([key, name]) => '<option value="' + key + '"' + (key === control ? " selected" : "") + ">" + name + "</option>")
         .join("") +
       "</select></label>") +
       (coarse.matches
-        // Audit: on touch, offer a way back to fullscreen if the system dropped it mid-run.
-        ? (!standalone.matches && !appleNavigator.standalone && (document.documentElement.requestFullscreen || (document.documentElement as HTMLElement & { webkitRequestFullscreen?: unknown }).webkitRequestFullscreen)
-          ? btn("fullscreen", fullscreen.active ? "✕ Salir de pantalla completa" : "⛶ Pantalla completa") : "") +
-          `<label class="selector"><input type="checkbox" id="aim-assist" ${aimAssist ? "checked" : ""}> Apuntado asistido</label>` +
+        ? `<label class="selector"><input type="checkbox" id="aim-assist" ${aimAssist ? "checked" : ""}> Apuntado asistido</label>` +
           `<label class="selector"><input type="checkbox" id="auto-aim" ${autoAim ? "checked" : ""}> Disparo automático</label>`
-        : `<label class="selector"><input type="checkbox" id="desk-assist" ${deskAssist ? "checked" : ""}> Apuntado asistido</label>` + btn("fullscreen", `${fullscreen.active ? "✕ Salir de pantalla completa" : "⛶ Pantalla completa"} ${keyCaps("fullscreen")}`) +
-        `<label class="selector"><input type="checkbox" id="large-mode" ${largeMode ? "checked" : ""}> Modo grande ${keyCaps("largeMode")}</label>`) +
+        : `<label class="selector"><input type="checkbox" id="desk-assist" ${deskAssist ? "checked" : ""}> Apuntado asistido</label>` +
+          `<label class="selector"><input type="checkbox" id="large-mode" ${largeMode ? "checked" : ""}> Modo grande ${keyCaps("largeMode")}</label>` +
+          `<label class="selector key-settings"><input type="checkbox" id="show-keys" ${progression.settings.showKeys ? "checked" : ""}> Mostrar teclas</label>`) +
+      `<label class="selector"><input type="checkbox" id="tips" ${tipsEnabled() ? "checked" : ""}> Consejos de juego</label>` +
+      '<div class="menu-grid">' +
       btn("mute", synth.muted ? "Activar sonido" : "Silenciar sonido") +
       btn("crt", crt ? "Desactivar efecto CRT" : "Activar efecto CRT") +
-      `<label class="selector"><input type="checkbox" id="tips" ${tipsEnabled() ? "checked" : ""}> Consejos de juego</label>` +
-      (coarse.matches ? "" : `<label class="selector key-settings"><input type="checkbox" id="show-keys" ${progression.settings.showKeys ? "checked" : ""}> Mostrar teclas</label>`) +
-      btn("cuenta", "Cuenta y guardado en la nube") +
-      btn("controls", "Controles") +
-      (g ? `<p class="run-meta">Dificultad · ${DIFFICULTY[g.difficulty].label}</p>` : "") +
-      (g
-        ? "<p>Implantes · " +
-          ([...g.mods].map((i) => implants[i]).join(", ") ||
-            "Ninguno instalado") +
-          "</p>"
-        : "") +
-      (g ? btn("home", "Salir al menú principal") : "") +
-      (g ? btn("tutorial", "Repetir tutorial") : "") +
-      btn("back", `${g ? "Reanudar partida" : "Volver"} ${keyCaps("pause")}`, true);
+      (coarse.matches
+        // On touch, offer a way back to fullscreen if the system dropped it mid-run.
+        ? (!standalone.matches && !appleNavigator.standalone && (document.documentElement.requestFullscreen || (document.documentElement as HTMLElement & { webkitRequestFullscreen?: unknown }).webkitRequestFullscreen)
+          ? btn("fullscreen", fullscreen.active ? "✕ Salir de pantalla completa" : "⛶ Pantalla completa") : "")
+        : btn("fullscreen", `${fullscreen.active ? "✕ Salir de pantalla completa" : "⛶ Pantalla completa"} ${keyCaps("fullscreen")}`)) +
+      "</div>";
+  else if (type === "settings" && g)
+    text =
+      "<h2>PARTIDA EN PAUSA</h2>" +
+      `<p class="run-meta">Piso ${g.level} · Dificultad ${DIFFICULTY[g.difficulty].label} · Puntos ${g.score}</p>` +
+      "<p>Implantes · " + ([...g.mods].map((i) => implants[i]).join(", ") || "Ninguno instalado") + "</p>" +
+      btn("back", `Reanudar partida ${keyCaps("pause")}`, true) +
+      '<div class="menu-grid">' + btn("tutorial", "Repetir tutorial") + btn("home", "Salir al menú principal") + "</div>";
   if (type === "dead" || type === "clear") {
     const won = type === "clear";
     text =
@@ -703,12 +707,35 @@ function dialog(type: string, log?: LoreLog) {
       btn("restart", `Reiniciar ${keyCaps("restart")}`, !won && !g!.canRevive) +
       btn("home", "Menú principal");
   }
+  // Audit: re-rendering the same panel keeps what was typed and where the focus was.
+  const samePanel = !el("modal").hidden && el("modal").querySelector(".card--" + type);
+  const typed = samePanel ? Array.from(el("modal").querySelectorAll<HTMLInputElement>("input[id]:not([type=checkbox])")).map((i) => [i.id, i.value] as const) : [];
+  const active = samePanel ? document.activeElement as HTMLElement | null : null;
+  const focusKey = active?.id ? "#" + active.id : active?.dataset?.action ? `[data-action="${active.dataset.action}"]` : "";
+  // Prompt 33: every menu has a top bar with its title (or numbered tabs for the pause family)
+  // and an X to close it. On touch the card fills the screen.
+  const title = /<h2>(.*?)<\/h2>/.exec(text)?.[1] ?? "";
+  const body = text.replace(/<h2>.*?<\/h2>/, "");
+  const tabs = menuTabs();
+  const current = type === "settings" ? (g && settingsTab === "partida" ? "partida" : "ajustes") : type;
+  const inFamily = tabs.some(([id]) => id === current);
+  const closable = inFamily || type === "terminal" || type === "run-start";
+  const bar = inFamily
+    ? '<nav class="card-tabs" aria-label="Menús">' + tabs.map(([id, label], i) =>
+        `<button type="button" class="card-tab${id === current ? " is-on" : ""}" data-action="tab-${id}" aria-current="${id === current ? "page" : "false"}"><b>${i + 1}</b>${label}</button>`).join("") + "</nav>"
+    : `<h2 id="titulo-dialogo">${title}</h2>`;
   el("modal").innerHTML =
-    '<div class="card card--' + type + '" role="dialog" aria-modal="true" aria-labelledby="titulo-dialogo">' +
-    text.replace("<h2>", '<h2 id="titulo-dialogo">') +
-    "</div>";
+    '<div class="card card--' + type + ' has-bar" role="dialog" aria-modal="true" ' +
+    (inFamily ? `aria-label="${title}"` : 'aria-labelledby="titulo-dialogo"') + ">" +
+    '<header class="card-bar">' + bar +
+    (closable ? '<button type="button" class="card-x" data-action="back" aria-label="Cerrar" title="Cerrar (Esc)">✕</button>' : "") +
+    '</header><div class="card-body">' + body + "</div></div>";
   el("modal").hidden = false;
-  el("modal").querySelector("button")?.focus();
+  for (const [id, value] of typed) { const input = el("modal").querySelector<HTMLInputElement>("#" + id); if (input) input.value = value; }
+  ((focusKey ? el("modal").querySelector<HTMLElement>(focusKey) : null) ??
+    (type === "cuenta" ? el("modal").querySelector<HTMLElement>("#acc-email") : null) ??
+    el("modal").querySelector<HTMLElement>(".card-body button.primary") ??
+    el("modal").querySelector<HTMLElement>(".card-tab.is-on, .card-body button, .card-x"))?.focus({ preventScroll: true });
 }
 el("modal").onchange = (e) => {
   if (e.target instanceof HTMLInputElement && e.target.id === "show-keys") {
@@ -735,8 +762,7 @@ el("modal").onchange = (e) => {
 };
 function back() {
   if (g) g.pendingWeapon = null;
-  if (panel === "controls" && g) dialog("settings");
-  else if (panel === "vestidor") dialog("terminal");
+  if (panel === "vestidor") dialog("terminal");
   else close();
 }
 el("modal").onclick = (e) => {
@@ -785,6 +811,7 @@ el("modal").onclick = (e) => {
   }
   if (action === "home") home();
   if (action === "cuenta") return dialog("cuenta");
+  if (action?.startsWith("tab-")) return openTab(action.slice(4));
   if (action?.startsWith("acc-")) return void accountAction(action);
   if (action === "tutorial" && g) { close(); tutorial.resetTips(); tutorial.begin(g, coarse.matches); }
   if (action === "victory-terminal") {
@@ -835,14 +862,19 @@ window.addEventListener("pointerdown", markPointerInput, { capture: true, passiv
 window.addEventListener("pointermove", markPointerInput, { capture: true, passive: true });
 window.addEventListener("keydown", (e) => {
   // Prompt 29: typing in a form field (account email / password) never triggers game keys.
-  if ((e.target as HTMLElement | null)?.closest?.("input, textarea, select")) {
-    if (e.key === "Enter" && panel === "cuenta") {
+  if ((e.target as HTMLElement | null)?.closest?.("input:not([type=checkbox]), textarea, select")) {
+    if (e.key === "Enter" && panel === "cuenta" && !e.repeat) {
       e.preventDefault();
       el("modal").querySelector<HTMLButtonElement>("button.primary[data-action^='acc-']")?.click();
     }
     if (e.key !== "Escape") return;
   }
   markInput("keyboard-mouse");
+  // Prompt 33: number keys switch menu tabs while the tabbed menu is open.
+  if (!e.repeat && (panel === "settings" || panel === "cuenta" || panel === "controls") && /^Digit[1-9]$/.test(e.code) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const tab = menuTabs()[Number(e.code.slice(5)) - 1];
+    if (tab) { e.preventDefault(); return openTab(tab[0]); }
+  }
   if (!e.repeat) {
     const until = performance.now() + 300;
     for (const id of pressedBindingIds(e)) pressedKeys.set(id, until);
@@ -879,6 +911,7 @@ window.addEventListener("keydown", (e) => {
       return;
     }
     if (bound("controls") && !panel && (mode === "title" || mode === "play")) return dialog("controls");
+    if (bound("controls") && (panel === "settings" || panel === "cuenta")) return openTab("controls");
   }
   if (mode !== "play" || !g) return;
   if (stickHintTime > 0) hideStickHints();
@@ -922,7 +955,7 @@ canvas.onpointerdown = (e) => {
   if (e.pointerType === "touch" || control === "tactil") return;
   seguir = true;
   aim(e);
-  g.aim = Math.atan2(py - g.p.y, px - g.p.x);
+  { const point = deskAim(g); g.aim = Math.atan2(point.y - g.p.y, point.x - g.p.x); }
   if (e.button === POINTER_BINDINGS.fire.button) {
     fire = true;
     g.pressFire();
@@ -1255,7 +1288,7 @@ const field = (id: string, label: string, type: string, auto: string, placeholde
 function accountPanel() {
   const a = account(), p = a.providers;
   const note = accountNote ? `<p class="acc-note">${accountNote}</p>` : "";
-  if (a.offline) return `<h2>CUENTA</h2><p>Sin conexión con el servidor. Tu progreso sigue guardado en este dispositivo.</p>${note}` + btn("back", "Volver", true);
+  if (a.offline) return `<h2>CUENTA</h2><p>Sin conexión con el servidor. Tu progreso sigue guardado en este dispositivo.</p>${note}`;
   if (a.user) {
     const pw = setPasswordPrompt || changingPassword || !a.user.hasPassword
       ? `<p class="acc-meta">${a.user.hasPassword ? "Elige una contraseña nueva." : "Ponle contraseña a tu cuenta para entrar desde otros dispositivos."}</p>
@@ -1266,7 +1299,7 @@ function accountPanel() {
       <p>Sesión iniciada como <b>${a.user.email ?? "jugador"}</b>. Tu progreso, desbloqueos y cosméticos se guardan en la nube.</p>
       <p class="acc-meta">Passkeys: ${a.user.passkeys || "ninguna"}<br>Última sincronización: ${a.syncing ? "sincronizando…" : fmtTime(a.lastSync ?? a.user.savedAt)}${a.error ? `<br><span class="acc-error">${a.error}</span>` : ""}</p>${note}${pw}
       <div class="acc-grid">${btn("acc-sync", "Sincronizar ahora")}${btn("acc-passkey-create", "Agregar passkey (opcional)")}
-      ${a.user.hasPassword && !setPasswordPrompt && !changingPassword ? btn("acc-change-password", "Cambiar contraseña") : ""}${btn("acc-logout", "Cerrar sesión")}</div>` + btn("back", "Volver");
+      ${a.user.hasPassword && !setPasswordPrompt && !changingPassword ? btn("acc-change-password", "Cambiar contraseña") : ""}${btn("acc-logout", "Cerrar sesión")}</div>`;
   }
   const creating = accountMode === "crear";
   return `<h2>${creating ? "CREAR CUENTA" : "CUENTA"}</h2>
@@ -1278,7 +1311,7 @@ function accountPanel() {
       ${!creating ? btn("acc-passkey-login", "Entrar con passkey") : ""}
       ${!creating && p.email ? btn("acc-email", "Olvidé mi contraseña") : ""}
     </div>
-    <p class="acc-meta">${creating ? "Tu cuenta usa tu correo. Después puedes agregar una passkey (Face ID, Touch ID o huella) para entrar sin contraseña." : "La passkey funciona si ya la agregaste desde tu cuenta."}</p>` + btn("back", "Volver");
+    <p class="acc-meta">${creating ? "Tu cuenta usa tu correo. Después puedes agregar una passkey (Face ID, Touch ID o huella) para entrar sin contraseña." : "La passkey funciona si ya la agregaste desde tu cuenta."}</p>`;
 }
 // Turnstile (off until the keys exist, see worker/index.ts). To turn on, load
 // https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit, render the widget inside the
@@ -1331,7 +1364,14 @@ function updateAccountButton() {
 onAccount(() => { updateAccountButton(); if (panel === "cuenta") dialog("cuenta"); });
 startAutoSync();
 const redirectResult = takeRedirectResult();
-refreshAccount().then(async (a) => {
+(async () => {
+  // "Forgot password" link: trade the token for a session before reading the account.
+  if (redirectResult?.token) {
+    try { await emailLinkVerify(redirectResult.token); }
+    catch (e) { redirectResult.ok = false; redirectResult.link = false; redirectResult.message = (e as Error).message; }
+  }
+  return refreshAccount();
+})().then(async (a) => {
   if (a.user) await syncNow(progression);
   if (redirectResult) {
     if (redirectResult.link) setPasswordPrompt = true;

@@ -5,10 +5,15 @@ import "./lore.css";
 export function openLore(modal: HTMLElement, log: LoreLog, close: () => void) {
   modal.innerHTML = `<section class="card card--lore" role="dialog" aria-modal="true"
       aria-labelledby="lore-title" aria-describedby="lore-description">
-    <h2 id="lore-title"></h2>
-    <p id="lore-description" class="lore-reader"></p>
-    <p class="lore-output" aria-hidden="true"><span class="lore-visible"></span><span class="lore-pending"></span></p>
-    <button type="button" class="lore-action"></button>
+    <header class="lore-bar">
+      <h2 id="lore-title"></h2>
+      <button type="button" class="card-x lore-x" aria-label="Cerrar">✕</button>
+    </header>
+    <div class="lore-body">
+      <p id="lore-description" class="lore-reader"></p>
+      <p class="lore-output" aria-hidden="true"><span class="lore-visible"></span><span class="lore-pending"></span></p>
+    </div>
+    <footer class="lore-foot"><button type="button" class="lore-action"></button></footer>
   </section>`;
   const visible = modal.querySelector<HTMLElement>(".lore-visible")!;
   const pending = modal.querySelector<HTMLElement>(".lore-pending")!;
@@ -37,6 +42,8 @@ export function openLore(modal: HTMLElement, log: LoreLog, close: () => void) {
   let revealedByTap = 0;
   function activate(event: Event) {
     event.stopPropagation();
+    // The X always closes, even mid-typewriter.
+    if ((event.target as Element).closest(".lore-x")) return close();
     // Audit: a stray second tap right after skipping the typewriter must not close the log unread.
     if (length < log.text.length) {
       reveal();

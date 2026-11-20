@@ -2,7 +2,7 @@
 // Playing never needs an account. Signing in uploads the local progress, merges it with the cloud
 // copy (nothing is lost) and keeps it in sync after every save.
 import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
-import { mergeSaves, onSaveWritten, parseSave, writeSave, type Save } from "../game/save";
+import { mergeSaves, onSaveWritten, parseSave, setFragmentBaseline, writeSave, type Save } from "../game/save";
 
 export type Providers = { password?: boolean; passkey: boolean; google: boolean; apple: boolean; email: boolean };
 export type Account = {
@@ -52,6 +52,7 @@ export async function syncNow(progress: Save) {
     const remote = await api<{ save: unknown; updatedAt: number | null }>("/api/save");
     const merged = remote.save ? mergeSaves(progress, parseSave(remote.save)) : progress;
     Object.assign(progress, merged);
+    setFragmentBaseline(progress.fragments); // the merge itself is neither earning nor spending
     suppress = true;
     writeSave(progress);
     suppress = false;
@@ -70,15 +71,9 @@ export function startAutoSync() {
   onSaveWritten((save) => {
     if (suppress || !state.user) return;
     clearTimeout(timer);
-    timer = setTimeout(async () => {
-      try {
-        const put = await api<{ updatedAt: number }>("/api/save", { method: "PUT", body: JSON.stringify(save) });
-        state = { ...state, lastSync: put.updatedAt, error: undefined };
-      } catch (e) {
-        state = { ...state, error: (e as Error).message };
-      }
-      emit();
-    }, 1500);
+    // Audit: merge with the cloud copy before uploading, so a stale tab or device can't overwrite
+    // newer progress (it used to PUT its local save blindly).
+    timer = setTimeout(() => { void syncNow(save); }, 1500);
   });
 }
 
@@ -110,6 +105,11 @@ export async function setPassword(password: string, current = "") {
   await api("/api/password", { method: "POST", body: JSON.stringify({ password, current }) });
 }
 
+// The email link opens /?enlace=TOKEN; the game posts the token (scanners that prefetch links can't use it up).
+export async function emailLinkVerify(token: string) {
+  await api("/api/email/verify", { method: "POST", body: JSON.stringify({ token }) });
+}
+
 export async function emailLink(email: string) {
   await api("/api/email/start", { method: "POST", body: JSON.stringify({ email }) });
 }
@@ -121,9 +121,15 @@ export async function logout() {
 }
 
 // Reads ?cuenta=ok|error from an OAuth / email redirect and cleans the URL.
-export function takeRedirectResult(): { ok: boolean; link?: boolean; message?: string } | null {
+export function takeRedirectResult(): { ok: boolean; link?: boolean; token?: string; message?: string } | null {
   const url = new URL(location.href);
   const result = url.searchParams.get("cuenta");
+  const token = url.searchParams.get("enlace");
+  if (token) {
+    url.searchParams.delete("enlace");
+    history.replaceState(null, "", url.pathname + url.search + url.hash);
+    return { ok: true, link: true, token };
+  }
   if (!result) return null;
   const message = url.searchParams.get("motivo") ?? undefined;
   url.searchParams.delete("cuenta");

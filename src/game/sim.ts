@@ -380,6 +380,9 @@ export class Game {
   usePowerup() {
     const id = this.powerup;
     if (!id || this.state !== "play") return false;
+    const useless = (id === "escudo" && this.armor >= POWERUP_TUNING.shieldCap) ||
+      (id === "sobrecarga" && this.vent > 0) || (id === "purga" && (this.breaching || this.heat < 15));
+    if (useless) { this.msg(POWERUPS[id].short.toUpperCase() + " · AHORA NO HACE FALTA"); return true; }
     this.powerup = null;
     this.powerupsUsed++;
     if (id === "purga") {
@@ -523,6 +526,9 @@ export class Game {
     this.railCharging = false;
     this.cancelChargedShot();
     this.inv = Math.max(this.inv, 0.65);
+    // Audit: a NULLWALL breach un-clears the room for its Hunters; reviving there must not respawn
+    // a boss or group that was already beaten.
+    if (!r.clear && retry && (r.rewarded || (r.type !== "combat" && r.type !== "boss"))) r.clear = true;
     if (!r.clear) {
       if (retry) {
         r.orbs = [];
@@ -563,7 +569,9 @@ export class Game {
         added.push(...Array<Kind>(Math.random() < 0.5 ? one : two).fill(enemy));
       } else added.push(enemy);
     }
-    group.splice(group.length - added.length, added.length, ...added);
+    // Audit: sector enemies go first so trimming the group on Fácil keeps them.
+    group.splice(group.length - added.length, added.length);
+    group.unshift(...added);
     return group;
   }
   private rollStock() {
@@ -736,7 +744,7 @@ export class Game {
       this.shots = this.shots.filter((s) => s !== disc);
     } else {
       const a =
-        input.dx || input.dy ? Math.atan2(input.dy, input.dx) : this.aim;
+        input.dx || input.dy ? Math.atan2(input.dy, input.dx) : this.tactile ? this.aim + Math.PI : this.aim;
       for (let i = 0; i < 14; i++)
         this.move(this.p, Math.cos(a) * 9, Math.sin(a) * 9);
     }
@@ -856,7 +864,9 @@ export class Game {
       if (discs.length >= (mod === "doubleDisc" ? upgrades.doubleDisc.limit : 1)) {
         // Prompt 32: with touch aim assist, a new throw replaces the oldest disc still bouncing, so the
         // shot always leaves toward the bracketed enemy. On desktop the single disc stays (blink to disc).
-        if (!this.discRecycle) return;
+        // Audit: only a disc that already bounced (or is returning) is replaced; a fresh one keeps flying,
+        // otherwise holding fire would delete every disc ~124 px out.
+        if (!this.discRecycle || !(discs[0].bounced || discs[0].returning)) return;
         this.shots.splice(this.shots.indexOf(discs[0]), 1);
       }
     }
@@ -1294,7 +1304,7 @@ export class Game {
     this.msg("+" + amount + " FRAGMENTOS");
   }
   private openChest(chest: Chest) {
-    const nullwallChance = this.availableImplant(IMPLANT.nullwall) ? tuning.nullwall.implantRollChance : 0;
+    const nullwallChance = this.availableImplant(IMPLANT.nullwall) && this.level >= 2 ? tuning.nullwall.implantRollChance : 0;
     if (chest.tier === "vault") {
       if (!chest.free) {
         if (this.keys > 0) this.keys--;
@@ -1316,10 +1326,10 @@ export class Game {
     } else if (nullwallChance > 0 && Math.random() < nullwallChance) {
       this.grant(implants[IMPLANT.nullwall]);
     } else if (chest.tier === "rare") {
+      if (Math.random() < POWERUP_TUNING.rareChestChance) this.grantPowerup();
       const implant = this.rollChestImplant();
       if (implant) this.grant(implant);
       else this.chestFragments();
-      if (Math.random() < POWERUP_TUNING.rareChestChance) this.grantPowerup();
     } else if (!this.powerup && Math.random() < POWERUP_TUNING.commonChestChance) {
       this.grantPowerup();
     } else {
@@ -1368,7 +1378,7 @@ export class Game {
       this.hp++;
     } else if (orb.kind === "dorado") {
       this.hp = this.maxHp;
-      this.armor = 2;
+      this.armor = Math.max(this.armor, 2);
     } else this.hp++;
     this.burst(
       orb,

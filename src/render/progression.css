@@ -46,3 +46,100 @@
 @media (max-width: 540px) {
   .terminal-grid { grid-template-columns: 1fr; }
 }
+
+/* ── Prompt 33 · Touch layout for Terminal and the end screens (dead / clear / victory).
+   The shared shell (style.css) gives the full-screen card, the bar and the X; this lays out the body. ── */
+@media (pointer: coarse) {
+  html body #modal:not([hidden]):has(> :is(.card--terminal, .card--dead, .card--clear, .card--victory)) {
+    position: fixed; inset: 0; z-index: 50; padding: 0; background: #05070b;
+  }
+  #modal :is(.card--terminal, .card--run-start, .card--victory).has-bar {
+    width: 100%; max-width: none; height: 100%; overflow: hidden;
+  }
+  #modal :is(.card--terminal, .card--dead, .card--clear, .card--victory) .card-body > * { max-width: none; margin: 0; }
+  #modal :is(.card--terminal, .card--dead, .card--clear, .card--victory) button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  #modal :is(.card--terminal, .card--dead, .card--clear, .card--victory) .card-body button:active:not(:disabled) {
+    transform: scale(0.98); filter: brightness(1.25);
+  }
+
+  /* Terminal: balance and Vestidor stay put, only the unlock list scrolls. */
+  #modal .card--terminal .card-body {
+    --tl: max(14px, env(safe-area-inset-left)); --tr: max(14px, env(safe-area-inset-right)); --tb: max(10px, env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; overflow: hidden; padding: 0;
+  }
+  #modal .card--terminal .terminal-balance {
+    flex: none; padding: 9px var(--tr) 9px var(--tl); border-bottom: 1px solid #233540; background: #070c12;
+    color: #a8ff35; font: 700 15px/1.3 var(--mono); letter-spacing: 0.04em;
+  }
+  #modal .card--terminal .terminal-grid {
+    flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); align-content: start;
+    padding: 10px var(--tr) 10px var(--tl);
+  }
+  #modal .card--terminal .terminal-grid button {
+    min-height: 52px; padding: 8px 12px; border-color: #34505c; border-left: 3px solid #41fce5;
+    background: #0a121b; color: #e6ebf2; font-size: 13px; line-height: 1.3;
+  }
+  #modal .card--terminal .terminal-grid button span { min-width: 0; }
+  #modal .card--terminal .terminal-grid button b { font-size: 13px; }
+  /* Owned or not affordable yet: quieter frame, but label and price/state stay fully readable. */
+  #modal .card--terminal .terminal-grid button:disabled {
+    opacity: 1; border-color: #233540; background: #070c12; color: #8fa6b1;
+  }
+  #modal .card--terminal .terminal-grid button:disabled b { color: #8fbf3f; font-weight: 600; font-size: 12px; }
+  #modal .card--terminal .progression-actions {
+    flex: none; grid-template-columns: 1fr; padding: 8px var(--tr) var(--tb) var(--tl);
+    border-top: 1px solid #233540; background: #0a121b;
+  }
+  #modal .card--terminal .progression-actions button { width: 100%; min-height: 48px; font-size: 14px; }
+
+  /* End screens: one centred column, primary action first and widest. */
+  #modal :is(.card--dead, .card--clear, .card--victory) .card-body {
+    padding-inline: max(16px, env(safe-area-inset-left), calc(50% - 290px)) max(16px, env(safe-area-inset-right), calc(50% - 290px));
+  }
+  #modal .card--dead .card-bar { border-bottom-color: #ff347b; }
+  #modal .card--dead .card-bar h2 { color: #ff347b; }
+  #modal .card--clear .card-bar { border-bottom-color: #a8ff35; }
+  #modal .card--clear .card-bar h2 { color: #a8ff35; }
+  #modal .card--victory .card-bar { border-bottom-color: #41fce5; }
+  #modal .card--victory .card-bar h2 { color: #41fce5; }
+
+  #modal :is(.card--dead, .card--clear) .card-body {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+    align-content: center; align-content: safe center;
+  }
+  #modal :is(.card--dead, .card--clear) .card-body > p {
+    flex: 1 0 100%; margin-bottom: 6px; color: #e6ebf2; font-size: 15px; text-align: center; letter-spacing: 0.04em;
+  }
+  #modal :is(.card--dead, .card--clear) .card-body > button { flex: 1 1 200px; min-height: 48px; font-size: 14px; }
+  #modal :is(.card--dead, .card--clear) .card-body > button.primary { flex: 1 0 100%; min-height: 52px; font-size: 15px; }
+
+  #modal .card--victory .card-body {
+    display: flex; flex-direction: column; gap: 10px;
+    justify-content: center; justify-content: safe center;
+  }
+  #modal .card--victory .victory-kicker { font-size: 14px; text-align: center; letter-spacing: 0.08em; }
+  #modal .card--victory .victory-stats div { padding: 10px 6px; background: #0a121b; }
+  #modal .card--victory .victory-stats b { font-size: 22px; color: #41fce5; }
+  #modal .card--victory .victory-stats span { font-size: 12px; letter-spacing: 0.06em; color: #9fb2bc; }
+  #modal .card--victory .progression-actions { margin-top: 4px; gap: 10px; }
+  #modal .card--victory .progression-actions button { min-height: 48px; font-size: 14px; }
+}
+/* Landscape phones: unlock list on the left, balance + Vestidor in a side column. */
+@media (pointer: coarse) and (orientation: landscape) {
+  #modal .card--terminal .card-body {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 26%); grid-template-rows: auto minmax(0, 1fr);
+  }
+  #modal .card--terminal .terminal-grid { grid-column: 1; grid-row: 1 / -1; padding-right: 12px; }
+  #modal .card--terminal .terminal-balance {
+    grid-column: 2; grid-row: 1; padding: 12px var(--tr) 10px 12px; border-bottom: 0; border-left: 1px solid #233540;
+  }
+  #modal .card--terminal .progression-actions {
+    grid-column: 2; grid-row: 2; align-content: end; padding: 8px var(--tr) var(--tb) 12px;
+    border-top: 0; border-left: 1px solid #233540; background: #070c12;
+  }
+}
+@media (pointer: coarse) and (max-height: 340px) {
+  #modal .card--victory .card-body { gap: 7px; }
+  #modal .card--victory .victory-stats div { padding: 6px; }
+}

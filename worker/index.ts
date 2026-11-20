@@ -85,10 +85,10 @@ async function currentUser(env: Env, req: Request): Promise<string | null> {
   return row.user_id;
 }
 
-async function startSession(env: Env, userId: string) {
+async function startSession(env: Env, userId: string, reset = false) {
   const token = randomId(32);
-  await env.DB.prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)")
-    .bind(await sha256(token), userId, now() + SESSION_DAYS * 864e5).run();
+  await env.DB.prepare("INSERT INTO sessions (token_hash, user_id, expires_at, reset) VALUES (?, ?, ?, ?)")
+    .bind(await sha256(token), userId, now() + SESSION_DAYS * 864e5, reset ? 1 : 0).run();
   return cookie(SESSION_COOKIE, token, SESSION_DAYS * 86400);
 }
 
@@ -130,7 +130,9 @@ async function tooManyLogins(env: Env, ip: string, email: string) {
   return (row?.n ?? 0) >= LOGIN_MAX;
 }
 async function recordLogin(env: Env, ip: string, email: string, success: boolean) {
-  if (success) await env.DB.prepare("DELETE FROM login_attempts WHERE ip = ? OR email = ?").bind(ip, email).run();
+  // Audit: only this email's failures are cleared, so logging into your own account can't reset
+  // the counter for guesses against someone else's from the same IP.
+  if (success) await env.DB.prepare("DELETE FROM login_attempts WHERE email = ?").bind(email).run();
   else await env.DB.prepare("INSERT INTO login_attempts (ip, email, success, attempted_at) VALUES (?, ?, 0, ?)").bind(ip, email, now()).run();
 }
 const passwordProblem = (p: string) =>
@@ -162,6 +164,10 @@ async function register(env: Env, req: Request) {
   if (!EMAIL_RE.test(email)) return error(400, "Correo no válido");
   const problem = passwordProblem(password);
   if (problem) return error(400, problem);
+  const regKey = `reg:${req.headers.get("CF-Connecting-IP") ?? "?"}`;
+  const regs = await env.DB.prepare("SELECT COUNT(*) AS n FROM email_sends WHERE key = ? AND sent_at > ?").bind(regKey, now() - 3600e3).first<{ n: number }>();
+  if ((regs?.n ?? 0) >= 10) return error(429, "Demasiados registros desde esta red; intenta más tarde");
+  await env.DB.prepare("INSERT INTO email_sends (key, sent_at) VALUES (?, ?)").bind(regKey, now()).run();
   const exists = await env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
   if (exists) return error(409, "Ese correo ya tiene cuenta; entra con tu contraseña");
   const id = randomId(16);
@@ -177,7 +183,8 @@ async function login(env: Env, req: Request) {
   if (await tooManyLogins(env, ip, email)) return error(429, "Demasiados intentos. Intenta de nuevo en unos minutos.");
   // Turnstile (off): if (!await verifyTurnstile(env, req, turnstile)) { await recordLogin(env, ip, email, false); return error(400, "No pudimos validar el CAPTCHA. Intenta de nuevo."); }
   const user = await env.DB.prepare("SELECT id, password_hash FROM users WHERE email = ?").bind(email).first<{ id: string; password_hash: string | null }>();
-  const ok = !!user && await checkPassword(password, user.password_hash);
+  // Audit: hash even when the account doesn't exist, so timing doesn't reveal which emails are registered.
+  const ok = user ? await checkPassword(password, user.password_hash) : (await hashPassword(password), false);
   await recordLogin(env, ip, email, ok);
   if (!ok || !user) return error(401, "Correo o contraseña incorrectos.");
   return json({ ok: true }, { headers: { "Set-Cookie": await startSession(env, user.id) } });
@@ -190,9 +197,16 @@ async function setPassword(env: Env, req: Request) {
   const problem = passwordProblem(password);
   if (problem) return error(400, problem);
   const user = await env.DB.prepare("SELECT password_hash FROM users WHERE id = ?").bind(userId).first<{ password_hash: string | null }>();
-  // Changing an existing password needs the current one; a first password (e.g. after an email link) does not.
-  if (user?.password_hash && !await checkPassword(current, user.password_hash)) return error(401, "La contraseña actual no coincide");
-  await env.DB.prepare("UPDATE users SET password_hash = ? WHERE id = ?").bind(await hashPassword(password), userId).run();
+  const tokenHash = await sha256(cookies(req)[SESSION_COOKIE] ?? "");
+  const session = await env.DB.prepare("SELECT reset FROM sessions WHERE token_hash = ?").bind(tokenHash).first<{ reset: number }>();
+  // Changing a password needs the current one, except right after entering with an email link ("forgot password").
+  if (user?.password_hash && !session?.reset && !await checkPassword(current, user.password_hash)) return error(401, "La contraseña actual no coincide");
+  await env.DB.batch([
+    env.DB.prepare("UPDATE users SET password_hash = ? WHERE id = ?").bind(await hashPassword(password), userId),
+    env.DB.prepare("UPDATE sessions SET reset = 0 WHERE token_hash = ?").bind(tokenHash),
+    // Audit: every other device is signed out when the password changes.
+    env.DB.prepare("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?").bind(userId, tokenHash),
+  ]);
   return json({ ok: true });
 }
 
@@ -257,7 +271,7 @@ async function putSave(env: Env, req: Request) {
   const userId = await currentUser(env, req);
   if (!userId) return error(401, "Sin sesión");
   const text = await req.text();
-  if (text.length > MAX_SAVE_BYTES) return error(413, "Partida demasiado grande");
+  if (new TextEncoder().encode(text).length > MAX_SAVE_BYTES) return error(413, "Partida demasiado grande");
   let parsed: unknown;
   try { parsed = JSON.parse(text); } catch { return error(400, "JSON inválido"); }
   if (!parsed || typeof parsed !== "object" || (parsed as { version?: unknown }).version !== 1) return error(400, "Formato de partida desconocido");
@@ -319,7 +333,7 @@ async function passkeyRegisterVerify(env: Env, req: Request) {
 }
 
 async function passkeyLoginOptions(env: Env) {
-  const options = await generateAuthenticationOptions({ rpID: env.RP_ID, userVerification: "preferred" });
+  const options = await generateAuthenticationOptions({ rpID: env.RP_ID, userVerification: "required" });
   const pendingId = await putPending(env, "passkey-login", { challenge: options.challenge }, 5 * 60e3);
   return json(options, { headers: { "Set-Cookie": cookie(PENDING_COOKIE, pendingId, 300, "Strict") } });
 }
@@ -339,7 +353,7 @@ async function passkeyLoginVerify(env: Env, req: Request) {
       expectedOrigin: env.PUBLIC_URL,
       expectedRPID: env.RP_ID,
       credential: { id: row.id, publicKey: fromB64url(row.public_key), counter: row.counter, transports: row.transports ? JSON.parse(row.transports) : undefined },
-      requireUserVerification: false,
+      requireUserVerification: true,
     });
   } catch {
     return error(400, "No se pudo verificar la passkey");
@@ -445,12 +459,17 @@ async function emailStart(env: Env, req: Request) {
     const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM email_sends WHERE key = ? AND sent_at > ?").bind(key, hour).first<{ n: number }>();
     if ((n?.n ?? 0) >= 5) return error(429, "Demasiados intentos; espera un rato");
   }
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO email_sends (key, sent_at) VALUES (?, ?)").bind(`e:${email}`, now()),
+    env.DB.prepare("INSERT INTO email_sends (key, sent_at) VALUES (?, ?)").bind(`ip:${ip}`, now()),
+  ]);
   const user = await env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first<{ id: string }>();
-  // Same answer whether or not the address has an account, so nobody can probe for accounts.
+  // Same answer (and same throttling) whether or not the address has an account.
   if (!user) return json({ ok: true });
   const token = randomId(32);
   await putPending(env, "email", { userId: user.id }, 15 * 60e3, await sha256(token));
-  const link = `${env.PUBLIC_URL}/api/email/verify?token=${token}`;
+  // The link opens the game, which POSTs the token: mail scanners that prefetch links can't burn it.
+  const link = `${env.PUBLIC_URL}/?enlace=${token}`;
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
@@ -461,19 +480,15 @@ async function emailStart(env: Env, req: Request) {
     }),
   });
   if (!res.ok) return error(502, "No se pudo enviar el correo");
-  await env.DB.batch([
-    env.DB.prepare("INSERT INTO email_sends (key, sent_at) VALUES (?, ?)").bind(`e:${email}`, now()),
-    env.DB.prepare("INSERT INTO email_sends (key, sent_at) VALUES (?, ?)").bind(`ip:${ip}`, now()),
-  ]);
   return json({ ok: true });
 }
 
 async function emailVerify(env: Env, req: Request) {
-  const token = new URL(req.url).searchParams.get("token") ?? "";
+  const { token = "" } = await req.json() as { token?: string };
   const pending = await takePending<{ userId: string }>(env, token ? await sha256(token) : undefined, "email");
-  if (!pending) return redirect(`/?cuenta=error&motivo=${encodeURIComponent("El enlace expiró o ya se usó")}`);
-  // Signed in by link: the account window offers to set a new password.
-  return redirect("/?cuenta=enlace", [await startSession(env, pending.userId)]);
+  if (!pending) return error(400, "El enlace expiró o ya se usó");
+  // Signed in by link: this session may set a new password once without the current one.
+  return json({ ok: true }, { headers: { "Set-Cookie": await startSession(env, pending.userId, true) } });
 }
 
 // ── router ───────────────────────────────────────────────────────────────────
@@ -482,7 +497,7 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
   // State-changing JSON calls must come from our own pages.
   if (m === "POST" || m === "PUT") {
     const origin = req.headers.get("Origin");
-    if (origin && origin !== env.PUBLIC_URL && !origin.startsWith("http://localhost")) return error(403, "Origen no permitido");
+    if (origin && origin !== env.PUBLIC_URL && !/^http:\/\/localhost(:\d+)?$/.test(origin)) return error(403, "Origen no permitido");
   }
   if (path === "/api/me" && m === "GET") return me(env, req);
   if (path === "/api/register" && m === "POST") return register(env, req);
@@ -501,7 +516,7 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
   // if (path === "/api/oauth/google/callback" && m === "GET") return oauthCallback(env, req, "google");
   // if (path === "/api/oauth/apple/callback" && m === "POST") return oauthCallback(env, req, "apple");
   if (path === "/api/email/start" && m === "POST") return emailStart(env, req);
-  if (path === "/api/email/verify" && m === "GET") return emailVerify(env, req);
+  if (path === "/api/email/verify" && m === "POST") return emailVerify(env, req);
   return error(404, "No encontrado");
 }
 
@@ -520,6 +535,7 @@ export default {
       ]));
       return res;
     } catch (e) {
+      if (e instanceof SyntaxError || e instanceof URIError) return error(400, "Petición no válida");
       console.error(e);
       return error(500, "Error del servidor");
     }

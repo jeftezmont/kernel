@@ -59,12 +59,17 @@ export function openRipperdoc(modal: HTMLElement, actions: ShopActions, greeting
     <section class="ripperdoc" role="dialog" aria-modal="true" aria-labelledby="ripperdoc-title">
       <header class="rd-head">
         <h2 id="ripperdoc-title">Ripperdoc</h2>
+        <nav class="rd-tabs card-tabs" aria-label="Secciones">
+          <button type="button" class="card-tab" data-tab="stock"><b>1</b>Stock</button>
+          <button type="button" class="card-tab" data-tab="taller"><b>2</b>Taller</button>
+          <button type="button" class="card-tab" data-tab="equipo"><b>3</b>Equipo</button>
+        </nav>
         <div class="rd-vitals">
           <b class="rd-credits" aria-label="Créditos"></b>
           <span class="rd-hearts"></span>
           <span class="rd-heat"></span>
         </div>
-        <button type="button" class="rd-close" data-rd="close" aria-label="Salir del Ripperdoc">×</button>
+        <button type="button" class="rd-close" data-rd="close" aria-label="Cerrar">×</button>
       </header>
       <div class="rd-loadout">
         <span class="rd-weapon"></span>
@@ -91,7 +96,13 @@ export function openRipperdoc(modal: HTMLElement, actions: ShopActions, greeting
   const details = document.createElement("div");
   details.className = "rd-detail";
   const narrow = matchMedia("(max-width: 700px), (pointer: coarse)");
-  let expanded = !narrow.matches;
+  // Touch: full-screen shell with numbered tabs. In landscape the list and the detail sit side by side.
+  const coarse = matchMedia("(pointer: coarse)");
+  const split = matchMedia("(pointer: coarse) and (orientation: landscape) and (min-width: 520px)");
+  const inline = () => narrow.matches && !split.matches;
+  type Tab = "stock" | "taller" | "equipo";
+  const groupOf = (id: ShopId): Tab => id.startsWith("stock:") ? "stock" : "taller";
+  let expanded = !inline();
   const selectedOffer = () => offers.find((item) => item.id === selected)!;
   const offerButton = (id: ShopId) => stock.querySelector<HTMLButtonElement>(`[data-offer="${id}"]`);
   const say = (line: string) => { find(".rd-live").textContent = line; };
@@ -99,20 +110,20 @@ export function openRipperdoc(modal: HTMLElement, actions: ShopActions, greeting
   function markOffers() {
     for (const button of Array.from(stock.querySelectorAll<HTMLButtonElement>("[data-offer]"))) {
       const active = button.dataset.offer === selected;
-      button.setAttribute("aria-pressed", String(active && (!narrow.matches || expanded)));
+      button.setAttribute("aria-pressed", String(active && (!inline() || expanded)));
       button.tabIndex = active ? 0 : -1;
     }
     for (const card of Array.from(stock.querySelectorAll<HTMLElement>(".rd-item"))) {
-      card.classList.toggle("is-selected", card.dataset.id === selected && (!narrow.matches || expanded));
+      card.classList.toggle("is-selected", card.dataset.id === selected && (!inline() || expanded));
       card.classList.toggle("is-bought", outcome?.status === "ok" && outcome.id === card.dataset.id);
       card.classList.toggle("is-shaking", outcome?.status === "insufficient" && outcome.id === card.dataset.id);
     }
   }
 
   function placeDetails() {
-    details.hidden = narrow.matches && !expanded;
+    details.hidden = inline() && !expanded;
     const card = offerButton(selected)?.parentElement;
-    if (narrow.matches && card) card.append(details);
+    if (inline() && card) card.append(details);
     else dossier.append(details);
   }
 
@@ -200,7 +211,7 @@ export function openRipperdoc(modal: HTMLElement, actions: ShopActions, greeting
   function renderStock() {
     stock.innerHTML = offers.map((offer) => `
       <article class="rd-item${offer.status ? " is-owned" : shop.credits < offer.price ? " is-poor" : ""}"
-        data-rarity="${offer.rarity}" data-id="${offer.id}">
+        data-rarity="${offer.rarity}" data-id="${offer.id}" data-group="${groupOf(offer.id)}">
         <button class="rd-card" type="button" data-offer="${offer.id}">
           ${shopIcon(offer.icon)}
           <strong>${escape(offer.name)}</strong>
@@ -217,14 +228,47 @@ export function openRipperdoc(modal: HTMLElement, actions: ShopActions, greeting
   function refresh(previous: ShopId) {
     shop = actions.state();
     offers = shopOffers(shop);
-    selected = offers.some((item) => item.id === previous) ? previous : offers[0].id;
+    selected = offers.some((item) => item.id === previous) ? previous
+      // Touch tabs: stay in the open section when the bought offer disappears (Mk III).
+      : ((coarse.matches && offers.find((item) => groupOf(item.id) === root.dataset.tab)) || offers[0]).id;
+    showTab(groupOf(selected));
     updateHeader();
     renderStock();
     animateCredits();
     offerButton(selected)?.focus({ preventScroll: true });
   }
 
+  function showTab(tab: Tab) {
+    root.dataset.tab = tab;
+    for (const button of Array.from(root.querySelectorAll<HTMLButtonElement>(".rd-tabs [data-tab]"))) {
+      const on = button.dataset.tab === tab;
+      button.classList.toggle("is-on", on);
+      button.setAttribute("aria-pressed", String(on));
+    }
+  }
+
+  function openTab(tab: Tab) {
+    showTab(tab);
+    if (tab === "equipo") {
+      if (inspectedImplant === undefined || !shop.mods.has(inspectedImplant)) {
+        inspectedImplant = [...shop.mods][0];
+        updateHeader();
+      }
+      return;
+    }
+    if (groupOf(selected) === tab) return;
+    const first = offers.find((item) => groupOf(item.id) === tab);
+    if (!first) return;
+    selected = first.id;
+    expanded = !inline();
+    outcome = undefined;
+    markOffers();
+    renderDetails();
+    stock.scrollTop = 0;
+  }
+
   function select(id: ShopId, focus = false) {
+    showTab(groupOf(id));
     if (selected !== id || !expanded) {
       selected = id;
       expanded = true;
@@ -294,12 +338,21 @@ export function openRipperdoc(modal: HTMLElement, actions: ShopActions, greeting
     say(response.status === "insufficient" ? "CR insuficientes" : "No disponible");
   }
 
+  const shell = () => {
+    // Shared menu-shell classes (style.css) only on touch, so the desktop look is untouched.
+    find(".rd-head").classList.toggle("card-bar", coarse.matches);
+    find(".rd-close").classList.toggle("card-x", coarse.matches);
+    find(".rd-close").textContent = coarse.matches ? "✕" : "×";
+  };
   const layoutChanged = () => {
-    if (!narrow.matches) expanded = true;
+    if (!inline()) expanded = true;
+    shell();
     markOffers();
     placeDetails();
   };
   narrow.addEventListener("change", layoutChanged);
+  split.addEventListener("change", layoutChanged);
+  coarse.addEventListener("change", layoutChanged);
   root.addEventListener("pointerdown", (event) => { pointer = event.pointerType; });
   stock.addEventListener("pointerover", (event) => {
     if (event.pointerType !== "mouse" || choice) return;
@@ -313,8 +366,9 @@ export function openRipperdoc(modal: HTMLElement, actions: ShopActions, greeting
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>("button");
     if (!button) return;
     event.stopPropagation();
-    const { rd, offer, implant, choice: option } = button.dataset;
+    const { rd, offer, implant, choice: option, tab } = button.dataset;
     if (rd === "close") return actions.close();
+    if (tab) return openTab(tab as Tab);
     if (rd === "buy") return buy();
     if (rd === "cancel") {
       closeChoice();
@@ -345,6 +399,8 @@ export function openRipperdoc(modal: HTMLElement, actions: ShopActions, greeting
     buy(id);
   });
 
+  shell();
+  showTab(groupOf(selected));
   updateHeader();
   renderStock();
   paintCredits(shop.credits);
@@ -355,6 +411,8 @@ export function openRipperdoc(modal: HTMLElement, actions: ShopActions, greeting
     dispose() {
       cancelAnimationFrame(creditFrame);
       narrow.removeEventListener("change", layoutChanged);
+      split.removeEventListener("change", layoutChanged);
+      coarse.removeEventListener("change", layoutChanged);
       root.remove();
     },
     keydown(event: KeyboardEvent) {

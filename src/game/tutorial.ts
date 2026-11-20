@@ -28,8 +28,8 @@ const STEPS: Step[] = [
   },
   {
     title: "Salto",
-    desk: () => `${keyCaps("blink")} o clic derecho: blink hacia donde te mueves. Sube 9 °C de calor.`,
-    touch: "Toca SALTO: blink hacia donde te mueves (+9 °C).",
+    desk: () => `${keyCaps("blink")} o clic derecho: blink hacia donde te mueves, o hasta tu disco si está en vuelo. Sube 9 °C.`,
+    touch: "Toca SALTO: blink hacia donde te mueves, o hasta tu disco si está en vuelo (+9 °C).",
     done: ({ g }) => g.blinkCD > 0,
   },
   {
@@ -50,7 +50,7 @@ const STEPS: Step[] = [
     title: "Ranuras 1 · 2 · 3",
     desk: () => `${kbd("1")} cambia de arma · ${kbd("2")} lanza PEM (borra balas cercanas) · ${kbd("3")} usa tu power-up. Prueba el ${kbd("2")} o el ${kbd("3")}.`,
     touch: "Abajo: 1 cambia de arma, 2 lanza PEM (borra balas cercanas), 3 usa tu power-up. Toca el 2 o el 3.",
-    done: ({ g, at }) => g.powerupsUsed > at.used || g.emp < at.emp,
+    done: ({ g, at, t }) => g.powerupsUsed > at.used || g.emp < at.emp || g.weapon !== at.weapon || (!g.powerup && g.emp === 0) || t > 20,
   },
   {
     title: "Listo",
@@ -188,6 +188,7 @@ export function createTutorial(host: HTMLElement, autoAimOn: () => boolean = () 
       touch = isTouch;
       index = 0;
       t = 0;
+      flash = 0;
       tip = null;
       at = snapshot(g);
       card.hidden = false;

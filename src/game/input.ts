@@ -14,6 +14,10 @@ export const INPUT_BINDINGS = {
     weaponPrevious: { description: "Ciclar armas", keys: [{ code: "KeyQ" }] },
     weaponNext: { description: "Ciclar armas", keys: [{ code: "KeyE" }] },
     weaponSlot1: { description: "Ranura 1 · cambiar de arma", keys: [{ code: "Digit1" }] },
+    // Inside the inventory window the number keys pick a weapon slot (they are PEM / power-up in play).
+    menuSlot1: { description: "Elegir arma en el inventario", keys: [{ code: "Digit1" }] },
+    menuSlot2: { description: "Elegir arma en el inventario", keys: [{ code: "Digit2" }] },
+    menuSlot3: { description: "Elegir arma en el inventario", keys: [{ code: "Digit3" }] },
     inventory: { description: "Abrir inventario y baúl", keys: [{ code: "Tab", shift: false }] },
     minimap: { description: "Mostrar u ocultar el mapa", keys: [{ code: "KeyM" }] },
     largeMode: { description: "Modo grande", keys: [{ code: "KeyG" }] },
@@ -38,6 +42,7 @@ export const INPUT_BINDINGS = {
 export const { keyboard: KEY_BINDINGS, pointer: POINTER_BINDINGS } = INPUT_BINDINGS;
 export type KeyAction = keyof typeof KEY_BINDINGS;
 export const WEAPON_SLOT_ACTIONS = ["weaponSlot1"] as const;
+export const MENU_SLOT_ACTIONS = ["menuSlot1", "menuSlot2", "menuSlot3"] as const;
 export const MOVEMENT_ACTIONS = ["moveUp", "moveLeft", "moveDown", "moveRight"] as const;
 
 const specialLabels: Record<string, string> = {

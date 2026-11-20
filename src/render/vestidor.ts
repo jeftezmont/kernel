@@ -9,6 +9,9 @@ import { drawDiscoPrisma } from "./prisma-vfx";
 import "./vestidor.css";
 
 const layers: Record<BodyLayer, string> = { casco: "Casco", chamarra: "Chamarra", modulo: "Módulo" };
+// Touch layout: every section is a numbered tab in the top bar (shared menu shell look).
+type View = BodyLayer | "color" | "skins";
+const views: [View, string][] = [["casco", "Casco"], ["chamarra", "Chamarra"], ["modulo", "Módulo"], ["color", "Color"], ["skins", "Skins"]];
 const lockIcon = '<svg class="vest-lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="7" rx="1"/><path d="M5.5 7V4a2.5 2.5 0 0 1 5 0v3"/></svg>';
 
 function chip(item: Cosmetic, save: CosmeticSave, selected: string) {
@@ -73,6 +76,7 @@ function drawSkin(c: CanvasRenderingContext2D, item: Cosmetic, time: number, wid
 export function openVestidor(modal: HTMLElement, save: CosmeticSave, onSave: () => void, onClose: () => void) {
   let tab: "body" | "skins" = "body";
   let layer: BodyLayer = "casco";
+  let colorView = false;
   let selected = cosmeticLoadout(save).casco;
   let notice = "";
   const sheet = document.createElement("section");
@@ -89,6 +93,9 @@ export function openVestidor(modal: HTMLElement, save: CosmeticSave, onSave: () 
     const loadout = cosmeticLoadout(save);
     const equipped = loadout[item.layer] === item.id;
     const afford = item.price !== undefined && save.fragments >= item.price;
+    const view: View = tab === "skins" ? "skins" : colorView ? "color" : layer;
+    const status = notice || (equipped ? "Equipado" : owned ? "Disponible"
+      : item.price && !afford ? `Te faltan ${item.price - save.fragments} FRAG` : item.source);
     const action = owned ? equipped && item.layer === "skin" ? "Quitar skin" : "Equipar" : item.price ? `Comprar · ${item.price} FRAG` : "Equipar";
     const scroll = Array.from(sheet.querySelectorAll<HTMLElement>(".vest-col"), (col) => col.scrollTop);
     const chips = (group: Cosmetic["layer"]) => COSMETICS.filter((piece) => piece.layer === group)
@@ -96,20 +103,22 @@ export function openVestidor(modal: HTMLElement, save: CosmeticSave, onSave: () 
     const group = (key: BodyLayer) => `<section class="vest-group" data-layer="${key}"><h3>${layers[key]}</h3>${chips(key)}</section>`;
     sheet.dataset.layer = layer;
     sheet.dataset.tab = tab;
+    sheet.dataset.view = view;
     sheet.innerHTML = `
       <header class="vest-head">
         <button type="button" class="vest-back" data-vest="back" aria-label="Volver a la Terminal">← <span>Terminal</span></button>
         <h2 id="vest-title">Vestidor</h2>
+        <nav class="vest-nav card-tabs" aria-label="Secciones del Vestidor">${views.map(([id, name], i) =>
+          `<button type="button" class="card-tab${id === view ? " is-on" : ""}" data-vest-view="${id}" aria-current="${id === view ? "page" : "false"}"><b>${i + 1}</b>${name}</button>`).join("")}</nav>
         <div class="vest-balance"><span aria-hidden="true">◆</span> <b>${save.fragments}</b> FRAG</div>
         <div class="vest-tabs" aria-label="Tipo de cosmético">
           <button type="button" data-vest="body" aria-pressed="${tab === "body"}">Cuerpo</button>
           <button type="button" data-vest="skins" aria-pressed="${tab === "skins"}">Skins<span class="vest-desktop"> de arma</span></button>
         </div>
+        <button type="button" class="card-x vest-x" data-vest="back" aria-label="Cerrar">✕</button>
       </header>
       <div class="vest-body">
         ${tab === "body" ? `
-        <div class="vest-layer-tabs" aria-label="Capas del piloto">${Object.entries(layers).map(([key, name]) =>
-          `<button type="button" data-vest-layer="${key}" aria-pressed="${layer === key}">${name}</button>`).join("")}</div>
         <div class="vest-col vest-left">${group("casco")}${group("chamarra")}</div>`
         : `<div class="vest-col vest-left"><section class="vest-group"><h3>Skins de arma</h3>${chips("skin")}</section></div>`}
         <div class="vest-stage">
@@ -124,7 +133,8 @@ export function openVestidor(modal: HTMLElement, save: CosmeticSave, onSave: () 
       <footer class="vest-foot">
         ${tab === "body" ? `<section class="vest-colors"><h3>Color de neón</h3><div>${NEON_COLORS.map((color) => neonChip(color, save, selected, loadout.color)).join("")}</div></section>` : ""}
         <div class="vest-actions">
-          <output role="status" class="vest-status">${notice || (equipped ? "Equipado" : owned ? "Disponible" : item.source)}</output>
+          <output role="status" class="vest-status${equipped ? " is-equipped" : ""}">${status}</output>
+          <div class="vest-balance vest-balance--foot"><span aria-hidden="true">◆</span> <b>${save.fragments}</b> FRAG</div>
           <button type="button" class="vest-confirm" data-vest="confirm" ${!owned && !afford || equipped && item.layer !== "skin" ? "disabled" : ""}>${action}</button>
         </div>
       </footer>`;
@@ -147,18 +157,23 @@ export function openVestidor(modal: HTMLElement, save: CosmeticSave, onSave: () 
     const button = (event.target as Element).closest<HTMLButtonElement>("button");
     if (!button) return;
     const action = button.dataset.vest;
-    const targetLayer = button.dataset.vestLayer as BodyLayer | undefined;
+    const targetView = button.dataset.vestView as View | undefined;
     if (action === "back") return onClose();
     notice = "";
     if (action === "body" || action === "skins") {
       tab = action;
+      colorView = false;
       selected = tab === "skins" ? cosmeticLoadout(save).skin ?? "disco-prisma" : cosmeticLoadout(save)[layer];
-    } else if (targetLayer) {
-      layer = targetLayer;
-      selected = cosmeticLoadout(save)[layer];
+    } else if (targetView) {
+      tab = targetView === "skins" ? "skins" : "body";
+      colorView = targetView === "color";
+      if (targetView !== "skins" && targetView !== "color") layer = targetView;
+      const loadout = cosmeticLoadout(save);
+      selected = targetView === "skins" ? loadout.skin ?? "disco-prisma" : loadout[targetView];
     } else if (button.dataset.piece) {
       selected = button.dataset.piece;
       const itemLayer = COSMETIC_BY_ID.get(selected)?.layer;
+      colorView = itemLayer === "color";
       if (itemLayer && itemLayer in layers) layer = itemLayer as BodyLayer;
     } else if (action === "confirm") {
       const item = COSMETIC_BY_ID.get(selected)!;
@@ -168,7 +183,7 @@ export function openVestidor(modal: HTMLElement, save: CosmeticSave, onSave: () 
       if (notice) onSave();
     }
     const selector = button.dataset.piece ? `[data-piece="${button.dataset.piece}"]`
-      : targetLayer ? `[data-vest-layer="${targetLayer}"]` : `[data-vest="${action}"]`;
+      : targetView ? `[data-vest-view="${targetView}"]` : `[data-vest="${action}"]`;
     render();
     const target = sheet.querySelector<HTMLButtonElement>(selector);
     (target?.disabled ? sheet.querySelector<HTMLButtonElement>(`[data-piece="${selected}"]`) : target)?.focus({ preventScroll: true });
@@ -216,6 +231,8 @@ export function openVestidor(modal: HTMLElement, save: CosmeticSave, onSave: () 
   }
 
   render();
-  sheet.querySelector<HTMLButtonElement>(".vest-back")?.focus({ preventScroll: true });
+  // The back button is hidden in the touch layout; the X takes its place.
+  const back = sheet.querySelector<HTMLButtonElement>(".vest-back");
+  (back?.offsetParent ? back : sheet.querySelector<HTMLButtonElement>(".vest-x"))?.focus({ preventScroll: true });
   requestAnimationFrame(frame);
 }

@@ -6,6 +6,9 @@ export type Save = {
   version: 1;
   nextLoreIndex: number;
   fragments: number;
+  // Audit: lifetime totals, so merging devices can never give spent fragments back.
+  earned: number;
+  spent: number;
   unlocks: {
     weapons: number[];
     implants: number[];
@@ -42,7 +45,9 @@ const ids = (value: unknown, allowed: readonly number[]) =>
 export function readSave(): Save {
   let raw = {};
   try { raw = JSON.parse(localStorage.getItem(KEY) ?? "{}"); } catch {}
-  return parseSave(raw);
+  const save = parseSave(raw);
+  baseline = save.fragments;
+  return save;
 }
 
 // Prompt 27: validates any save-shaped object (local or from the cloud).
@@ -55,6 +60,9 @@ export function parseSave(raw: unknown): Save {
     version: 1,
     nextLoreIndex: Math.min(count(data.nextLoreIndex), LORE_LOGS.length - 1),
     fragments: count(data.fragments),
+    // Old saves have no totals: everything they hold counts as earned, nothing as spent.
+    earned: Math.max(count(data.earned), count(data.fragments) + count(data.spent)),
+    spent: count(data.spent),
     unlocks: {
       weapons: [0, ...ids(unlocks.weapons, weapons.map((_, i) => i).slice(1))],
       implants: [...baseImplants, ...ids(unlocks.implants, implants.map((_, i) => i).slice(IMPLANT.siphon))],
@@ -82,7 +90,17 @@ export function onSaveWritten(fn: (save: Save) => void) {
   return () => listeners.delete(fn);
 }
 
+// The balance last seen by writeSave; changes since then are counted as earned or spent.
+let baseline: number | null = null;
+export function setFragmentBaseline(fragments: number) { baseline = fragments; }
+
 export function writeSave(save: Save) {
+  if (baseline !== null) {
+    const delta = save.fragments - baseline;
+    if (delta > 0) save.earned += delta;
+    else if (delta < 0) save.spent -= delta;
+  }
+  baseline = save.fragments;
   try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {}
   listeners.forEach((fn) => fn(save));
 }
@@ -95,7 +113,10 @@ export function mergeSaves(mine: Save, theirs: Save): Save {
   return parseSave({
     version: 1,
     nextLoreIndex: max(mine.nextLoreIndex, theirs.nextLoreIndex),
-    fragments: max(mine.fragments, theirs.fragments),
+    // Balance = most earned − most spent: a purchase on one device is never undone by a stale one.
+    earned: max(mine.earned, theirs.earned),
+    spent: max(mine.spent, theirs.spent),
+    fragments: Math.max(0, max(mine.earned, theirs.earned) - max(mine.spent, theirs.spent)),
     unlocks: {
       weapons: union(mine.unlocks.weapons, theirs.unlocks.weapons),
       implants: union(mine.unlocks.implants, theirs.unlocks.implants),

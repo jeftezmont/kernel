@@ -1,6 +1,6 @@
 import { implants, weaponFiles, weapons } from "../data/catalog";
 import type { Game } from "../game/sim";
-import { keyCaps, matchesBinding, POINTER_BINDINGS, WEAPON_SLOT_ACTIONS } from "../game/input";
+import { keyCaps, matchesBinding, POINTER_BINDINGS, WEAPON_SLOT_ACTIONS, MENU_SLOT_ACTIONS } from "../game/input";
 import { itemIcon } from "./itemIcon";
 
 const slots = [0, 1, 2];
@@ -23,7 +23,7 @@ export function showWeaponSelector(game: Game) {
     ring.dataset.inventory = inventory;
     ring.innerHTML = slots.map((slot) => {
       const w = game.inventory[slot];
-      const slotLabel = `${keyCaps(WEAPON_SLOT_ACTIONS[slot])}<span class="weapon-slot-ordinal">${slot + 1}</span>`;
+      const slotLabel = `<span class="weapon-slot-ordinal">${slot + 1}</span>`;
       if (w === undefined) {
         return `<article class="wcard is-empty" data-slot="${slot}">
           <div class="wcard-face">
@@ -101,7 +101,7 @@ function equippedSlots(game: Game, swap: boolean, full: boolean) {
   return slots.map((slot) => {
     const w = game.inventory[slot];
     const index = `<div class="slot-index" aria-label="Ranura ${slot + 1}">
-      ${keyCaps(WEAPON_SLOT_ACTIONS[slot])}<span class="slot-order">${slot + 1}</span>
+      ${keyCaps(MENU_SLOT_ACTIONS[slot])}<span class="slot-order">${slot + 1}</span>
     </div>`;
     if (w === undefined) {
       return `<article class="slot is-empty" data-slot="${slot}" tabindex="-1">
@@ -130,18 +130,45 @@ function equippedSlots(game: Game, swap: boolean, full: boolean) {
   }).join("");
 }
 
-function installedMods(mods: Game["mods"], full: boolean) {
-  const items = [...mods].map((m) =>
+function modItems(mods: Game["mods"], full: boolean) {
+  return [...mods].map((m) =>
     `<div class="mod">
       ${itemIcon(implants[m])}<span>${implants[m]}</span>
       ${full ? "" : button(`guardar-${weapons.length + m}`, "Al baúl", "mini")}
     </div>`
   ).join("");
+}
+
+function installedMods(mods: Game["mods"], full: boolean) {
   return `<div class="mods">
     <h4 class="mods-title">Implantes instalados · ${mods.size}</h4>
-    <div class="mods-row">${items}</div>
+    <div class="mods-row">${modItems(mods, full)}</div>
   </div>`;
 }
+
+// Touch layout (prompt 33): full-screen card with the shared menu shell (.card-bar / .card-body).
+// Sections are numbered tabs; the open tab survives the re-render after storing or retrieving an item.
+const TABS = [["armas", "Armas"], ["implantes", "Implantes"], ["baul", "Baúl"]] as const;
+type Tab = typeof TABS[number][0];
+let tab: Tab = "armas";
+
+function showTab(card: HTMLElement, next: Tab) {
+  tab = next;
+  card.querySelectorAll<HTMLElement>("[data-ars-tab]").forEach((button) => {
+    const on = button.dataset.arsTab === next;
+    button.classList.toggle("is-on", on);
+    button.setAttribute("aria-selected", String(on));
+  });
+  card.querySelectorAll<HTMLElement>("[data-pane]").forEach((pane) => {
+    pane.hidden = pane.dataset.pane !== next;
+  });
+  card.querySelector(".card-body")?.scrollTo(0, 0);
+}
+document.addEventListener("click", (event) => {
+  const button = event.target instanceof Element ? event.target.closest<HTMLElement>(".card--arsenal [data-ars-tab]") : null;
+  const card = button?.closest<HTMLElement>(".card--arsenal");
+  if (button && card) showTab(card, button.dataset.arsTab as Tab);
+});
 
 function stashTiles(game: Game, swap: boolean, free: number, touch: boolean) {
   const items = game.stash.map((name, i) => {
@@ -184,30 +211,61 @@ export function arsenalDialog(game: Game, touch = false) {
   const capacity = full
     ? '<span class="tag tag--full">LLENO</span>'
     : `${free}${touch ? "" : free === 1 ? " espacio" : " espacios"} ${free === 1 ? "libre" : "libres"}`;
+  const credits = `<span class="credits"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1 15 8 8 15 1 8z" /></svg><b>${game.credits}</b> CR</span>`;
+  const equipTitle = (meta: string) =>
+    `<h3 class="col-title"><span>Equipadas · ${count}</span><span class="col-meta">${meta}</span></h3>`;
+  const stashTitle = `<h3 class="col-title"><span>Baúl · ${game.stash.length} de ${game.stashCapacity}</span><span class="col-meta">${capacity}</span></h3>`;
+
+  if (touch) {
+    // A fresh open starts on the weapons; a re-render (store / retrieve) keeps the open tab.
+    if (swap || !document.querySelector("#modal:not([hidden]) .card--arsenal")) tab = "armas";
+    const counts: Record<Tab, number> = { armas: game.inventory.length, implantes: game.mods.size, baul: game.stash.length };
+    const pane = (id: Tab, style: string, content: string) => swap
+      ? `<section class="col ${style}">${content}</section>`
+      : `<section class="col ${style}" id="ars-pane-${id}" data-pane="${id}" role="tabpanel" aria-labelledby="ars-tab-${id}"${id === tab ? "" : " hidden"}>${content}</section>`;
+    const bar = swap
+      ? '<h2 id="titulo-dialogo">INVENTARIO</h2>'
+      : `<h2 id="titulo-dialogo">INVENTARIO</h2><nav class="card-tabs" role="tablist" aria-label="Secciones del inventario">${TABS.map(([id, label], i) =>
+          `<button type="button" role="tab" class="card-tab${id === tab ? " is-on" : ""}" id="ars-tab-${id}" data-ars-tab="${id}" aria-controls="ars-pane-${id}" aria-selected="${id === tab}"><b>${i + 1}</b>${label}<i class="ars-count">${counts[id]}</i></button>`).join("")}</nav>`;
+    const storeHint = full ? "Baúl lleno" : "Toca «Al baúl» para guardar";
+    return `<div class="card card--arsenal has-bar ars-m${swap ? " is-swap" : ""}${full ? " stash-full" : ""}" role="dialog" aria-modal="true" aria-labelledby="titulo-dialogo" aria-describedby="ars-sub" tabindex="-1">
+      <header class="card-bar">${bar}${credits}<button type="button" class="card-x" data-action="back" aria-label="Cerrar">✕</button></header>
+      <p id="ars-sub" class="ars-sr">${subtitle}</p>
+      ${swap ? pendingBanner(pending, full).replace("</section>", `${button("back", "Dejarla en el suelo", "ghost")}</section>`) : ""}
+      <div class="card-body">
+        <div class="ars-cols">
+          ${pane("armas", "col--equip", `${equipTitle(swap ? "Toca un arma para previsualizar" : "Toca para equipar")}
+            <div class="slots">${equippedSlots(game, swap, full)}</div>`)}
+          ${swap ? "" : pane("implantes", "col--mods", `<h3 class="col-title"><span>Implantes instalados · ${game.mods.size}</span><span class="col-meta">${game.mods.size ? storeHint : ""}</span></h3>
+            ${game.mods.size ? `<div class="mods-row">${modItems(game.mods, full)}</div>` : '<p class="ars-empty">Ningún implante instalado.</p>'}`)}
+          ${pane("baul", "col--stash", `${stashTitle}
+            <div class="stash">${stashTiles(game, swap, free, touch)}</div>
+            <p class="stash-note">${note}</p>`)}
+        </div>
+      </div>
+    </div>`;
+  }
+
   const footer = `<div class="foot-hint key-hint-group">
-      <span>${keyCaps(...WEAPON_SLOT_ACTIONS.slice(0, slots.length), "menuFocus", "menuFocusBack")} Elegir</span>
+      <span>${keyCaps(...MENU_SLOT_ACTIONS.slice(0, slots.length), "menuFocus", "menuFocusBack")} Elegir</span>
       <span>${keyCaps("confirm", "menuActivate")} Confirmar</span>
       <span>${keyCaps("pause")} ${swap ? "Dejar en el suelo" : "Cerrar"}</span>
     </div>${swap ? button("back", "Dejar la nueva arma", "ghost") : button("back", "Volver", "primary")}`;
-  const credits = `<span class="credits"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1 15 8 8 15 1 8z" /></svg><b>${game.credits}</b> CR</span>`;
-  const headerTools = touch
-    ? `<div class="ars-tools">${credits}${swap ? button("back", "Dejar la nueva arma", "ghost") : `<button type="button" class="close" data-action="back" aria-label="Cerrar inventario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" /></svg></button>`}</div>`
-    : credits;
 
   return `<div class="card card--arsenal${swap ? " is-swap" : ""}${full ? " stash-full" : ""}" role="dialog" aria-modal="true" aria-labelledby="titulo-dialogo" aria-describedby="ars-sub" tabindex="-1">
     <header class="ars-head">
       <div><h2 id="titulo-dialogo">INVENTARIO</h2><p id="ars-sub">${subtitle}</p></div>
-      ${headerTools}
+      ${credits}
     </header>
     ${swap ? pendingBanner(pending, full) : ""}
     <div class="ars-cols">
       <section class="col col--equip">
-        <h3 class="col-title"><span>Equipadas · ${count}</span><span class="col-meta">${swap ? (touch ? "Toca para previsualizar" : full ? "Elige cuál se pierde" : "Elige cuál se guarda") : touch ? "Toca para equipar" : "Clic para equipar"}</span></h3>
+        ${equipTitle(swap ? (full ? "Elige cuál se pierde" : "Elige cuál se guarda") : "Clic para equipar")}
         <div class="slots">${equippedSlots(game, swap, full)}</div>
         ${swap ? "" : installedMods(game.mods, full)}
       </section>
       <section class="col col--stash">
-        <h3 class="col-title"><span>Baúl · ${game.stash.length} de ${game.stashCapacity}</span><span class="col-meta">${capacity}</span></h3>
+        ${stashTitle}
         <div class="stash">${stashTiles(game, swap, free, touch)}</div>
         <p class="stash-note">${note}</p>
       </section>
@@ -229,7 +287,7 @@ export function inventoryKeydown(card: HTMLElement, event: KeyboardEvent) {
     (next || buttons[0])?.focus();
     return true;
   }
-  const slot = slots.find((index) => matchesBinding(WEAPON_SLOT_ACTIONS[index], event));
+  const slot = slots.find((index) => matchesBinding(MENU_SLOT_ACTIONS[index], event));
   if (slot !== undefined) {
     event.preventDefault();
     const row = card.querySelector<HTMLElement>(`.slot[data-slot="${slot}"]`);

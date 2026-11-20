@@ -388,6 +388,240 @@
   .rd-greeting { left: 8px; top: 51px; max-width: calc(100% - 16px); }
 }
 
+/* Section tabs exist only in the touch shell. */
+.ripperdoc .rd-tabs { display: none; }
+
+/* ── Prompt 33 · Touch shell: full screen, top bar with numbered tabs + X (matches .card-bar in style.css) ── */
+@media (pointer: coarse) {
+  .playing #modal:has(.ripperdoc),
+  #modal:has(.ripperdoc):not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    place-items: stretch;
+    background: #05070b;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+      env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+  .ripperdoc {
+    width: 100%;
+    height: 100%;
+    justify-self: stretch;
+    border: 0;
+    box-shadow: none;
+    font-family: var(--mono);
+  }
+
+  /* Top bar */
+  .ripperdoc .rd-head {
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-height: 0;
+    padding: 6px 8px 6px 10px;
+    border-bottom: 1px solid #233540;
+    background: #0a121b;
+  }
+  .ripperdoc .rd-head h2 {
+    display: none;
+    flex: none !important;
+    margin: 0 4px 0 2px !important;
+    font-size: 15px !important;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-shadow: none;
+  }
+  .ripperdoc .rd-tabs { display: flex; flex: 1; gap: 6px; }
+  .ripperdoc .card-tab {
+    flex: none;
+    min-height: 44px;
+    padding: 6px 10px !important;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+  .ripperdoc .card-tab:not(.is-on) { background: transparent; }
+  .ripperdoc .card-tab:active { background: #41fce526; }
+  .ripperdoc .rd-vitals { flex: none; gap: 8px; font-size: 13px; }
+  .ripperdoc .rd-vitals > * { padding-right: 8px; }
+  .ripperdoc .rd-credits { min-width: 0; font-size: 13px; }
+  .ripperdoc .rd-heat { display: none; }
+  .ripperdoc .rd-hearts { padding-right: 0; border-right: 0; }
+  .ripperdoc .rd-close {
+    width: 48px;
+    min-height: 44px;
+    border-color: #34505c;
+    background: transparent;
+    color: #e6ebf2;
+    font: 600 16px var(--mono);
+  }
+  .ripperdoc .rd-close:active { border-color: #ff347b; color: #ff347b; }
+
+  /* One section at a time */
+  .ripperdoc[data-tab="stock"] .rd-item[data-group="taller"],
+  .ripperdoc[data-tab="taller"] .rd-item[data-group="stock"],
+  .ripperdoc:not([data-tab="equipo"]) :is(.rd-loadout, .rd-tooltip),
+  .ripperdoc[data-tab="equipo"] :is(.rd-counter, .rd-stock, .rd-dossier, .rd-footer),
+  .ripperdoc:not([data-tab="stock"]) .rd-footer [data-rd="reroll"],
+  body:not([data-key-hints]) .ripperdoc:not([data-tab="stock"]) .rd-footer { display: none; }
+
+  /* Lists: readable sizes, clear selection, feedback on tap */
+  .ripperdoc .rd-stock { padding: 8px; gap: 6px; }
+  .ripperdoc .rd-card { min-height: 52px; padding: 8px; gap: 2px 8px; }
+  .ripperdoc .rd-card:active { background: color-mix(in srgb, var(--rd-ink) 14%, transparent); }
+  .ripperdoc .rd-card > strong { font-size: 13px; }
+  .ripperdoc :is(.rd-card-flavor, .rd-card-stats, .rd-rarity, .rd-status) { font-size: 12px; }
+  .ripperdoc .rd-card-flavor { white-space: normal; }
+  .ripperdoc .rd-price { font-size: 13px; }
+  .ripperdoc .rd-item.is-selected {
+    background: linear-gradient(163deg, color-mix(in srgb, var(--rd-ink) 16%, #0a1820), #080f16);
+    box-shadow: inset 3px 0 0 var(--rd-ink), 0 0 12px var(--rd-halo);
+  }
+
+  /* Detail + confirm */
+  .ripperdoc .rd-detail { padding: 10px 12px; }
+  .ripperdoc .rd-detail h4 { font-size: 12px; }
+  .ripperdoc .rd-detail ul, .ripperdoc .rd-flavor, .ripperdoc .rd-stat-row { font-size: 13px; }
+  .ripperdoc .rd-install { min-height: 48px; font-size: 14px; }
+  .ripperdoc .rd-install:active { background: color-mix(in srgb, var(--rd-ink) 28%, #081722); }
+  .ripperdoc .rd-owned { width: auto; text-align: center; padding: 12px 10px; font-size: 13px; }
+  .ripperdoc .rd-feedback { font-size: 13px; }
+
+  .ripperdoc .rd-footer { padding: 6px 8px; }
+  .ripperdoc .rd-footer button { min-height: 44px; font-size: 13px; }
+  .ripperdoc .rd-footer button:disabled { opacity: .5; }
+  .ripperdoc .rd-keys { font-size: 12px; }
+  .ripperdoc .rd-greeting { left: 10px; top: 62px; max-width: calc(100% - 20px); font-size: 13px; }
+
+  /* Tab 3 · Equipo: current weapon + installed implants and their stats */
+  .ripperdoc[data-tab="equipo"] { grid-template-rows: auto auto minmax(0, 1fr); }
+  .ripperdoc .rd-loadout {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: start;
+    gap: 14px;
+    min-height: 0;
+    overflow: auto;
+    padding: 12px;
+    border: 0;
+    background: none;
+  }
+  .ripperdoc :is(.rd-weapon, .rd-implants) { flex-wrap: wrap; justify-content: start; gap: 6px 8px; }
+  .ripperdoc :is(.rd-weapon, .rd-implants)::before {
+    flex-basis: 100%;
+    color: var(--rd-muted);
+    font-size: 12px;
+    letter-spacing: .12em;
+  }
+  .ripperdoc .rd-weapon { font-size: 14px; color: #e3f7f8; }
+  .ripperdoc .rd-weapon::before { content: "ARMA EQUIPADA"; }
+  .ripperdoc .rd-implants::before { content: "IMPLANTES INSTALADOS · TOCA UNO PARA VER SUS DATOS"; }
+  .ripperdoc .rd-implants:empty::before { content: "SIN IMPLANTES INSTALADOS"; }
+  .ripperdoc .rd-implants button { min-width: 48px; height: 48px; border-color: #34505c; }
+  .ripperdoc .rd-implants button[aria-expanded="true"] { border-color: #41fce5; background: #41fce514; }
+  .ripperdoc .rd-tooltip {
+    align-content: start;
+    min-height: 0;
+    overflow: auto;
+    padding: 12px;
+    border-bottom: 0;
+    border-top: 1px solid var(--rd-rule);
+    font-size: 14px;
+  }
+  .ripperdoc .rd-tooltip > span { font-size: 12px; letter-spacing: .1em; }
+  .ripperdoc .rd-tooltip ul { font-size: 13px; line-height: 1.5; }
+
+  /* Mod / option choice: top-anchored so nothing is cut off, options side by side when there is room */
+  .ripperdoc .rd-choice { place-items: start center; padding: 10px; overscroll-behavior: contain; }
+  .ripperdoc .rd-choice-box {
+    width: min(100%, 760px);
+    margin: auto;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 8px;
+    padding: 12px;
+  }
+  .ripperdoc .rd-choice-box > :is(h3, .rd-keys, [data-rd="cancel"]) { grid-column: 1 / -1; }
+  .ripperdoc .rd-choice-box h3 { margin: 0; font-size: 16px; }
+  .ripperdoc .rd-choice-box button { align-content: start; min-height: 48px; padding: 9px 11px; font-size: 13px; }
+  .ripperdoc .rd-choice-box button:active { border-color: #41fce5; background: #41fce514; }
+  .ripperdoc .rd-choice-box button span { font-size: 12px; }
+  .ripperdoc .rd-choice-box [data-rd="cancel"] { justify-items: center; align-content: center; color: #9fb2bc; }
+}
+
+/* Room in the bar: title from 640 px, heat from 800 px (tabs keep priority). */
+@media (pointer: coarse) and (min-width: 640px) {
+  .ripperdoc .rd-head h2 { display: block; }
+}
+@media (pointer: coarse) and (min-width: 800px) {
+  .ripperdoc .rd-heat { display: inline; }
+  .ripperdoc .rd-hearts { padding-right: 8px; border-right: 1px solid var(--rd-rule); }
+}
+
+/* Landscape phones: list on the left, detail with a pinned Instalar button on the right. */
+@media (pointer: coarse) and (orientation: landscape) and (min-width: 520px) {
+  .ripperdoc { grid-template-columns: minmax(0, 44%) minmax(0, 1fr); }
+  .ripperdoc .rd-head { grid-column: 1 / -1; }
+  .ripperdoc .rd-counter { display: contents; }
+  .ripperdoc .rd-stock {
+    grid-row: 4;
+    grid-column: 1;
+    align-content: start;
+    overflow: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+  .ripperdoc .rd-dossier {
+    display: block;
+    grid-row: 4 / 6;
+    grid-column: 2;
+    overflow: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+  .ripperdoc .rd-footer { grid-row: 5; grid-column: 1; }
+  body[data-key-hints] .ripperdoc .rd-footer { grid-column: 1 / -1; }
+  body[data-key-hints] .ripperdoc .rd-dossier { grid-row: 4; }
+
+  /* The detail pane carries flavor and stats, so rows stay compact. */
+  .ripperdoc :is(.rd-card-flavor, .rd-card-stats, .rd-card .rd-rarity) { display: none; }
+  .ripperdoc .rd-card { grid-template-rows: auto; }
+
+  .ripperdoc .rd-detail {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-height: 100%;
+    padding: 10px 12px 0;
+    border-top: 0;
+  }
+  .ripperdoc .rd-detail[hidden] { display: none; }
+  .ripperdoc .rd-detail > * { flex: none; }
+  .ripperdoc .rd-detail-head { display: flex; }
+  .ripperdoc .rd-detail-head h3 { font-size: 16px; }
+  .ripperdoc .rd-detail h4 { margin-top: 8px; }
+  .ripperdoc .rd-detail dl { margin-bottom: auto; padding-bottom: 8px; }
+  .ripperdoc :is(.rd-install, .rd-owned) {
+    order: 2;
+    position: sticky;
+    bottom: 8px;
+    margin-bottom: 8px;
+    box-shadow: 0 -8px 0 var(--rd-bg), 0 8px 0 var(--rd-bg);
+  }
+  .ripperdoc .rd-owned { background: var(--rd-bg); }
+  .ripperdoc .rd-feedback {
+    order: 1;
+    position: sticky;
+    bottom: 64px;
+    margin: 0;
+    padding: 4px 0 8px;
+    background: var(--rd-bg);
+  }
+
+  .ripperdoc[data-tab="equipo"] { grid-template-rows: auto minmax(0, 1fr); }
+  .ripperdoc .rd-loadout { grid-row: 2; grid-column: 1; }
+  .ripperdoc .rd-loadout:has(+ .rd-tooltip[hidden]) { grid-column: 1 / -1; }
+  .ripperdoc .rd-tooltip { grid-row: 2; grid-column: 2; border-top: 0; border-left: 1px solid var(--rd-rule); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rd-item.is-bought, .rd-item.is-shaking { animation: none; }
   .rd-item.is-shaking { border-color: #ff78a8; }
