@@ -1404,3 +1404,14 @@ body:not(.playing) main {
   /* Android: keep the focused field above the on-screen keyboard. */
   .card-body { padding-bottom: max(16px, env(safe-area-inset-bottom), env(keyboard-inset-height, 0px)); }
 }
+
+/* Prompt 34 · Home-screen app on iPhone: iOS blurs whatever sits right under the status bar, so
+   the header, the rotate-screen brand and the menu bars start a little lower than the safe area. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  @media (orientation: portrait) {
+    body:not(.playing) main { padding-top: calc(env(safe-area-inset-top, 0px) + 18px); }
+    body:not(.playing) main > header { margin-top: 0; }
+    .girar-brand { top: calc(env(safe-area-inset-top, 0px) + 40px) !important; }
+    .card-bar { padding-top: calc(env(safe-area-inset-top, 0px) + 18px) !important; }
+  }
+}
