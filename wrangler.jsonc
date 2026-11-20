@@ -1,0 +1,38 @@
+{
+  "name": "kernel",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Prompt 27: the Worker answers /api/* (accounts + cloud saves); everything else is static assets.
+  "main": "worker/index.ts",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "routes": [{ "pattern": "kernel.jeftezmont.me", "custom_domain": true }],
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kernel",
+      // D1 created 2026-11-20.
+      "database_id": "66e6b25d-de31-4eb8-a8db-f08163860450",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "PUBLIC_URL": "https://kernel.jeftezmont.me",
+    "RP_ID": "kernel.jeftezmont.me",
+    "RP_NAME": "KERNEL",
+    // Email links go out through Resend (same provider as cvltmag). The sender domain must be verified there.
+    "FROM_EMAIL": "KERNEL <kernel@cvltmag.net>",
+    // Public OAuth ids. Leave empty until created; the matching button stays hidden.
+    "GOOGLE_CLIENT_ID": "",
+    "APPLE_SERVICES_ID": "",
+    "APPLE_TEAM_ID": "",
+    "APPLE_KEY_ID": ""
+  },
+  // Secrets (wrangler secret put): GOOGLE_CLIENT_SECRET, APPLE_PRIVATE_KEY (the .p8 contents), RESEND_API_KEY.
+  "observability": { "enabled": true }
+}
