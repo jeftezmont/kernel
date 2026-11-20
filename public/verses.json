@@ -1,8 +1,7 @@
 {
   "version": "NTV",
-  "credit": "La Santa Biblia, Nueva Traducción Viviente, © Tyndale House Foundation, 2010.",
-  "note": "Versículo fijo elegido por Jefté (2026-11-20). Texto confirmado en BibleGateway.",
+  "note": "Versículo fijo elegido por Jefté (2026-11-20). Solo se muestra la cita enlazada; el texto se lee en BibleGateway.",
   "verses": [
-    { "ref": "Josué 1:9", "text": "Mi mandato es: “¡Sé fuerte y valiente! No tengas miedo ni te desanimes, porque el Señor tu Dios está contigo dondequiera que vayas”." }
+    { "ref": "Josué 1:9" }
   ]
 }

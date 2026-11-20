@@ -400,7 +400,7 @@ div.term{border:1px solid var(--amber);margin:10px 0;padding:2px 12px;background
 .site-foot a{text-decoration:none}
 .verse{display:grid;gap:6px;color:var(--ink-2)}
 .verse q{font:italic 400 14px/1.5 var(--mono);quotes:"«" "»"}
-.verse .ref{font:500 11px var(--mono);letter-spacing:.06em;color:var(--cyan);text-transform:uppercase}
+.verse .ref{font:500 12.5px var(--mono);letter-spacing:.06em;color:var(--cyan);text-transform:uppercase}
 .verse-credit{font:400 9.5px var(--mono);letter-spacing:.04em;color:var(--mute)}
 .verse:hover q{color:#fff}.verse:hover .ref{text-shadow:0 0 8px var(--glow)}
 .credits{display:grid;gap:6px;justify-items:end;text-align:right;font:500 12px var(--mono);color:var(--ink)}
@@ -481,10 +481,8 @@ div.term{border:1px solid var(--amber);margin:10px 0;padding:2px 12px;background
     <p class="empty hide" id="noRes">sin resultados</p>
 
     <footer class="site-foot">
-      <a class="verse" id="verse" href="https://www.biblegateway.com/passage/?search=Josu%C3%A9+1%3A9&amp;version=NTV" title="La Santa Biblia, Nueva Traducción Viviente, © Tyndale House Foundation, 2010." target="_blank" rel="noopener">
-        <q>Mi mandato es: “¡Sé fuerte y valiente! No tengas miedo ni te desanimes, porque el Señor tu Dios está contigo dondequiera que vayas”.</q>
+      <a class="verse" id="verse" href="https://www.biblegateway.com/passage/?search=Josu%C3%A9+1%3A9&amp;version=NTV" aria-label="Leer Josué 1:9 en la Nueva Traducción Viviente (BibleGateway)" target="_blank" rel="noopener">
         <span class="ref">Josué 1:9 · NTV ↗</span>
-          <small class="verse-credit">NTV © Tyndale House Foundation, 2010</small>
       </a>
       <div class="credits">
         <span>2026 • <a href="https://jeftezmont.me">Jefté Montenegro</a> • <a href="https://isnom.org">ISNOM AI Labs</a></span>
@@ -754,7 +752,7 @@ $("#dCalc").addEventListener("click",function(){$("#calculadora").scrollIntoView
 fetch("../verses.json").then(function(r){return r.json()}).then(function(d){
   var v=d.verses[new Date().getDay()%d.verses.length];if(!v)return;
   var a=$("#verse");a.href="https://www.biblegateway.com/passage/?search="+encodeURIComponent(v.ref)+"&version="+d.version;
-  a.querySelector("q").textContent=v.text;a.querySelector(".ref").textContent=v.ref+" · "+d.version+" ↗";if(d.credit)a.title=d.credit;
+  a.querySelector(".ref").textContent=v.ref+" · "+d.version+" ↗";
 }).catch(function(){});
 /* ── load the Craft snapshot (+ lore proposal) ── */
 var get=function(f){return fetch(f,{cache:"no-cache"}).then(function(r){if(!r.ok)throw r.status;return r.text()})};
