@@ -1,0 +1,153 @@
+#modal:has(.vestidor) {
+  display: flex;
+  padding: 0;
+  overflow: hidden;
+}
+
+.vestidor {
+  --vest-line: #2f4651;
+  --vest-cyan: #53f8ed;
+  --vest-muted: #9cb1bd;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: radial-gradient(ellipse at 50% 55%, #0b141b 0%, #060a10 72%);
+  color: #dce7ea;
+  font: 11px var(--mono, monospace);
+}
+
+.vestidor button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--vest-line);
+  border-radius: 3px;
+  background: #101a22;
+  color: #dce7ea;
+  font: inherit;
+  letter-spacing: 0.03em;
+  white-space: normal;
+}
+
+.vestidor button:disabled { opacity: 0.55; cursor: default; }
+.vestidor button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+.vestidor button:hover:not(:disabled) { border-color: var(--vest-cyan); }
+
+.vest-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 6px;
+}
+
+.vest-head h2 {
+  margin: 0;
+  color: var(--vest-cyan);
+  font: italic 700 clamp(16px, 2.8vw, 29px)/1 var(--mono);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.vest-head .vest-back { display: inline-flex; gap: 6px; color: var(--vest-cyan); }
+.vest-balance { margin-left: auto; color: #a8ff35; white-space: nowrap; }
+.vest-balance b { font-size: 16px; color: #e1f9bb; }
+.vest-tabs { display: flex; gap: 4px; }
+.vest-tabs button { display: inline-block; text-transform: uppercase; }
+.vestidor :is(.vest-tabs, .vest-layer-tabs) button[aria-pressed="true"],
+.vestidor .vest-confirm { background: var(--vest-cyan); color: #071619; border-color: var(--vest-cyan); font-weight: 700; }
+
+.vest-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(165px, 22%) minmax(0, 1fr) minmax(165px, 22%);
+  padding: 0 10px;
+  gap: 8px;
+}
+
+.vest-col { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #2a3a44 transparent; }
+.vest-group { padding: 6px; background: #0c151d; border: 1px solid #1d2b34; }
+.vest-group + .vest-group { margin-top: 6px; }
+.vestidor h3 { margin: 0 0 5px; color: var(--vest-cyan); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; }
+.vest-layer-tabs { display: none; }
+.vestidor .vest-chip {
+  position: relative;
+  width: 100%;
+  grid-template-columns: 41px minmax(0, 1fr);
+  place-items: center start;
+  gap: 4px;
+  padding: 2px 14px 2px 3px;
+  min-height: 44px;
+  background: linear-gradient(#13202b, #0c141c);
+  text-align: left;
+}
+
+.vest-chip + .vest-chip { margin-top: 4px; }
+.vest-chip strong { display: block; font: italic 700 12px/1.1 var(--mono); }
+.vest-chip small { color: var(--vest-muted); text-transform: uppercase; font-size: 8px; letter-spacing: 0.09em; }
+.vest-condition { color: #c8eaa4; display: block; font-size: 9px; line-height: 1.15; }
+.vest-icon { position: static; width: 40px; height: auto; pointer-events: none; filter: drop-shadow(0 0 3px #00f0ff5c); }
+.vestidor .vest-chip.is-rare { border-color: #536039; }
+.vestidor .vest-chip.is-legendary { border-color: #6a314d; }
+.vest-chip.is-legendary .vest-condition { color: #e9bc71; }
+.vest-chip.is-locked .vest-icon { opacity: 0.68; }
+.vestidor :is(.vest-chip, .vest-swatch)[aria-pressed="true"] { border-color: #00f0ff; box-shadow: inset 0 0 14px #00f0ff2a; background: #103039; }
+.vest-lock { width: 12px; height: 12px; position: absolute; top: 3px; right: 3px; fill: none; stroke: #e9bc71; stroke-width: 1.5px; }
+
+.vest-stage { position: relative; min-height: 0; overflow: hidden; perspective: 1100px; perspective-origin: 50% 35%; }
+.vest-stage .wsel-floor { --wsel-unit: 1px; top: 55%; }
+.vest-preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.vest-stage p { position: absolute; bottom: 3px; left: 0; right: 0; margin: 0; color: var(--vest-muted); text-align: center; }
+.vest-mini canvas { position: static; display: block; width: 100%; height: auto; max-height: 82px; object-fit: none; pointer-events: none; background: #080e16; border: 1px solid #233540; background-image: linear-gradient(#172835 1px, transparent 1px), linear-gradient(90deg, #172835 1px, transparent 1px); background-size: 16px 16px; }
+.vestidor[data-tab="skins"] .vest-body { grid-template-columns: minmax(175px, 25%) minmax(0, 1fr); }
+
+.vest-foot { display: flex; align-items: flex-end; gap: 8px; padding: 7px 12px 8px; border-top: 1px solid #1d2b34; margin-top: 7px; }
+.vest-colors { min-width: 0; }
+.vest-colors > div { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #2a3a44 transparent; }
+.vestidor .vest-swatch { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; min-height: 44px; padding: 2px; gap: 2px; }
+.vest-swatch::before { content: ""; width: 15px; height: 15px; border-radius: 50%; background: var(--swatch); box-shadow: 0 0 9px var(--swatch); }
+.vest-swatch span { color: #bed1d7; font-size: 8px; text-align: center; line-height: 1; }
+.vest-swatch small { display: block; color: #98b1bd; font-size: 7px; margin-top: 1px; }
+.vest-swatch .vest-lock { height: 8px; width: 8px; }
+.vest-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; text-align: right; }
+.vest-status { max-width: 190px; color: #afc8d1; }
+.vest-confirm { white-space: nowrap !important; }
+
+@media (pointer: coarse), (max-width: 740px), (max-height: 530px) {
+  #modal:has(.vestidor) { position: fixed; inset: 0; z-index: 30; }
+  .vestidor { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+  .vest-head { gap: 7px; padding: 4px 7px; }
+  .vest-body { grid-template-columns: minmax(66px, 13%) minmax(0, 1fr) minmax(154px, 34%); gap: 4px; padding: 0 6px; }
+  .vest-layer-tabs { display: flex; flex-direction: column; gap: 5px; grid-column: 1; grid-row: 1; }
+  .vest-layer-tabs button { padding: 2px; font-size: 9px; text-transform: uppercase; }
+  .vestidor[data-tab="body"] .vest-stage { grid-column: 2; grid-row: 1; }
+  .vestidor[data-tab="body"] .vest-col { grid-column: 3; grid-row: 1; }
+  .vestidor[data-tab="body"] .vest-mini,
+  .vestidor[data-tab="body"][data-layer="modulo"] .vest-left,
+  .vestidor:is([data-layer="casco"], [data-layer="chamarra"]) .vest-right,
+  .vestidor[data-layer="casco"] [data-layer="chamarra"],
+  .vestidor[data-layer="chamarra"] [data-layer="casco"],
+  .vest-desktop { display: none; }
+  .vest-group + .vest-group { margin-top: 0; }
+  .vest-foot { margin-top: 4px; padding: 4px 7px 5px; }
+  .vest-status { max-width: 140px; font-size: 9px; }
+}
+
+@media (max-width: 525px) {
+  .vest-back span { display: none; }
+  .vestidor .vest-tabs button { padding-inline: 5px; }
+  .vest-body { grid-template-columns: minmax(0, 1fr) minmax(136px, 48%); grid-template-rows: 44px minmax(0, 1fr); }
+  .vest-layer-tabs { flex-direction: row; grid-column: 1 / -1; }
+  .vest-layer-tabs button { flex: 1; }
+  .vestidor[data-tab="body"] .vest-stage { grid-column: 1; grid-row: 2; }
+  .vestidor[data-tab="body"] .vest-col { grid-column: 2; grid-row: 2; }
+  .vestidor[data-tab="skins"] .vest-body { grid-template-columns: minmax(135px, 50%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .vest-foot { flex-wrap: wrap; }
+  .vest-colors { width: 100%; }
+  .vest-actions { min-height: 44px; }
+}

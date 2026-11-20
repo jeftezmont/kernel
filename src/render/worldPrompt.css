@@ -1,0 +1,53 @@
+.world-prompt {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: calc(100% - 14px);
+  padding: 3px 6px;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  border: 1px solid #3d6974;
+  border-radius: 3px;
+  background: #0b151eee;
+  color: var(--c);
+  text-shadow: 0 0 7px #00f0ff66;
+  box-shadow: 0 0 10px #00f0ff29;
+  font: 600 clamp(9px, 1.2vw, 12px)/1.1 var(--mono);
+  white-space: nowrap;
+  transition: opacity 120ms ease, visibility 120ms;
+}
+
+.world-prompt.is-visible {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 120ms ease;
+}
+
+.world-prompt .keycap:not(.is-pressed) {
+  --keycap-ink: #cafffd;
+  --keycap-edge: #4e8490;
+  --keycap-face: #112731;
+}
+
+.world-prompt.is-unavailable {
+  border-color: #41515d;
+  color: #a1a9b2;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+.world-prompt.is-unavailable .keycap {
+  --keycap-ink: #a1a9b2;
+  --keycap-edge: #41515d;
+  --keycap-face: #111c24;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world-prompt, .world-prompt.is-visible { transition: none; }
+}
+
+.world-prompt.is-visible[data-kind="terminal"] { pointer-events: auto; touch-action: manipulation; cursor: pointer; }

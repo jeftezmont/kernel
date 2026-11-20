@@ -1,12 +1,9 @@
-const tones: Record<string, [number, number, number, OscillatorType]> = {
-  throw: [690, 190, 0.15, "triangle"],
-  ricochet: [890, 1390, 0.08, "sine"],
+import { VFX_TUNING } from "../data/catalog";
+
+const tones: Record<string, readonly [number, number, number, OscillatorType]> = {
+  ...VFX_TUNING.tones,
   blink: [180, 1100, 0.2, "sawtooth"],
-  slash: [900, 70, 0.12, "sawtooth"],
-  shot: [135, 32, 0.16, "square"],
-  rail: [1220, 110, 0.22, "sawtooth"],
   emp: [460, 32, 0.6, "sine"],
-  hit: [210, 55, 0.07, "square"],
   hurt: [180, 40, 0.28, "sawtooth"],
   pickup: [660, 990, 0.13, "sine"],
   warn: [330, 650, 0.3, "triangle"],
@@ -24,13 +21,15 @@ export class Synth {
   play(key: string, volume = 0.055) {
     const ctx = this.ctx;
     if (!ctx || this.muted) return;
-    const [a, b, d, w] = tones[key] ?? [55, 39, 0.26, "sine"];
+    const hot = key.endsWith(":hot");
+    const [a, b, d, w] = tones[hot ? key.slice(0, -4) : key] ?? [55, 39, 0.26, "sine"];
+    const pitch = hot ? VFX_TUNING.pitchOverclock : 1;
     const osc = ctx.createOscillator(),
       gain = ctx.createGain(),
       t = ctx.currentTime;
     osc.type = w;
-    osc.frequency.setValueAtTime(a, t);
-    osc.frequency.exponentialRampToValueAtTime(b, t + d);
+    osc.frequency.setValueAtTime(a * pitch, t);
+    osc.frequency.exponentialRampToValueAtTime(b * pitch, t + d);
     gain.gain.setValueAtTime(0.0001, t);
     gain.gain.exponentialRampToValueAtTime(volume, t + 0.007);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + d);

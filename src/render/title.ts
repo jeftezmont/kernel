@@ -194,7 +194,7 @@ export function titleArt(
     c.strokeStyle = "#eb5596";
     c.stroke();
   }
-  c.font = "10px monospace";
+  c.font = '10px "IBM Plex Mono", monospace';
   c.fillStyle = "#c584a0";
   const x = cx + r * 0.85,
     y = cy - r * 1.24;

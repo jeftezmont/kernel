@@ -2,7 +2,14 @@
   color-scheme: dark;
   --c: #53f8ed;
   --mut: #91a0ad;
-  font-family: "IBM Plex Mono", Menlo, Consolas, monospace;
+  --cyan: #00f0ff;
+  --pink: #ff347b;
+  --lime: #a8ff35;
+  --ink: #ebf0f4;
+  --line: #34505c;
+  --panel-2: #0b131b;
+  --mono: "IBM Plex Mono", Menlo, Consolas, monospace;
+  font-family: var(--mono);
   color: #ebf0f4;
   background: #070a0f;
 }
@@ -20,23 +27,23 @@ main {
   padding: 0 clamp(16px, 4.7vw, 76px) 20px;
   margin: auto;
 }
-header,
+main > header,
 .brand,
 .tools,
 .rail,
 .actions,
-footer,
+main > footer,
 .eyebrow {
   display: flex;
   align-items: center;
 }
-header {
+main > header {
   height: 86px;
   justify-content: space-between;
 }
 .brand {
   font:
-    italic 900 25px/1 Arial,
+    italic 700 25px/1 Arial,
     sans-serif;
   letter-spacing: -1.8px;
   gap: 11px;
@@ -55,14 +62,14 @@ header {
 button,
 label,
 .rail,
-footer,
+main > footer,
 .sub,
 .eyebrow {
-  font-family: Menlo, Consolas, monospace;
+  font-family: var(--mono);
 }
 .brand small,
 .rail,
-footer,
+main > footer,
 .eyebrow,
 .stats label,
 .sub {
@@ -131,7 +138,7 @@ button:focus-visible {
   font-weight: 500;
 }
 .rail span,
-footer span {
+main > footer span {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -270,7 +277,7 @@ h1 {
 kbd {
   border: 1px solid #41505e;
   border-radius: 3px;
-  font: 12px monospace;
+  font: 12px var(--mono);
   min-width: 20px;
   text-align: center;
   padding: 2px 5px;
@@ -313,13 +320,13 @@ kbd {
   font-size: 27px;
   line-height: 20px;
 }
-footer {
+main > footer {
   justify-content: space-between;
   font-size: 9px;
   color: #6b7e8b;
   margin-top: 20px;
 }
-footer i {
+main > footer i {
   background: #82ad97;
   width: 5px;
   height: 5px;
@@ -329,7 +336,7 @@ footer i {
   position: absolute;
   inset: 0;
   display: grid;
-  place-items: center;
+  place-items: safe center;
   background: #050910db;
   z-index: 4;
   padding: 12px;
@@ -346,16 +353,16 @@ footer i {
   border: 1px solid #3a5661;
   box-shadow: 0 10px 60px #0008;
 }
-.card h2 {
-  font: italic 900 30px Arial;
+.card:not(.card--arsenal) h2 {
+  font: italic 700 30px var(--mono);
   margin: 0 0 15px;
   letter-spacing: -1px;
 }
-.card p {
+.card:not(.card--arsenal) p {
   color: #b6c6cf;
   line-height: 1.6;
 }
-.card button {
+.card:not(.card--arsenal) button {
   padding: 9px 14px;
   margin: 4px;
 }
@@ -367,6 +374,39 @@ footer i {
   padding: 6px 0;
   font-size: 13px;
   color: #c8d4dd;
+}
+.card--controls .row {
+  gap: 10px;
+}
+.card--controls .row > span {
+  text-align: right;
+}
+.row-keys {
+  display: flex;
+  flex: 0 1 45%;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+body:not([data-keyboard-input]) .keyboard-reference {
+  display: none;
+}
+.key-settings input {
+  accent-color: var(--c);
+}
+#interact-toast {
+  position: absolute;
+  z-index: 2;
+  top: 24%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 9px;
+  border: 1px solid #37636d;
+  border-radius: 3px;
+  background: #0a1920ec;
+  color: #c6f5f1;
+  font-size: clamp(10px, 1.2vw, 13px);
+  pointer-events: none;
+  white-space: nowrap;
 }
 .glitch .scan {
   box-shadow:
@@ -382,7 +422,7 @@ footer i {
   main {
     padding: 0 12px 15px;
   }
-  header {
+  main > header {
     height: 60px;
   }
   .brand small,
@@ -471,10 +511,18 @@ footer i {
   background: #101d29;
   border-radius: 3px;
 }
-#mandos {
+#mandos,
+#mouse-actions,
+.pause,
+.girar,
+.hud-rail-movil,
+.wsel-hints .wsel-touch {
   display: none;
 }
-.playing:is([data-control="tactil"], [data-control="raton"]) #mandos {
+.heat-row {
+  display: contents;
+}
+.playing[data-control="raton"] #mouse-actions {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -518,16 +566,10 @@ footer i {
 .palanca span {
   position: absolute;
   bottom: 6px;
-  font: 10px monospace;
+  font: 10px var(--mono);
   color: #b9d5db;
 }
-.playing[data-control="raton"] .palanca {
-  display: none;
-}
-.playing[data-control="tactil"] canvas {
-  touch-action: none;
-}
-.playing:has(#modal:not([hidden])) #mandos {
+.playing:has(#modal:not([hidden])) #mouse-actions {
   pointer-events: none;
   opacity: 0.35;
 }
@@ -536,13 +578,6 @@ footer i {
     padding-left: max(12px, env(safe-area-inset-left));
     padding-right: max(12px, env(safe-area-inset-right));
     padding-bottom: max(12px, env(safe-area-inset-bottom));
-  }
-  .playing .viewport {
-    aspect-ratio: 1.8;
-    min-height: 0;
-  }
-  .playing .viewport:has(#modal:not([hidden])) {
-    min-height: min(320px, 65dvh);
   }
   .tools button {
     min-height: 44px;
@@ -556,17 +591,22 @@ footer i {
   .playing .stats {
     margin-top: 6px;
   }
-  .playing footer {
+  .playing main > footer {
     display: none;
   }
 }
-@media (max-height: 540px) and (orientation: landscape) {
+@media (not (pointer: coarse)) and (max-width: 700px) {
+  .playing .viewport { min-height: 0; }
+  .playing .viewport:has(#modal:not([hidden])) { min-height: min(320px, 65dvh); }
+}
+/* Retain the compact desktop layout for short windows, not phones. */
+@media (not (pointer: coarse)) and (max-height: 540px) and (orientation: landscape) {
   body.playing main {
     max-width: calc((100dvh - 106px) * 1.8 + 190px);
     position: relative;
     padding-inline: 95px;
   }
-  .playing header {
+  .playing main > header {
     height: 44px;
   }
   .playing .rail {
@@ -583,20 +623,8 @@ footer i {
   .playing .stats strong {
     font-size: 14px;
   }
-  .playing #mandos {
+  .playing #mouse-actions {
     margin: 0 !important;
-  }
-  .playing .palanca {
-    position: absolute;
-    top: 44%;
-    width: 70px;
-    height: 70px;
-  }
-  .playing #mover {
-    left: max(8px, env(safe-area-inset-left));
-  }
-  .playing #apuntar {
-    right: max(8px, env(safe-area-inset-right));
   }
   .playing .habilidades {
     position: absolute;
@@ -623,45 +651,6 @@ footer i {
   color: var(--c);
   padding: 5px 11px;
 }
-.playing .stats > div:last-child {
-  grid-template-columns: 1fr auto;
-  align-items: center;
-}
-.playing #s3 {
-  grid-column: 1/-1;
-}
-.ficha {
-  border-top: 1px solid #34505c;
-  padding: 10px 0;
-}
-.ficha h3 {
-  margin: 0;
-  color: #53f8ed;
-  font-size: 17px;
-}
-.ficha p,
-.ficha blockquote {
-  margin: 6px 0;
-  font-size: 13px;
-  line-height: 1.45;
-}
-.ficha blockquote {
-  color: #9daebb;
-  font-style: italic;
-}
-#modal:has(.ficha) {
-  align-items: safe center;
-}
-.card:has(.ficha) {
-  max-height: 100%;
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-@media (max-height: 540px) and (orientation: landscape) {
-  .playing #s3 {
-    display: none;
-  }
-}
 /* Los indicadores se superponen a la cuadrícula. */
 .playing .viewport {
   aspect-ratio: auto;
@@ -676,7 +665,7 @@ footer i {
 }
 .playing #frame > .rail:first-child {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   left: 2.4%;
   right: 2.4%;
   bottom: calc(27px + 3.5%);
@@ -688,7 +677,7 @@ footer i {
 }
 .playing #estadisticas {
   position: absolute;
-  z-index: 1;
+  z-index: 3;
   top: 4%;
   left: 2.6%;
   margin: 0;
@@ -722,16 +711,17 @@ footer i {
 }
 .playing #estadisticas > div:last-child {
   grid-column: 1/-1;
-  grid-template-columns: auto auto;
+  grid-template-columns: auto auto auto;
   justify-content: start;
   align-items: center;
-  column-gap: 9px;
+  column-gap: clamp(4px, 0.9vw, 9px);
 }
 .playing #estadisticas #l3 {
   grid-column: 1/-1;
 }
 .playing #estadisticas #s3 {
-  display: block;
+  display: flex;
+  gap: 5px;
   grid-column: 1;
   grid-row: 2;
   font-size: clamp(10px, 1.1vw, 15px);
@@ -741,7 +731,7 @@ footer i {
 }
 .playing #estadisticas #arsenal {
   pointer-events: auto;
-  grid-column: 2;
+  grid-column: 3;
   grid-row: 2;
   min-height: 0;
   padding: 2px 5px;
@@ -760,7 +750,7 @@ footer i {
     inset: -10px -3px;
   }
 }
-@media (max-height: 540px) and (orientation: landscape) {
+@media (not (pointer: coarse)) and (max-height: 540px) and (orientation: landscape) {
   .playing #frame > .rail:first-child {
     bottom: calc(20px + 3.5%);
   }
@@ -862,13 +852,520 @@ footer i {
   width: 17px;
   height: 17px;
 }
-.reserva {
+.playing #s3 .obj-icon {
+  margin-right: 0;
+}
+.s3-pips {
+  display: none;
+}
+.playing .s3-pips {
   display: flex;
+  grid-column: 2;
+  grid-row: 2;
+  gap: 3px;
+}
+.s3-pips i {
+  width: 15px;
+  height: 15px;
+  border: 1px solid #37636d;
+  border-radius: 2px;
+  background: #0a1920bf;
+  box-shadow: none;
+  color: #7f98a4;
+  font: 9px/13px var(--mono);
+  text-align: center;
+  text-shadow: none;
+}
+.s3-pips i.on {
+  border-color: var(--cyan);
+  background: var(--cyan);
+  color: #051718;
+  box-shadow: 0 0 8px #00f0ff77;
+  font-weight: 700;
+}
+.s3-pips i.empty {
+  border-style: dashed;
+  background: transparent;
+}
+@media (min-width: 1100px) and (min-height: 650px) {
+  .playing #estadisticas #s3 {
+    gap: 7px;
+    font-size: 16px;
+  }
+  .playing .s3-pips {
+    gap: 4px;
+  }
+  .playing .s3-pips i {
+    width: 18px;
+    height: 18px;
+    font-size: 10px;
+    line-height: 16px;
+  }
+  .playing #estadisticas #arsenal {
+    padding: 5px 10px;
+  }
+}
+.playing:has(#modal:not([hidden])) #estadisticas,
+.playing:has(#modal:not([hidden])) #frame > .rail:first-child {
+  visibility: hidden;
+}
+.playing .viewport:has(.wsel.is-visible, #modal:not([hidden]) .card--arsenal) .scan {
+  z-index: 5;
+}
+
+/* La arena y sus capas comparten un solo rectángulo de 1080:600. */
+body.desktop-large.playing,
+body.desktop-fullscreen {
+  --arena-gutter: 12px;
+  --arena-header: 44px;
+  --arena-bottom: 6px;
+  display: grid;
+  align-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #05070b;
+}
+body.desktop-fullscreen,
+body.desktop-fullscreen.playing {
+  --arena-gutter: 0px;
+  --arena-header: 0px;
+  --arena-bottom: 0px;
+}
+body.desktop-large.playing main,
+body.desktop-fullscreen main {
+  position: relative;
+  width: min(calc(100vw - var(--arena-gutter)), calc((100vh - var(--arena-header) - var(--arena-bottom)) * 1.8));
+  width: min(calc(100vw - var(--arena-gutter)), calc((100dvh - var(--arena-header) - var(--arena-bottom)) * 1.8));
+  max-width: none;
+  padding: 0;
+  margin: auto;
+}
+body.desktop-large.playing main > header {
+  height: var(--arena-header);
+}
+body.desktop-large.playing #frame,
+body.desktop-fullscreen #frame {
+  aspect-ratio: 1.8;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+body.desktop-large.playing .viewport,
+body.desktop-fullscreen .viewport {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  aspect-ratio: auto;
+  border: 0;
+}
+body.desktop-large.playing .campo,
+body.desktop-fullscreen .campo {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  aspect-ratio: auto;
+}
+body.desktop-large.playing main > footer,
+body.desktop-fullscreen main > footer {
+  display: none;
+}
+body.desktop-large.playing #frame > .rail:first-child {
+  bottom: max(26px, 3.5%);
+}
+body.desktop-large.playing #frame > .rail.bottom,
+body.desktop-fullscreen #frame > .rail {
+  position: absolute;
+  inset: auto 2% 2px;
+  z-index: 3;
+  height: 21px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  pointer-events: none;
+  text-shadow: 0 1px 3px #05070b;
+}
+body.desktop-large.playing .rail.bottom button {
+  pointer-events: auto;
+}
+body.desktop-large.playing[data-control="raton"] #mouse-actions {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 22px;
+  width: max-content;
+  max-width: 80%;
+  margin: 0;
+  transform: translateX(-50%);
+}
+body.desktop-large.playing[data-control="raton"] #mouse-actions .habilidades {
+  position: static;
+  display: flex;
+  width: auto;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+body.desktop-large.playing[data-control="raton"] #mouse-actions button {
+  min-height: 27px;
+  padding-inline: 6px;
+  font-size: 12px;
+}
+body.desktop-large.playing:has(#modal:not([hidden])) :is(#mouse-actions, .rail.bottom) {
+  visibility: hidden;
+}
+/* En pantalla completa, la barra de herramientas flota sobre el borde superior. */
+body.desktop-fullscreen main > header,
+body.desktop-fullscreen.playing main > header {
+  position: absolute;
+  z-index: 4;
+  inset: 3px 2.5% auto auto;
+  height: auto;
+  gap: 6px;
+}
+body.desktop-fullscreen main > header .brand {
+  display: none;
+}
+body.desktop-fullscreen main > header .tools button {
+  height: 25px;
+  min-height: 0;
+  padding-inline: 6px;
+  background: #0a121be0;
+}
+body.desktop-fullscreen.playing #desktop-minimap {
+  top: max(31px, 2.6%);
+}
+body.desktop-fullscreen:not(.playing) #frame > .rail:first-child {
+  top: 4px;
+  right: auto;
+  bottom: auto;
+}
+body.desktop-fullscreen:not(.playing) #estadisticas {
+  position: absolute;
+  z-index: 2;
+  bottom: 4%;
+  left: 3%;
+  right: 3%;
+  margin: 0;
+  padding-block: 8px;
+  background: #0c1118db;
+}
+body.desktop-fullscreen:has(#modal:not([hidden])) :is(main > header, #estadisticas, #frame > .rail) {
+  visibility: hidden;
+}
+
+/* Prompt 20 · Modo grande inmersivo: sin barra de título ni barras negras. */
+body.desktop-large.playing {
+  --arena-header: 0px;
+  --arena-gutter: 0px;
+  --arena-bottom: 0px;
+}
+/* El piso se dibuja de borde a borde; la arena queda centrada encima (mismo rect que main). */
+body.desktop-large.playing #screen,
+body.desktop-large.playing .scan {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+}
+body.desktop-large.playing .scan {
+  z-index: 1;
+}
+body.desktop-large.playing main > header {
+  position: absolute;
+  z-index: 4;
+  inset: 8px 1.6% auto auto;
+  height: auto;
+  gap: 6px;
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+body.desktop-large.playing main > header:is(:hover, :focus-within) {
+  opacity: 1;
+}
+body.desktop-large.playing main > header .brand {
+  display: none;
+}
+body.desktop-large.playing main > header .tools {
+  gap: 6px;
+}
+body.desktop-large main > header .tools button {
+  height: 25px;
+  min-height: 0;
+  padding-inline: 7px;
+  background: #0a121be0;
+}
+#desktop-large,
+#desktop-fullscreen {
+  display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding-block: 6px;
-  font-size: 13px;
+  white-space: nowrap;
 }
-.reserva button {
-  margin-left: auto;
+#desktop-large[hidden],
+#desktop-fullscreen[hidden] {
+  display: none;
 }
+@media (max-width: 1100px) {
+  #desktop-large .btn-label,
+  #desktop-fullscreen .btn-label {
+    display: none;
+  }
+}
+#desktop-large[aria-pressed="true"],
+#desktop-fullscreen[aria-pressed="true"] {
+  border-color: #41fce5;
+  color: #41fce5;
+}
+body.desktop-large.playing.desktop-fullscreen #desktop-minimap,
+body.desktop-large.playing #desktop-minimap {
+  top: max(40px, 4.5%);
+}
+/* La tira de acciones queda arriba de la pared y de los marcos de puerta. */
+body.desktop-large.playing[data-control="raton"] #mouse-actions {
+  bottom: 5.5%;
+}
+/* Las teclas de pantalla ya viven en los botones de arriba; la franja inferior solo deja los FPS. */
+body.desktop-large.playing #desktop-display-keys,
+body.desktop-large.playing #frame > .rail.bottom > span:first-child {
+  display: none;
+}
+body.desktop-large.playing:has(#modal:not([hidden])) main > header {
+  visibility: hidden;
+}
+.selector:has(input[type="checkbox"]) {
+  justify-content: flex-start;
+  gap: 8px;
+}
+body.desktop-large.playing #frame > .rail.bottom {
+  height: 12px;
+  bottom: 4px;
+  font-size: 9px;
+  line-height: 12px;
+  opacity: 0.6;
+}
+#desktop-display-keys,
+#desktop-display-keys > span {
+  white-space: nowrap;
+}
+#desktop-display-keys > span {
+  gap: 3px;
+}
+
+/* Prompt 22 · Tutorial card (desktop and touch versions). */
+.tutorial {
+  position: fixed;
+  z-index: 5;
+  left: 50%;
+  /* Below the top door and its label, clear of the floating header buttons. */
+  top: max(104px, 13vh);
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 32px));
+  padding: 10px 14px 0;
+  background: #08101aee;
+  border: 1px solid #41fce5;
+  box-shadow: 0 0 24px #41fce533;
+  color: #dfe9ee;
+  font: 13px/1.5 var(--mono);
+}
+.tutorial[hidden] { display: none; }
+.tutorial-head { display: flex; gap: 10px; align-items: baseline; }
+.tutorial-step { color: #41fce5; font-size: 11px; }
+.tutorial-title { color: #fff; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.tutorial-skip {
+  margin-left: auto; padding: 4px; border: 0; background: none; color: #8aa0ad;
+  font: 11px var(--mono); text-decoration: underline; cursor: pointer;
+}
+.tutorial-text { margin: 6px 0 10px; }
+.tutorial .keyboard-hint { display: inline-flex !important; margin-inline: 1px; }
+.tutorial-bar { height: 3px; margin: 0 -14px; background: #1a2a33; }
+.tutorial-bar i { display: block; width: 0; height: 100%; background: #41fce5; transition: width .4s; }
+.tutorial.is-done { border-color: #a8ff35; box-shadow: 0 0 24px #a8ff3540; }
+.tutorial.is-done .tutorial-title::after { content: " ✓"; color: #a8ff35; }
+.tutorial.is-touch {
+  top: calc(env(safe-area-inset-top, 0px) + 64px);
+  /* Nudged left so it clears USAR and PEM on the right thumb column. */
+  left: calc(50% - 36px);
+  width: min(320px, 44vw);
+  padding: 5px 9px 0;
+  font-size: 10.5px;
+  line-height: 1.35;
+  background: #08101ad9;
+}
+.tutorial.is-touch .tutorial-head { gap: 6px; }
+.tutorial.is-touch .tutorial-title { font-size: 10.5px; }
+.tutorial.is-touch .tutorial-step,
+.tutorial.is-touch .tutorial-skip { font-size: 9.5px; }
+.tutorial.is-touch .tutorial-text { margin: 3px 0 6px; }
+.tutorial.is-touch .tutorial-bar { margin: 0 -9px; }
+body:has(#modal:not([hidden])) .tutorial { visibility: hidden; }
+body:not(.playing) .tutorial { display: none; }
+.tutorial-on .mensajes-movil { display: none !important; }
+
+/* Prompt 23 · Neon checkboxes everywhere (instead of the native blue box). */
+.selector input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid #41fce5;
+  background: #0a121b;
+  cursor: pointer;
+}
+.selector input[type="checkbox"]:checked::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: #41fce5;
+  box-shadow: 0 0 8px #41fce5;
+}
+.difficulty-note,
+.run-meta {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: #8fa6b1 !important;
+}
+
+/* Prompt 23 · Pause menu on touch: two even columns, 44 px targets, compact title. */
+@media (pointer: coarse) {
+  .card--settings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    align-content: start;
+    width: min(540px, 100%);
+    padding: 14px 16px;
+  }
+  .card--settings > h2 {
+    grid-column: 1 / -1;
+    margin: 0 0 2px !important;
+    font-size: 22px !important;
+  }
+  .card--settings > :is(.selector, p, label) {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .card--settings > p {
+    font-size: 12px;
+    line-height: 1.4 !important;
+  }
+  .card--settings button {
+    width: 100%;
+    min-height: 44px;
+    margin: 0 !important;
+    padding: 8px 10px !important;
+    font-size: 13px;
+  }
+  .card--settings button.primary {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Prompt 23 · Title-screen windows on touch use the whole screen (they were squeezed into the
+   title box and cut at the top). */
+@media (pointer: coarse) {
+  body:not(.playing) #modal:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+      max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+}
+
+/* Prompt 24 · Empty power-up slot on the desktop action strip. */
+#btn-powerup.is-empty { opacity: .45; }
+/* Prompt 24 · Mechanic tips use amber to tell them apart from the basic steps. */
+.tutorial.is-tip { border-color: #ffc548; box-shadow: 0 0 24px #ffc54833; }
+.tutorial.is-tip .tutorial-step { color: #ffc548; letter-spacing: .08em; }
+.tutorial.is-tip .tutorial-bar i { background: #ffc548; transition: none; }
+
+/* Prompt 25 · Footer: verse of the day + credits (title screen). */
+main > footer.site-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 12px 32px;
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid #1c2a33;
+  font-size: 12px;
+  color: #b7c7d1;
+}
+.site-foot a { color: inherit; text-decoration: none; }
+.site-foot .verse { display: grid; gap: 5px; }
+.site-foot .verse q { font: italic 400 13px/1.5 var(--mono); color: #9fb2bc; quotes: "«" "»"; }
+.site-foot .verse .ref { font: 600 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+.site-foot .verse:hover q { color: #fff; }
+.site-foot .credits { display: grid; gap: 5px; justify-items: end; text-align: right; font: 500 12px var(--mono); color: #dfe9ee; }
+.site-foot .credits a { border-bottom: 1px solid #34505c; }
+.site-foot .credits a:hover { color: var(--c); border-color: var(--c); }
+.site-foot .foot-links { font-size: 10px; letter-spacing: .06em; color: #6b7e8b; }
+.site-foot .foot-links a { border: 0; color: var(--c); }
+.rotate-hint { display: none; }
+#wiki-link { text-decoration: none; }
+
+/* Prompt 25 · Mobile title screen: full-width JUGAR, even secondary buttons, rotate hint, stacked footer. */
+@media (max-width: 680px) {
+  #title { right: 5.4%; }
+  .actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .actions .primary { grid-column: 1 / -1; padding: 14px; font-size: 15px; }
+  .actions .quiet {
+    display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 6px 2px;
+    border: 1px solid #2c3e48; background: #0a121bcc; font-size: 11px; color: #dfe9ee;
+  }
+  .actions .quiet [data-bindings] { display: none; }
+  main > footer.site-foot { grid-template-columns: 1fr; text-align: center; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  .site-foot .verse { justify-items: center; }
+  .site-foot .credits { justify-items: center; text-align: center; }
+}
+@media (pointer: coarse) and (orientation: portrait) {
+  body:not(.playing) .rotate-hint {
+    display: block; margin: 10px 0 0; font: 500 11px var(--mono); letter-spacing: .06em; color: #ffc548;
+  }
+}
+
+.site-foot .verse-credit { font: 400 9.5px var(--mono); letter-spacing: .04em; color: #5f7480; }
+/* The footer verse is only the linked reference (the full text is read on BibleGateway). */
+.site-foot .verse .ref { font-size: 12.5px; }
+
+/* Prompt 27 · Account window and header button. */
+#account { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+#account svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+#account.is-on { border-color: #a8ff35; color: #a8ff35; }
+@media (max-width: 1100px) { #account .btn-label { display: none; } }
+.card--cuenta .acc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.card--cuenta .acc-grid button { margin: 0 !important; width: 100%; min-height: 44px; }
+.card--cuenta .acc-meta { font-size: 12px !important; color: #8fa6b1 !important; }
+.card--cuenta .acc-note { color: #a8ff35 !important; font-size: 13px !important; }
+.card--cuenta .acc-error { color: #ff6f9e; }
+.card--cuenta .acc-email input {
+  flex: 1; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid #34505c; background: #0a121b;
+  color: #e6ebf2; font: 14px var(--mono);
+}
+@media (max-width: 520px) { .card--cuenta .acc-grid { grid-template-columns: 1fr; } }
+
+/* Prompt 29 · Home-screen app (iOS standalone, black-translucent status bar): keep the header and
+   the title box below the clock / Dynamic Island, and the footer above the home indicator. */
+body:not(.playing) main {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  body:not(.playing) main > header { margin-top: 4px; }
+}
+/* The footer credits reuse a class name that the game already styles elsewhere; reset it here. */
+.site-foot .credits { background: none; border: 0; padding: 0; box-shadow: none; }
+
+/* Prompt 29 · Account form fields. */
+.card--cuenta .acc-field { margin: 8px 0; }
+.card--cuenta .acc-field input {
+  flex: 1; min-width: 0; height: 42px; padding: 0 10px; border: 1px solid #34505c; background: #0a121b;
+  color: #e6ebf2; font: 16px var(--mono); /* 16px keeps iOS from zooming the page on focus */
+}
+.card--cuenta .acc-field input:focus { outline: none; border-color: #41fce5; box-shadow: 0 0 0 1px #41fce5; }

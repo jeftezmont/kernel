@@ -1,13 +1,34 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-MX">
   <head>
     <meta charset="utf-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content"
     />
-    <meta name="theme-color" content="#080b10" />
-    <title>KERNEL — Arcade vectorial</title>
+    <meta name="theme-color" content="#05070b" />
+    <meta name="description" content="KERNEL es un roguelite cyberpunk de lluvia de balas con look neón y CRT. Baja 8 pisos hasta ROOT // KERNEL, sube tu calor con cada kill y entra en Overclock. Gratis en el navegador, en PC y móvil." />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <link rel="canonical" href="https://kernel.jeftezmont.me/" />
+    <meta name="author" content="Jefté Montenegro" />
+    <meta property="og:site_name" content="KERNEL" /><meta property="og:locale" content="es_MX" /><meta property="og:type" content="website" />
+    <meta property="og:title" content="KERNEL · baja al kernel" />
+    <meta property="og:description" content="KERNEL es un roguelite cyberpunk de lluvia de balas con look neón y CRT. Baja 8 pisos hasta ROOT // KERNEL, sube tu calor con cada kill y entra en Overclock. Gratis en el navegador, en PC y móvil." />
+    <meta property="og:url" content="https://kernel.jeftezmont.me/" />
+    <meta property="og:image" content="https://kernel.jeftezmont.me/og/og-kernel.jpg" /><meta property="og:image:type" content="image/jpeg" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content="KERNEL · baja. La nave neón del juego sobre una rejilla cian" />
+    <meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content="KERNEL · baja al kernel" /><meta name="twitter:description" content="KERNEL es un roguelite cyberpunk de lluvia de balas con look neón y CRT. Baja 8 pisos hasta ROOT // KERNEL, sube tu calor con cada kill y entra en Overclock. Gratis en el navegador, en PC y móvil." /><meta name="twitter:image" content="https://kernel.jeftezmont.me/og/og-kernel.jpg" /><meta name="twitter:image:alt" content="KERNEL · baja." />
+    <link rel="alternate" type="text/plain" href="https://kernel.jeftezmont.me/llms.txt" title="llms.txt" />
+    <link rel="alternate" type="text/markdown" href="https://kernel.jeftezmont.me/wiki/wiki.md" title="Wiki de KERNEL en Markdown" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "VideoGame", "@id": "https://kernel.jeftezmont.me/#juego", "name": "KERNEL", "url": "https://kernel.jeftezmont.me/", "description": "KERNEL es un roguelite cyberpunk de lluvia de balas con look neón y CRT. Baja 8 pisos hasta ROOT // KERNEL, sube tu calor con cada kill y entra en Overclock. Gratis en el navegador, en PC y móvil.", "image": "https://kernel.jeftezmont.me/og/og-kernel.jpg", "inLanguage": "es-MX", "genre": ["Roguelite", "Shoot 'em up", "Bullet hell"], "gamePlatform": ["Navegador web", "PC", "Mac", "iPhone", "iPad", "Android"], "applicationCategory": "Game", "operatingSystem": "Web", "playMode": "SinglePlayer", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "MXN"}, "author": {"@id": "https://jeftezmont.me/#jefte"}, "publisher": {"@id": "https://isnom.org/#isnom"}, "datePublished": "2026-11-20", "subjectOf": {"@id": "https://kernel.jeftezmont.me/wiki/#manual"}}, {"@type": "Person", "@id": "https://jeftezmont.me/#jefte", "name": "Jefté Montenegro", "url": "https://jeftezmont.me"}, {"@type": "Organization", "@id": "https://isnom.org/#isnom", "name": "ISNOM AI Labs", "url": "https://isnom.org"}, {"@type": "WebSite", "@id": "https://kernel.jeftezmont.me/#sitio", "name": "KERNEL", "url": "https://kernel.jeftezmont.me/", "inLanguage": "es-MX", "publisher": {"@id": "https://isnom.org/#isnom"}}, {"@type": "TechArticle", "@id": "https://kernel.jeftezmont.me/wiki/#manual", "name": "KERNEL · Wiki", "url": "https://kernel.jeftezmont.me/wiki/"}]}</script>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/kernel-180.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,500;1,700&display=swap" />
+    <title>KERNEL · roguelite neón para PC y móvil</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='8' fill='%23070b11'/%3E%3Cpath d='M10 37V12h7v10l10-10h10L23 25l13 12H25l-8-8v8z' fill='%2300f0ff'/%3E%3C/svg%3E"
@@ -22,27 +43,40 @@
           >KERNEL<span class="separator"></span><small>SISTEMA ARCADE</small>
         </div>
         <div class="tools">
-          <button id="audio" aria-label="Silenciar sonido"></button
+          <button id="desktop-large" type="button" aria-keyshortcuts="G" aria-pressed="false" hidden aria-label="Modo grande"><span class="ico">▣</span><span class="btn-label">Modo grande</span> <span data-bindings="largeMode"></span></button>
+          <button id="desktop-fullscreen" type="button" aria-keyshortcuts="F11" aria-pressed="false" hidden aria-label="Pantalla completa"><span class="ico fs-ico">⛶</span><span class="btn-label fs-label">Pantalla completa</span> <span data-bindings="fullscreen"></span></button>
+          <button id="account" type="button" aria-label="Cuenta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg><span class="btn-label">Cuenta</span></button
+          ><button id="audio" aria-label="Silenciar sonido"></button
           ><button id="settings" aria-label="Ajustes">
             <svg viewBox="0 0 24 24">
               <path d="M4 7h7m4 0h5M4 17h3m4 0h9" />
               <circle cx="13" cy="7" r="2" />
               <circle cx="9" cy="17" r="2" />
             </svg>
+            <span class="pause-key" data-bindings="pause"></span>
           </button>
         </div>
       </header>
       <section id="frame">
         <div class="rail">
           <span><i></i> <b id="mode">SISTEMA EN LÍNEA</b></span
-          ><span id="version">SO KERNEL <strong>//</strong> V1.0</span>
+          ><span id="version">SO KERNEL <strong>//</strong> V2.0</span>
         </div>
         <div class="viewport">
           <div class="campo">
             <canvas
               id="screen"
+              tabindex="-1"
               aria-label="Arena de combate vectorial de KERNEL"
             ></canvas>
+            <button id="desktop-minimap" class="desktop-hud-action key-hint-group" type="button" aria-pressed="true">
+              Mapa <span data-bindings="minimap"></span>
+            </button>
+            <div class="hud-rail-movil"><span id="piso-movil"></span><b id="puntos-movil"></b></div>
+            <div class="mensajes-movil" id="mensajes-movil" hidden>
+              <strong id="wstrip-name" hidden></strong>
+              <span id="tutorial-puerta" hidden>Cruza la puerta cian para entrar al siguiente sector.</span>
+            </div>
           </div>
           <div class="scan"></div>
           <div id="title">
@@ -52,34 +86,74 @@
             <div class="actions">
               <button class="primary" id="start">
                 <span class="triangle"></span>JUGAR</button
-              ><button class="quiet" id="controls">
-                Controles <kbd>?</kbd>
+              ><button class="quiet" id="tutorial-start">Tutorial</button><button class="quiet" id="terminal">Terminal</button><a class="quiet" id="wiki-link" href="/wiki/">Wiki</a><button class="quiet" id="controls">
+                Controles <span data-bindings="controls"></span>
               </button>
+            </div>
+            <p class="rotate-hint">↻ Se juega con el teléfono en horizontal</p>
+          </div>
+          <aside id="ios-install" hidden>
+            <span>Para pantalla completa: Compartir → Agregar a inicio</span>
+            <button type="button" id="ios-install-close" aria-label="Cerrar sugerencia">×</button>
+          </aside>
+          <div id="selector-arma" class="wsel" aria-hidden="true">
+            <div class="wsel-layout">
+              <div class="wsel-head">
+                <span class="eyebrow"><em></em> SELECTOR DE ARMA <em></em></span>
+                <span class="wsel-count"><b id="wsel-n"></b> / 3</span>
+              </div>
+              <div class="wsel-stage">
+                <div class="wsel-floor"></div>
+                <div class="wsel-ring" id="wsel-ring"></div>
+              </div>
+              <div class="wsel-hints">
+                <span class="wsel-touch">Toca una tarjeta o desliza ← → · se cierra solo</span>
+                <span class="key-hint-group"><span data-bindings="weaponSlot1"></span> Cambiar</span>
+                <span class="key-hint-group">
+                  <kbd class="kbd-wheel"><svg viewBox="0 0 16 22" aria-hidden="true"><rect x="1" y="1" width="14" height="20" rx="7" /><path d="M8 5v5" /></svg></kbd>
+                  <span data-bindings="weaponPrevious weaponNext"></span> Ciclar
+                </span>
+                <span class="key-hint-group"><span data-bindings="inventory"></span> Inventario</span>
+              </div>
             </div>
           </div>
           <div id="modal" hidden></div>
         </div>
         <div class="rail bottom">
           <span><i></i> <b id="link">ENLACE NEURONAL LISTO</b></span
-          ><span id="fps"></span>
+          ><span id="desktop-display-keys" class="key-hint-group">
+            <span><span data-bindings="largeMode"></span> · modo grande</span>
+            <span><span data-bindings="fullscreen"></span> · pantalla completa</span>
+          </span><button id="desktop-salto" class="desktop-hud-action key-hint-group" type="button" data-juego="salto">
+            Salto <span data-bindings="blink"></span>
+          </button><span id="fps"></span>
         </div>
       </section>
       <section id="mandos" aria-label="Mandos de juego">
-        <div id="mover" class="palanca" aria-label="Control de movimiento">
-          <i></i><span>Mover</span>
+        <div class="zona zona--mover">
+          <div id="mover" class="palanca" aria-label="Control de movimiento"><i></i><span>MOVER</span></div>
         </div>
+        <div class="pulgar">
+          <div id="apuntar" class="palanca palanca--fuego" aria-label="Apuntar y disparar"><i></i><span>DISPARAR</span></div>
+          <button class="btn-t btn-salto" data-juego="salto">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 24 16 6l10 18M11 19h10" /></svg><b>SALTO</b><small hidden>al disco</small>
+          </button>
+          <button class="btn-t btn-pem" data-juego="pem"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="5" /><path d="M16 3a13 13 0 0 1 0 26M16 29a13 13 0 0 1 0-26" stroke-dasharray="4 4" /></svg><b>PEM</b><em id="pem-n"></em></button>
+          <button class="btn-t btn-usar" data-juego="usar"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="11" width="20" height="14" /><path d="M6 16h20M14 16v4h4v-4" /></svg><b>USAR</b></button>
+        </div>
+        <div class="wstrip" id="wstrip" aria-label="Cambiar de arma">
+          <div class="wstrip-tray" id="wstrip-tray"></div>
+          <button class="wstrip-inv" data-juego="arma" aria-label="Inventario"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="9" width="22" height="17" rx="1" /><path d="M5 15h22M12 9V6h8v3M14 15v4h4v-4" /></svg><b>INV</b></button>
+        </div>
+      </section>
+      <button class="pause" id="pausa-movil" aria-label="Pausa y ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg></button>
+      <section id="mouse-actions" aria-label="Acciones de juego">
         <div class="habilidades">
-          <button data-juego="salto">Salto</button
-          ><button data-juego="pem">PEM</button
-          ><button aria-label="Inventario" data-juego="arma">Inv.</button
-          ><button data-juego="usar">Usar</button>
-        </div>
-        <div
-          id="apuntar"
-          class="palanca"
-          aria-label="Control de puntería y disparo"
-        >
-          <i></i><span>Disparar</span>
+          <button data-juego="salto">Salto <span data-bindings="blink"></span></button
+          ><button data-juego="pem">PEM <span data-bindings="emp"></span></button
+          ><button data-juego="powerup" id="btn-powerup"><span class="pu-name">Power-up</span> <span data-bindings="powerup"></span></button
+          ><button aria-label="Inventario" data-juego="arma">Inv. <span data-bindings="inventory"></span></button
+          ><button data-juego="usar">Usar <span data-bindings="interact"></span></button>
         </div>
       </section>
       <div class="stats" id="estadisticas">
@@ -88,20 +162,41 @@
           ><span id="corazones" role="img"></span>
         </div>
         <div>
-          <label id="l2">PUNTUACIÓN MÁXIMA</label><strong id="s2">000000</strong
-          ><span id="termometro" aria-hidden="true"></span>
+          <label id="l2">PUNTUACIÓN MÁXIMA</label><span class="heat-row"><strong id="s2">000000</strong
+          ><span id="termometro" aria-hidden="true"></span></span>
         </div>
         <div>
-          <label id="l3">ARMA INICIAL</label
-          ><button id="arsenal" aria-label="Abrir inventario">Inventario</button
-          ><strong id="s3"><span class="disc">◎</span> Disco de plasma</strong>
+          <span class="equipment-label">
+            <label id="l3">ARMA INICIAL</label><span class="equipment-pem" data-bindings="emp"></span>
+          </span>
+          <strong id="s3"><span class="disc">◎</span> Disco de plasma</strong>
+          <span class="s3-pips" id="s3-pips" aria-hidden="true"></span>
+          <button id="arsenal" aria-label="Abrir inventario">Inventario <span data-bindings="inventory"></span></button>
         </div>
       </div>
-      <footer>
-        <span><i></i> SISTEMA LOCAL</span
-        ><span><span id="tipo-mando">TECLADO + RATÓN</span></span>
+      <footer class="site-foot">
+        <a class="verse" id="foot-verse" href="https://www.biblegateway.com/passage/?search=Josu%C3%A9+1%3A9&amp;version=NTV" aria-label="Leer Josué 1:9 en la Nueva Traducción Viviente (BibleGateway)" target="_blank" rel="noopener">
+          <span class="ref">Josué 1:9 · NTV ↗</span>
+        </a>
+        <div class="credits">
+          <span>2026 • <a href="https://jeftezmont.me">Jefté Montenegro</a> • <a href="https://isnom.org">ISNOM AI Labs</a></span>
+          <span class="foot-links"><a href="/wiki/">Wiki ↗</a> · <span id="tipo-mando">TECLADO + RATÓN</span></span>
+        </div>
       </footer>
     </main>
+    <div class="girar" id="girar" role="status">
+      <div class="girar-brand"><svg viewBox="0 0 36 32" aria-hidden="true"><path d="M3 27 10 4h7l-7 23zm11-11L27 4h9L21 17l9 10h-9z" /></svg>KERNEL</div>
+      <div class="girar-phone" aria-hidden="true">
+        <svg viewBox="0 0 120 120">
+          <path class="girar-arc" d="M24 34a46 46 0 0 1 62-14" /><path class="girar-arc" d="m80 12 7 8-10 3" />
+          <g class="girar-device"><rect x="38" y="26" width="44" height="76" rx="7" /><rect x="44" y="34" width="32" height="56" rx="2" class="girar-screen" /><path d="M54 96h12" /></g>
+        </svg>
+      </div>
+      <p class="eyebrow"><em></em> SEÑAL EN PAUSA <em></em></p>
+      <h2>Gira tu teléfono</h2>
+      <p class="girar-sub">KERNEL se juega en horizontal. La arena mide 1080 × 600; en vertical se vería a la mitad de su tamaño.</p>
+      <div class="girar-foot"><span><i></i> PARTIDA EN PAUSA</span><span id="girar-piso"></span></div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

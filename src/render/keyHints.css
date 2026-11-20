@@ -1,0 +1,200 @@
+.keycap {
+  --keycap-ink: #a1b7c3;
+  --keycap-edge: #425867;
+  --keycap-face: #0a121bd6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  min-width: 16px;
+  padding: 2px 4px;
+  border: 1px solid var(--keycap-edge);
+  border-radius: 3px;
+  background: var(--keycap-face);
+  color: var(--keycap-ink);
+  font: 600 10px/1 var(--mono);
+  letter-spacing: 0;
+  text-shadow: none;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.keycap.is-pressed {
+  --keycap-ink: #d9fffc;
+  --keycap-edge: var(--c);
+  --keycap-face: #16414b;
+  box-shadow: 0 0 8px #00f0ff66;
+}
+
+body:not([data-key-hints]) :is(.keyboard-hint, .key-hint-group, [data-bindings]),
+[data-bindings]:empty,
+:is(.desktop-hud-action, .wsel-hints .key-hint-group, .weapon-cycle):not(:has(.keycap)) {
+  display: none !important;
+}
+
+[data-bindings] {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.equipment-label {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 5px;
+}
+
+body:not(.playing) :is(.desktop-hud-action, .pause-key, .equipment-pem) {
+  display: none;
+}
+
+.desktop-hud-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 4px;
+  color: #a1b7c3;
+  background: transparent;
+  border-color: transparent;
+  font: 10px var(--mono);
+  white-space: nowrap;
+}
+
+#desktop-minimap {
+  position: absolute;
+  z-index: 3;
+  top: max(2.6%, env(safe-area-inset-top, 0px));
+  right: max(2.4%, env(safe-area-inset-right, 0px));
+}
+
+#desktop-minimap[aria-pressed="false"] {
+  color: #718592;
+}
+
+.playing:has(#modal:not([hidden])) :is(#desktop-minimap, #desktop-salto) {
+  visibility: hidden;
+}
+
+.playing[data-control="raton"] #desktop-salto {
+  display: none;
+}
+
+.rail .desktop-hud-action [data-bindings] {
+  gap: 3px;
+}
+
+.playing #estadisticas .s3-pips,
+.weapon-cycle {
+  align-items: center;
+  gap: 3px;
+}
+
+body.playing[data-key-hints] #estadisticas #arsenal {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.weapon-cycle {
+  display: flex;
+  padding-inline-end: 4px;
+  border-inline-end: 1px solid #34505c;
+}
+
+.weapon-slot-key {
+  display: inline-flex;
+}
+
+.weapon-slot-key .weapon-slot-status {
+  margin: auto 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+}
+
+.weapon-slot-key:has(.keycap) .weapon-slot-status {
+  display: none;
+}
+
+body:not([data-key-hints]) .weapon-slot-key .weapon-slot-status {
+  display: inline-block;
+}
+
+.weapon-slot-key.is-empty .keycap {
+  border-style: dashed;
+}
+
+.weapon-slot-key.is-current .keycap:not(.is-pressed) {
+  --keycap-ink: var(--c);
+  --keycap-edge: #577d86;
+  --keycap-face: #102632;
+}
+
+.weapon-card-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.weapon-slot-ordinal {
+  min-width: calc(24 * var(--wsel-unit));
+  border: 1px solid #41505e;
+  border-radius: 3px;
+  padding: calc(4 * var(--wsel-unit)) calc(6 * var(--wsel-unit));
+  color: #a6b7c3;
+  font: calc(12 * var(--wsel-unit)) monospace;
+  text-align: center;
+}
+
+body[data-key-hints] .weapon-card-slot:has(.keycap) .weapon-slot-ordinal {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .keycap {
+    min-width: 14px;
+    padding-inline: 3px;
+    font-size: 9px;
+  }
+}
+
+@media (not (pointer: coarse)) and (max-height: 540px) and (orientation: landscape) {
+  body.playing[data-key-hints] #estadisticas {
+    max-width: 72%;
+  }
+
+  .playing[data-key-hints][data-control="raton"] .habilidades {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .playing[data-key-hints][data-control="raton"] .habilidades button {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 2px;
+    min-width: 0;
+    padding-inline: 0;
+    font-size: 10px;
+  }
+
+  .playing[data-key-hints][data-control="raton"] .habilidades .keycap {
+    min-width: 14px;
+    padding: 1px 2px;
+    font-size: 8px;
+  }
+}
+
+@media (max-width: 490px), (not (pointer: coarse)) and (max-height: 380px) and (orientation: landscape) {
+  body.playing[data-key-hints] #estadisticas .s3-pips {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  body.playing[data-key-hints] #estadisticas #arsenal {
+    grid-column: 2 / -1;
+  }
+}

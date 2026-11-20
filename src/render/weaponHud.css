@@ -1,0 +1,34 @@
+.weapon-mk {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  flex: none;
+  gap: 2px;
+  color: #a8ff35;
+}
+.weapon-mk i {
+  width: 4px;
+  height: 5px;
+  border: 1px solid currentColor;
+  opacity: .38;
+}
+.weapon-mk .is-lit {
+  background: currentColor;
+  box-shadow: 0 0 5px currentColor;
+  opacity: 1;
+}
+.weapon-mk b {
+  margin-left: 2px;
+  font-size: 11px;
+  line-height: 1;
+}
+.wslot .weapon-mk {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.wslot .weapon-mk i {
+  width: 3px;
+  height: 3px;
+}
