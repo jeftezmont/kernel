@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#05080c">
 <title>KERNEL · Wiki</title>
-<meta name="description" content="Manual de KERNEL generado desde el GDD en Craft: 8 pisos, Overclock, armas, implantes, enemigos, jefes, economía, progresión, cosméticos y controles.">
+<meta name="description" content="Manual de KERNEL generado desde la wiki en Craft: 8 pisos, Overclock, armas, implantes, enemigos, jefes, economía, progresión, cosméticos y controles.">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/kernel-180.png">
 <style>
@@ -329,6 +329,59 @@ aside.toc{scrollbar-color:color-mix(in srgb,var(--cyan) 40%,transparent) transpa
   .dock button,.dock a{border-right-color:color-mix(in srgb,var(--cyan) 25%,transparent)}
   .dock a{background:var(--cyan);color:var(--hl-ink)}
 }
+
+/* ── craft wiki blocks ───────────────── */
+.st.cod{color:var(--lime)}.st.pro{color:var(--amber)}
+.st.leg{color:var(--hl-ink);background:var(--pink);border-color:var(--pink);box-shadow:0 0 10px color-mix(in srgb,var(--pink) 50%,transparent)}
+.st.leg::before{background:var(--hl-ink)}
+i.k-cod{background:var(--lime)} i.k-pro{background:var(--amber)}
+.content li[data-st="cod"]::before{background:var(--lime);height:7px;top:14px;box-shadow:0 0 6px var(--lime)}
+.content li[data-st="pro"]::before{background:var(--amber);height:7px;top:14px}
+code{font:500 .88em var(--mono);color:var(--cyan);background:color-mix(in srgb,var(--cyan) 10%,transparent);padding:1px 4px}
+.sub-h{align-items:flex-start}
+.sub-t{display:flex;flex-direction:column;gap:4px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;flex:0 1 auto}
+.has-sc{border-top:2px solid var(--sc)}
+.has-sc .sub-t .lbl{color:var(--sc);text-shadow:0 0 8px color-mix(in srgb,var(--sc) 60%,transparent)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.cards .sub{margin-top:0;display:flex;flex-direction:column}
+.h4{margin:16px 0 4px;font:600 13px var(--mono);color:#fff;letter-spacing:.02em}
+.cap{font:400 12px/1.5 var(--mono)!important;color:var(--mute)!important;border-left:2px solid var(--line);padding-left:10px}
+.cap strong{color:var(--cyan)}
+.content ol{margin:8px 0;padding:0;list-style:none;counter-reset:o}
+.content ol>li{counter-increment:o;padding-left:30px}
+.content ol>li::before{content:counter(o,decimal-leading-zero)!important;width:auto!important;height:auto!important;background:none!important;box-shadow:none!important;top:9px!important;left:0!important;font:500 11px var(--mono);color:var(--cyan)}
+.tw{overflow-x:auto;margin:10px 0;border:1px solid var(--line);-webkit-overflow-scrolling:touch}
+.tw table{width:100%;border-collapse:collapse;font-size:13px}
+.tw th{font:500 10.5px/1.3 var(--mono);text-transform:lowercase;letter-spacing:.05em;color:var(--cyan);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--cyan) 7%,transparent);white-space:nowrap}
+.tw td{padding:8px 10px;border-bottom:1px solid var(--soft);vertical-align:top;color:var(--ink-2)}
+.tw tr:last-child td{border-bottom:0}
+.tw td:first-child{color:#fff}
+.tw .n{text-align:right;font-family:var(--mono);white-space:nowrap}
+.tw tbody tr:hover td{background:color-mix(in srgb,var(--cyan) 5%,transparent)}
+.intro{margin-top:24px}
+.intro .content p:first-child{font:500 11px var(--mono);color:var(--mute)}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);margin:14px 0 0;border:1px solid var(--line);background:var(--card)}
+.facts div{padding:10px 12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.facts div:nth-child(4n){border-right:0}
+.facts dd{margin:6px 0 0;font-size:13.5px;color:#fff}
+/* terminal de lore */
+.term{border-color:var(--amber);box-shadow:0 0 24px color-mix(in srgb,var(--amber) 15%,transparent)}
+.term .sub-h{background:color-mix(in srgb,var(--amber) 8%,transparent);border-bottom-color:color-mix(in srgb,var(--amber) 40%,transparent)}
+.term .sub-t .lbl{color:var(--amber)}
+.logs{counter-reset:none!important}
+.logs .log{padding:12px 0 12px 0!important;display:grid;gap:6px;border-bottom:1px dashed var(--line)}
+.logs .log::before{display:none!important}
+.log-h{font:600 11.5px var(--mono);color:var(--amber);text-shadow:0 0 8px color-mix(in srgb,var(--amber) 50%,transparent);letter-spacing:.03em}
+.log-b{font:400 13.5px/1.6 var(--mono);color:#cfe9ec;background:rgba(0,0,0,.35);border-left:2px solid var(--amber);padding:10px 12px}
+@media (max-width:719px){
+  .cards{grid-template-columns:1fr}
+  .facts{grid-template-columns:1fr 1fr}
+  .facts div:nth-child(2n){border-right:0}
+  .sub-h{flex-wrap:wrap}
+  .chips{justify-content:flex-start}
+  .tw table{font-size:12.5px}
+}
 @media print{
   .bar,.toc,.dock,.device,.filters,.sec-h .tools,.toast{display:none!important}
   .shell{display:block} .sec{break-inside:avoid-page}
@@ -374,7 +427,9 @@ aside.toc{scrollbar-color:color-mix(in srgb,var(--cyan) 40%,transparent) transpa
       <span class="lbl">estado</span>
       <button class="chipbtn" data-f="all" aria-pressed="true">todo</button>
       <button class="chipbtn" data-f="dec" aria-pressed="false"><i class="k-dec"></i>decidido</button>
+      <button class="chipbtn" data-f="cod" aria-pressed="false"><i class="k-cod"></i>en código</button>
       <button class="chipbtn" data-f="apr" aria-pressed="false"><i class="k-apr"></i>aprobado</button>
+      <button class="chipbtn" data-f="pro" aria-pressed="false"><i class="k-pro"></i>propuesta</button>
       <button class="chipbtn" data-f="tbd" aria-pressed="false"><i class="k-tbd"></i>por definir</button>
     </div>
 
@@ -393,14 +448,14 @@ aside.toc{scrollbar-color:color-mix(in srgb,var(--cyan) 40%,transparent) transpa
         <div><span class="lbl">jefe</span><strong id="rBoss" style="font-size:15px;font-family:var(--mono);font-weight:500;line-height:1.25">—</strong></div>
       </div>
       <table class="calc-t"><thead><tr><th>enemigo</th><th class="n">hp</th><th class="n">golpes</th><th class="n">tiempo</th></tr></thead><tbody id="calcBody"></tbody></table>
-      <p class="calc-note">Valores del GDD. Escopeta = 5 perdigones × 11 acertando todos. Mk III se toma como +40 % total. Sin rebotes, implantes ni el ×1.5 de ICE.</p>
+      <p class="calc-note">Valores de la wiki en Craft. Escopeta = 5 perdigones × 11 acertando todos. Mk III se toma como +40 % total. Sin rebotes, implantes ni el ×1.5 de ICE.</p>
     </section>
 
-    <div id="doc"><p class="loading">cargando el GDD desde craft…</p></div>
+    <div id="doc"><p class="loading">cargando la wiki desde craft…</p></div>
     <p class="empty hide" id="noRes">sin resultados</p>
 
     <footer class="lbl">
-      <span>KERNEL · wiki · generada desde el GDD de Craft</span>
+      <span>KERNEL · wiki · generada desde la wiki de Craft</span>
       <span id="footSync"></span>
       <a href="../">jugar ▸</a>
     </footer>
@@ -427,23 +482,26 @@ function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g
 function slug(s){return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/^\d+\.\s*/,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
 
 /* ── markdown (Craft export subset) ── */
+var ST=[
+  {k:"dec",re:/^decidido/i},{k:"cod",re:/^en c[oó]digo/i},{k:"apr",re:/^aprobad/i},
+  {k:"pro",re:/^propuesta/i},{k:"tbd",re:/^por definir/i},{k:"leg",re:/^legendari/i}];
+function stKey(t){t=t.trim();for(var i=0;i<ST.length;i++)if(ST[i].re.test(t))return ST[i].k;return ""}
+function chip(t){var k=stKey(t);return '<span class="st '+k+'">'+t.trim().replace(/[.:]$/,"")+'</span>'}
+var ST_RE=/(?:—\s*|^)(Decidido|En código|Aprobado, en implementación|Aprobado|Propuesta de diseño|Por definir|Legendario)\b/g;
 function inline(s){
-  s=esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
-  return s.replace(/<strong>([^<]*)<\/strong>/g,function(m,t){
-    var l=t.toLowerCase();
-    if(/^decidido/.test(l))return '<span class="st dec">'+t+'</span>';
-    if(/^aprobad/.test(l))return '<span class="st apr">'+t.replace(/[.:]$/,"")+'</span>';
-    if(/^por definir/.test(l))return '<span class="st tbd">'+t+'</span>';
-    if(/^propuesta/.test(l))return '<span class="st pro">'+t+'</span>';
-    return m;
-  });
+  s=esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
+  s=s.replace(/<strong>([^<]*)<\/strong>/g,function(m,t){return stKey(t)&&stKey(t)!=="leg"?chip(t):m});
+  return s.replace(ST_RE,function(m,t){return chip(t)});
 }
-function status(html){
-  var l=html.toLowerCase();
-  if(l.indexOf('st apr')>-1)return "apr";
-  if(l.indexOf('st dec')>-1)return "dec";
-  if(/por definir/.test(l))return "tbd";
-  return "";
+function status(html){var m=html.match(/class="st (dec|cod|apr|pro|tbd)"/);return m?m[1]:(/por definir/i.test(html)?"tbd":"")}
+function headInfo(raw){
+  var parts=raw.split(/\s+—\s+/),sts=[],names=[];
+  parts.forEach(function(p){if(stKey(p))sts.push(p);else names.push(p)});
+  var kicker="",sector=0;
+  if(names.length>1&&/^Piso\s+\d/i.test(names[0]))kicker=names.shift();
+  if(names.length>1&&/^S[1-4]$/.test(names[names.length-1]))kicker=names.pop();
+  var all=raw.match(/\bS([1-4])\b/);if(all)sector=+all[1];
+  return {title:names.join(" — "),kicker:kicker,sts:sts,sector:sector,st:sts.length?stKey(sts.filter(function(s){return stKey(s)!=="leg"})[0]||sts[0]):""};
 }
 function parse(md){
   var meta={},m=md.match(/^---\n([\s\S]*?)\n---\n/);
@@ -453,26 +511,45 @@ function parse(md){
   md.split("\n").forEach(function(line){
     var t=line.trim(),h;
     if(!t){list=null;return}
-    if((h=t.match(/^##\s+(.*)/))&&!/^###/.test(t)){cur={title:h[1],blocks:[],subs:[]};secs.push(cur);sub=null;list=null;return}
-    if((h=t.match(/^###\s+(.*)/))){sub={title:h[1],blocks:[]};(cur||{subs:[]}).subs.push(sub);list=null;return}
+    if(/^##\s/.test(t)){cur={title:t.slice(3).trim(),blocks:[],subs:[]};secs.push(cur);sub=null;list=null;return}
+    if(/^###\s/.test(t)){sub={title:t.slice(4).trim(),blocks:[]};(cur||{subs:[]}).subs.push(sub);list=null;return}
+    if(/^####\s/.test(t)){target().push({t:"h4",html:inline(t.slice(5))});list=null;return}
+    if(/^\|/.test(t)){
+      var cells=t.replace(/^\||\|$/g,"").split("|").map(function(c){return c.trim()});
+      if(cells.every(function(c){return /^:?-{3,}:?$/.test(c)}))return;
+      if(!list||list.t!=="table"){list={t:"table",head:cells.map(inline),rows:[]};target().push(list)}else list.rows.push(cells.map(inline));
+      return}
     if((h=t.match(/^<callout>([\s\S]*)<\/callout>$/))){target().push({t:"callout",html:inline(h[1])});list=null;return}
-    if((h=t.match(/^[-*]\s+(.*)/))){if(!list){list={t:"ul",items:[]};target().push(list)}list.items.push(inline(h[1]));return}
-    target().push({t:"p",html:inline(t)});list=null;
+    if((h=t.match(/^[-*]\s+(.*)/))){if(!list||list.t!=="ul"){list={t:"ul",items:[]};target().push(list)}list.items.push(inline(h[1]));return}
+    if((h=t.match(/^\d+\.\s+(.*)/))){if(!list||list.t!=="ol"){list={t:"ol",items:[]};target().push(list)}list.items.push(inline(h[1]));return}
+    var html=inline(t);
+    target().push({t:/^\*\*FIG\.\s/.test(t)?"cap":"p",html:html});list=null;
   });
   return {meta:meta,intro:intro,secs:secs};
+}
+function isNum(h){return /^[\s×≈~+−\-→▲▼<>≥]*[\d]/.test(h.replace(/<[^>]+>/g,""))&&h.replace(/<[^>]+>/g,"").length<14}
+function tableHTML(b){
+  var head=b.head.map(function(h){return h.replace(/<[^>]+>/g,"")});
+  var numCols=head.map(function(_,i){return b.rows.length&&b.rows.every(function(r){return !r[i]||isNum(r[i])||r[i]==="—"})});
+  return '<div class="tw"><table><thead><tr>'+b.head.map(function(h,i){return '<th'+(numCols[i]?' class="n"':'')+'>'+h+'</th>'}).join("")+'</tr></thead><tbody>'+
+    b.rows.map(function(r){return '<tr data-st="'+status(r.join(" "))+'">'+r.map(function(c,i){return '<td'+(numCols[i]?' class="n"':'')+' data-l="'+esc(head[i]||"")+'">'+(c||"")+'</td>'}).join("")+'</tr>'}).join("")+'</tbody></table></div>';
 }
 function blocksHTML(bs){
   return bs.map(function(b){
     if(b.t==="callout")return '<div class="callout">'+b.html+'</div>';
+    if(b.t==="cap")return '<p class="cap">'+b.html+'</p>';
+    if(b.t==="h4")return '<h4 class="h4">'+b.html+'</h4>';
     if(b.t==="p")return '<p data-st="'+status(b.html)+'">'+b.html+'</p>';
-    return '<ul>'+b.items.map(function(i){return '<li data-st="'+status(i)+'">'+i+'</li>'}).join("")+'</ul>';
+    if(b.t==="table")return tableHTML(b);
+    var tag=b.t==="ol"?"ol":"ul";
+    return '<'+tag+'>'+b.items.map(function(i){return '<li data-st="'+status(i)+'">'+i+'</li>'}).join("")+'</'+tag+'>';
   }).join("");
 }
 
 /* ── data for the calculator & boss cards (values from the GDD) ── */
 var SECT=["var(--s1)","var(--s1)","var(--s2)","var(--s2)","var(--s3)","var(--s3)","var(--s4)","var(--s4)"];
 var WEAP=[{k:"disco",n:"Disco",d:32,r:.20,c:"var(--s1)"},{k:"katana",n:"Katana",d:39,r:.31,c:"var(--s4)"},{k:"escopeta",n:"Escopeta",d:55,r:.58,c:"var(--s2)"},{k:"riel",n:"Riel",d:54,r:.65,c:"var(--s3)"}];
-var ENEM=[{n:"Sentry Drone",hp:40},{n:"Hunter",hp:70},{n:"Turret Node",hp:80},{n:"Aegis Guard",hp:90},{n:"Packet Leech",hp:30,from:3},{n:"Bomber Script",hp:50,from:5},{n:"Rootkit",hp:null,from:7}];
+var ENEM=[{n:"Sentry Drone",hp:40},{n:"Hunter",hp:70},{n:"Turret Node",hp:80},{n:"Aegis Guard",hp:90},{n:"Packet Leech",hp:30,from:3},{n:"Bomber Script",hp:50,from:5},{n:"Rootkit",hp:60,from:7}];
 var BOSS=["DAEMON-01 // FIREWALL CORE","PROXY // MIRROR","BOTNET // SWARM","ICE // COOLANT","FORK // FORKBOMB","WATCHDOG // SENTINEL","GHOST // ROOTKIT","ROOT // KERNEL"];
 var MK=[{n:"base",s:"40 CR",m:1,l:"—"},{n:"Mk II",s:"40 CR",m:1.2,l:"+20 %"},{n:"Mk III",s:"80 CR",m:1.4,l:"+40 %"}];
 var state={w:+(store.get("kw-w")||0),f:+(store.get("kw-f")||1),mk:+(store.get("kw-mk")||0),oc:store.get("kw-oc")==="1"};
@@ -513,55 +590,43 @@ $("#calculadora").addEventListener("click",function(e){
 renderKeys();calc();
 
 /* ── build the document ── */
-function bossCards(sub){
-  var items=(sub.blocks[0]&&sub.blocks[0].items)||[];
-  return '<div class="grid8">'+items.map(function(html,i){
-    var mm=html.match(/^P(\d)\s+(.+?):\s*([\s\S]*)$/);if(!mm)return "";
-    var f=+mm[1],hp=Math.round((f===1?700:900)*(1+.2*(f-1)));
-    return '<article class="boss" data-st=""><div class="top"><span class="lbl">piso '+f+' · s'+(Math.ceil(f/2))+'</span><span class="sd" style="background:'+SECT[f-1]+'"></span></div><h4>'+mm[2]+'</h4><p>'+mm[3]+'</p><span class="hp">hp '+hp+'</span></article>';
-  }).join("")+'</div>';
+var LINK_SVG='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 9a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-.6.6M9 7a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l.6-.6"/></svg>';
+function secHTML(id,no,title,body,extra){
+  return '<section class="sec'+(extra||"")+'" id="'+id+'" data-title="'+esc(title)+'"><div class="sec-h"><span class="no">'+no+'</span><h2>'+esc(title)+'</h2><div class="tools"><button class="btn" data-copy="'+id+'" aria-label="Copiar enlace a '+esc(title)+'">'+LINK_SVG+'</button></div></div><div class="sec-body content">'+body+'</div></section>';
 }
-function build(d){
-  var toc=[],out="",n=0,todos=[];
-  d.secs.forEach(function(s){
-    var title=s.title.replace(/^\d+\.\s*/,""),id=slug(s.title),isExp=/^expansi/i.test(title);
-    n++;var no=String(n).padStart(2,"0");
+function loreHTML(l){
+  if(!l)return "";
+  var logs=[],intro=[];
+  l.intro.forEach(function(b){if(b.t==="ol")logs=b.items;else intro.push(b)});
+  return '<div class="sub term" id="terminal-de-lore" data-st="pro"><div class="sub-h"><div class="sub-t"><span class="lbl">sala secreta nullwall · terminal</span><h3>Textos del terminal de lore</h3></div><div class="chips"><span class="st pro">propuesta de claude</span><span class="st tbd">pendiente de visto bueno de jefté</span></div></div><div class="content">'+blocksHTML(intro)+
+    '<ol class="logs">'+logs.map(function(h){var m=h.match(/^<code>([^<]+)<\/code>\s*—\s*([\s\S]*)$/);return '<li class="log" data-st="pro"><span class="log-h">&gt; '+(m?m[1]:"log")+'</span><span class="log-b">'+(m?m[2]:h)+'</span></li>'}).join("")+'</ol></div></div>';
+}
+function build(d,lore){
+  var toc=[],out="";
+  d.secs.forEach(function(s,i){
+    var raw=s.title,mm=raw.match(/^(\d+)\s+(.*)$/),no=mm?mm[1]:"00",title=mm?mm[2]:raw,id=slug(title);
+    var cards=/^(jefes|implantes|pilares)/i.test(title);
     toc.push('<li><a href="#'+id+'" data-id="'+id+'"><b>'+no+'</b><span>'+esc(title)+'</span></a></li>');
-    var body=blocksHTML(s.blocks);
+    var body=blocksHTML(s.blocks),subs="";
     s.subs.forEach(function(sb,j){
-      var sid=id+"-"+slug(sb.title);
-      if(isExp)toc.push('<li class="tsub"><a href="#'+sid+'" data-id="'+sid+'"><b></b><span>'+esc(sb.title)+'</span></a></li>');
-      var inner=/^jefes$/i.test(sb.title)?bossCards(sb):blocksHTML(sb.blocks);
-      body+='<div class="sub" id="'+sid+'"><div class="sub-h"><h3>'+esc(sb.title)+'</h3><span class="lbl">'+no+'.'+(j+1)+'</span></div><div class="content">'+inner+'</div></div>';
+      var hi=headInfo(sb.title),sid=id+"-"+slug(hi.title||sb.title);
+      var chips=hi.sts.map(chip).join("");
+      var sec=hi.sector?' style="--sc:var(--s'+hi.sector+')"':"";
+      subs+='<div class="sub'+(hi.sector?" has-sc":"")+'" id="'+sid+'" data-st="'+hi.st+'"'+sec+'><div class="sub-h"><div class="sub-t">'+(hi.kicker?'<span class="lbl">'+esc(hi.kicker.toLowerCase())+'</span>':'')+'<h3>'+inline(hi.title)+'</h3></div>'+(chips?'<div class="chips">'+chips+'</div>':'<span class="lbl">'+no+'.'+(j+1)+'</span>')+'</div><div class="content">'+blocksHTML(sb.blocks)+'</div></div>';
     });
-    out+='<section class="sec" id="'+id+'" data-title="'+esc(title)+'"><div class="sec-h"><span class="no">'+no+'</span><h2>'+esc(title)+'</h2><div class="tools"><button class="btn" data-copy="'+id+'" aria-label="Copiar enlace a '+esc(title)+'"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 9a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-.6.6M9 7a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l.6-.6"/></svg></button></div></div><div class="sec-body content">'+body+'</div></section>';
+    if(/^pendientes/i.test(title))subs+=loreHTML(lore);
+    if(subs)body+=cards?'<div class="cards">'+subs+'</div>':subs;
+    out+=secHTML(id,no,title,body,cards?" is-cards":"");
   });
-  // pendientes: everything still marked "por definir"
-  var tmp=document.createElement("div");tmp.innerHTML=out;
-  $$("li,p",tmp).forEach(function(el){
-    if(!/por definir/i.test(el.textContent))return;
-    var sec=el.closest(".sec"),c=el.cloneNode(true);$$(".st",c).forEach(function(x){x.parentNode.removeChild(x)});
-    var txt=c.textContent.replace(/\s+/g," ").trim(),lead=txt.split(/[\s(:]/).slice(0,3).join(" ");
-    lead=lead.replace(/[.,;]+$/,"");
-    txt.split(/(?:\.\s|;\s|,\s|\(|\))/).forEach(function(p){
-      if(!/por definir/i.test(p))return;
-      p=p.replace(/\s*(queda\s+)?por definir\.?\s*$/i,"").replace(/[:,]\s*$/,"").replace(/^[\s.:]+/,"").trim();
-      if(p.length<12)p=lead+" · "+p;
-      p=p.charAt(0).toUpperCase()+p.slice(1);
-      todos.push(p+"|"+sec.id+"|"+sec.dataset.title);
-    });
-  });
-  var keys=todos.map(function(t){return t.split("|")[0].toLowerCase()});
-  todos=todos.filter(function(t,i){return !keys.some(function(k,j){return j!==i&&k!==keys[i]&&k.indexOf(keys[i])>-1})&&keys.indexOf(keys[i])===i});
-  n++;var pno=String(n).padStart(2,"0");
-  toc.push('<li><a href="#pendientes" data-id="pendientes"><b>'+pno+'</b><span>Pendientes</span></a></li>');
-  out+='<section class="sec" id="pendientes" data-title="Pendientes"><div class="sec-h"><span class="no">'+pno+'</span><h2>Pendientes</h2><div class="tools"></div></div><div class="sec-body"><p class="lbl" style="margin:6px 0 12px">reunido automáticamente de todo lo que en craft dice “por definir”</p><ul class="todo">'+todos.map(function(t){var p=t.split("|");return '<li data-st="tbd"><span>'+esc(p[0])+'</span><a href="#'+p[1]+'">'+esc(p[2].toLowerCase())+' →</a></li>'}).join("")+'</ul></div></section>';
-
-  if(d.intro.length)out='<div class="content" style="margin-top:28px">'+blocksHTML(d.intro)+'</div>'+out;
+  // intro → lead + ficha técnica
+  if(d.intro.length){
+    var facts=[],rest=[];
+    d.intro.forEach(function(b){if(b.t==="ul"&&b.items.every(function(i){return /^<strong>[^<]+:<\/strong>/.test(i)}))facts=b.items;else rest.push(b)});
+    out='<section class="intro"><div class="content">'+blocksHTML(rest)+'</div>'+(facts.length?'<dl class="facts">'+facts.map(function(f){var m=f.match(/^<strong>([^<]+):<\/strong>\s*([\s\S]*)$/);return '<div><dt class="lbl">'+m[1].toLowerCase()+'</dt><dd>'+m[2]+'</dd></div>'}).join("")+'</dl>':'')+'</section>'+out;
+  }
   $("#doc").innerHTML=out;
-  $("#tocList").innerHTML='<li><a href="#calculadora" data-id="calculadora"><b>▸</b><span>Calculadora</span></a></li>'+toc.join("");
+  $("#tocList").innerHTML='<li><a href="#calculadora" data-id="calculadora"><b>▸</b><span>Calculadora</span></a></li>'+toc.join("")+(lore?'<li class="tsub"><a href="#terminal-de-lore" data-id="terminal-de-lore"><b></b><span>Terminal de lore · propuesta</span></a></li>':'');
   markNumbers($("#doc"));
-  // meta
   var mod=d.meta.modified?new Date(d.meta.modified):null,syn=d.meta.synced?new Date(d.meta.synced):null;
   var fmt=function(x){return x.toLocaleString("es-MX",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})};
   if(mod)$("#srcMod").textContent="editado "+fmt(mod);
@@ -609,13 +674,14 @@ function search(q){
   clearMarks();
   var terms=norm(q).split(/\s+/).filter(Boolean),hits=0,box=$("#searchBox");
   box.classList.toggle("has-q",!!terms.length);document.body.classList.toggle("q-on",!!terms.length);
-  $$("#doc li,#doc p,#doc .callout,#doc .boss").forEach(function(el){
+  $$("#doc li,#doc p,#doc .callout,#doc tbody tr,#doc .h4").forEach(function(el){
     if(!terms.length){el.classList.remove("hide");return}
     var t=norm(el.textContent+" "+(el.closest(".sec")?el.closest(".sec").dataset.title:""));
     var ok=terms.every(function(x){return t.indexOf(x)>-1});
     el.classList.toggle("hide",!ok);if(ok){hits++;highlight(el,q.split(/\s+/).filter(Boolean))}
   });
-  $$("#doc .sub,#doc .sec").forEach(function(s){s.classList.toggle("hide",terms.length&&!$("li:not(.hide),p:not(.hide):not(.lbl),.callout:not(.hide),.boss:not(.hide)",s))});
+  $$("#doc .tw").forEach(function(w){w.classList.toggle("hide",terms.length&&!$("tbody tr:not(.hide)",w))});
+  $$("#doc .sub,#doc .sec,#doc .intro").forEach(function(s){s.classList.toggle("hide",terms.length&&!$("li:not(.hide),p:not(.hide):not(.lbl),.callout:not(.hide),tbody tr:not(.hide)",s))});
   $("#calculadora").classList.toggle("hide",!!terms.length);
   $("#qCount").textContent=hits;
   $("#noRes").classList.toggle("hide",!terms.length||hits>0);
@@ -649,9 +715,10 @@ $("#dToc").addEventListener("click",openToc);
 $("#dSearch").addEventListener("click",openSearch);
 $("#dCalc").addEventListener("click",function(){$("#calculadora").scrollIntoView()});
 
-/* ── load the Craft snapshot ── */
-fetch("gdd.md",{cache:"no-cache"}).then(function(r){if(!r.ok)throw r.status;return r.text()}).then(function(t){build(parse(t))})
-.catch(function(){$("#doc").innerHTML='<p class="loading">no se pudo cargar gdd.md</p>'});
+/* ── load the Craft snapshot (+ lore proposal) ── */
+var get=function(f){return fetch(f,{cache:"no-cache"}).then(function(r){if(!r.ok)throw r.status;return r.text()})};
+Promise.all([get("wiki.md"),get("lore.md").catch(function(){return null})]).then(function(r){build(parse(r[0]),r[1]?parse(r[1]):null)})
+.catch(function(e){console.error(e);$("#doc").innerHTML='<p class="loading">no se pudo cargar wiki.md</p>'});
 })();
 </script>
 </body>

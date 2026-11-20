@@ -1,0 +1,729 @@
+---
+source: craft
+document: KERNEL · Wiki
+blockId: c766b207-f3e8-7a29-9b21-a3c784937fb6
+craftUrl: craftdocs://open?spaceId=0e92e3e6-8f0c-04b9-a009-64c691c75f28&blockId=c766b207-f3e8-7a29-9b21-a3c784937fb6
+modified: 2026-11-20T02:39:54-06:00
+synced: 2026-11-20T03:10:00-06:00
+---
+
+Fuente única del diseño junto con el GDD. Actualizado 2026-11-20.
+
+Roguelite cyberpunk de vista cenital, estilo Enter the Gungeon, con look vectorial neón y efecto CRT. Bajas **8 pisos en 4 sectores** hasta ROOT // KERNEL, subes tu calor con cada kill y decides cuánto arriesgar antes de sobrecalentarte.
+
+- **Género:** Roguelite top-down
+- **Plataforma:** Web → Mac / iOS
+- **Motor:** Vite + TypeScript + Canvas
+- **Partida:** 8 pisos · ≈ 40 min
+- **Diseño:** Nehemías
+- **Visual:** Bez
+- **Build / deploy:** Debian · The GOAT
+
+## Pilares de diseño
+
+Propuesta de diseño · 2026-11-20 · pendiente de veto de Jefté
+
+### El calor es poder
+
+El Overclock es la decisión central de riesgo/recompensa.
+
+### Todo se lee
+
+Todo ataque avisa con un telegraph neón; no hay golpes injustos.
+
+### Runs cortas, decisiones rápidas
+
+Partida completa ≈ 40 min; las elecciones se toman en segundos.
+
+### Cada arma, un estilo
+
+Las armas cambian cómo te mueves, no solo los números.
+
+## 01 Estructura
+
+### Partida — Aprobado, en implementación
+
+**8 pisos en 4 sectores de 2.** Cada sector tiene su paleta (Bez) y sus enemigos. La partida completa dura unos **40 min**. Ganas al vencer a **ROOT // KERNEL** en el piso 8; después puedes seguir en un modo sin fin opcional.
+
+- S1 · cian
+- S2 · lima ácido
+- S3 · ámbar
+- S4 · rosa / rojo
+
+### Cada piso — Aprobado, en implementación
+
+| Elemento | Cantidad |
+| --- | --- |
+| Entrada | 1 |
+| Combate | 4–5 salas |
+| Cofre | 2 fijas + 30 % Bóveda |
+| Clínica Ripperdoc | 1 |
+| Jefe | 1 · cierra el piso |
+
+### Jugador al iniciar
+
+| Dato | Valor |
+| --- | --- |
+| Vida | 4 corazones |
+| Invulnerable tras golpe | 1.1 s |
+| PEM | 2 |
+| Movilidad | blink |
+| Baúl | 2 espacios |
+| Arma inicial | Disco de plasma |
+
+### Encuentros del piso 1, en orden — En código
+
+| # | Enemigos |
+| --- | --- |
+| 1 | Sentry |
+| 2 | Sentry · Sentry |
+| 3 | Sentry · Node |
+| 4 | Sentry · Hunter · Node |
+| 5 | Sentry · Aegis · Node |
+
+### FIG. 1 — Ruta de la partida
+
+Ruta de la partida: 8 pisos en 4 sectores de 2, con elevadores de checkpoint en los pisos 3, 5 y 7, y victoria al vencer a ROOT // KERNEL en el piso 8.
+
+| Sector | Paleta | Piso | HP del jefe | Jefe | Tras el jefe |
+| --- | --- | --- | --- | --- | --- |
+| Sector 1 | cian | Piso 1 | 700 HP | DAEMON-01 |  |
+| Sector 1 | cian | Piso 2 | 1080 HP | PROXY | ▲ Elevador · checkpoint piso 3 |
+| Sector 2 | lima ácido | Piso 3 | 1260 HP | BOTNET |  |
+| Sector 2 | lima ácido | Piso 4 | 1440 HP | ICE | ▲ Elevador · checkpoint piso 5 |
+| Sector 3 | ámbar | Piso 5 | 1620 HP | FORK |  |
+| Sector 3 | ámbar | Piso 6 | 1800 HP | WATCHDOG | ▲ Elevador · checkpoint piso 7 |
+| Sector 4 | rosa / rojo | Piso 7 | 1980 HP | GHOST |  |
+| Sector 4 | rosa / rojo | Piso 8 | 2160 HP | ROOT // KERNEL | Victoria; después: modo sin fin opcional |
+
+**FIG. 1.** Ruta aprobada el 2026-11-20. HP del jefe = 900 × (1 + 0.20 × (piso − 1)); el piso 1 usa 700. Vencer al jefe de cada sector activa un elevador de checkpoint (ver 09).
+
+### FIG. 2 — Un piso
+
+Orden del piso (salas del piso en orden aleatorio, salvo entrada, clínica, jefe y elevador):
+
+| Paso | Qué es | Nota |
+| --- | --- | --- |
+| Entrada | inicio del piso |  |
+| Combate × 4–5 | salas del piso · orden aleatorio | 20 % de cofre chico al limpiar |
+| Cofre ×2 | fijas |  |
+| Bóveda | 30 % · llave |  |
+| Clínica | Ripperdoc |  |
+| Jefe | 10 fragmentos |  |
+| Elevador → piso +1 |  | checkpoint al cerrar sector |
+
+**FIG. 2.** Hoy el código tiene un solo piso con 1 sala de cofre; las 2 salas fijas, la Bóveda y el cofre chico están aprobados y en implementación.
+
+### Layouts de sala — Propuesta de diseño
+
+Seis plantillas, reutilizadas en todos los sectores: **arena abierta**, **4 pilares**, **pasillo**, **forma de L**, **anillo** (bloque central) y **cruz**.
+
+### Trampas por sector — Propuesta de diseño
+
+También dañan a los enemigos (**30** de daño), así que se pueden usar tácticamente. Al jugador le quitan **1 corazón**. Toda trampa avisa ≥ **0.6 s** con telegraph neón. Máximo 1 tipo de trampa por sala. ≈ 50 % de las salas de combate tienen trampas desde el piso 2. En el piso 1, las salas 1–2 no tienen trampas. Las arenas de jefe no tienen trampas, salvo lo ya definido en el prompt de ese jefe.
+
+| Sector | Pisos | Trampa |
+| --- | --- | --- |
+| S1 | 1–2 | Rejas láser que cruzan la sala. Ciclo 2.0 s encendidas / 1.5 s apagadas. Parpadeo de aviso 0.6 s. |
+| S2 | 3–4 | Carriles de datos que empujan 80 px/s (jugador y enemigos) + ventilaciones de coolant cada 4 s (−15 °C al jugador, r=60). Las ventilaciones no quitan corazón. |
+| S3 | 5–6 | Minas lógicas en pares. Se arman 1 s después de entrar; explotan 0.8 s después de pisar cerca (r=70). |
+| S4 | 7–8 | Salas oscuras (luz del jugador radio 220 px; las balas enemigas siempre se ven) + losetas glitch que parpadean 0.8 s y luego hacen daño. |
+
+### Sala secreta NULLWALL — Propuesta de diseño
+
+En el código actual NULLWALL **no está** (solo los 6 implantes originales). Se mantiene lo ya aprobado: implante legendario en cofres al 10 % y en la Bóveda; brecha de 5 s a 100 °C (daño ×2, borra proyectiles enemigos, enemigos al 50 %); calor a 54 °C al cerrar; −1 corazón máximo (mínimo 1) y aparece un Hunter; aviso en la 3.ª brecha; 3 brechas en una partida desbloquean el cosmético Ala NULLWALL.
+
+La idea histórica de desbloquear la sala con 3 brechas no se adopta. **Desde el piso 2, 15 % por piso** hay una sala secreta detrás de un muro con una marca tenue de grieta-glitch. Se abre al golpearla con calor ≥ 80 °C, o con cualquier golpe si traes NULLWALL. Dentro: 1 cofre de Bóveda gratis + 5 fragmentos + un terminal de lore (texto por definir: **tarea para Claude**, con visto bueno de Jefté). Abrirla cuenta como brecha para el cosmético, pero no cuesta corazón ni invoca un Hunter.
+
+## 02 Overclock
+
+El calor va de 0 a 100 °C — Decidido. Funciona como un medidor de racha: sube al matar, no al disparar. Mientras más caliente vayas, más fuerte pegas, pero al llegar a 100 °C te sobrecalientas.
+
+### Overclock · ≥ 50 °C
+
+| Dato | Valor |
+| --- | --- |
+| Daño | ×1.35 |
+| Velocidad | ×1.18 |
+| Katana | arco más amplio |
+| Haz de katana | 320 px · 1.5× ancho |
+| Créditos por kill | ×2 |
+
+### Sobrecalentado · 100 °C
+
+| Dato | Valor |
+| --- | --- |
+| Ventilación | 3 s |
+| Con Refrig. líquida | 1.8 s |
+| Overclock y blink | desactivados |
+| Enfriamiento | −16 °C/s |
+| Mínimo | 54 °C |
+| Daño recibido | ninguno* |
+
+- Con Núcleo Redline, sobrecalentarte cuesta 1 corazón.
+
+Interacciones nuevas: ICE // COOLANT te enfría (y recibe ×1.5 si vas a ≥ 50 °C), Packet Leech te drena 5 °C/s y en la fase 3 de ROOT el calor no baja de 50 °C.
+
+### FIG. 3 — Medidor de calor (°C)
+
+Umbrales: 0 · NORMAL · OVERCLOCK · 50 · 54 · mínimo tras ventilar · SOBRECALIENTA · 100.
+
+**▲ Sube**
+
+| Acción | Calor |
+| --- | --- |
+| Kill en racha (< 2.5 s del anterior) | +10 |
+| Kill sin racha | +5 |
+| Kill con rebote (extra, se suma) | +9 |
+| Blink | +9 |
+
+**▼ Baja**
+
+| Acción | Calor |
+| --- | --- |
+| 2 s sin matar | −4/s |
+| Escopeta cerca (impacto < 125 px) | −15 |
+| Ventilando (hasta 54 °C) | −16/s |
+| Implantes | ver 05 |
+
+**FIG. 3.** Valores leídos del código el 2026-11-20. Refrigeración líquida y Sifón térmico cambian el enfriamiento (ver 05).
+
+### FIG. 4 — Estados del calor
+
+| Estado | Condición / efecto |
+| --- | --- |
+| Normal | < 50 °C |
+| Overclock | daño ×1.35 |
+| Normal → Overclock | ≥ 50 |
+| Overclock → Normal | < 50 |
+| Sobrecalentado | a 100: ventila 3 s; sin Overclock ni blink |
+| Fin de ventilación | → 54 °C |
+
+Con NULLWALL (legendario): a 100 °C, en vez de ventilar: **brecha 5 s · daño ×2**; enemigos al 50 % · borra balas; al cerrar: 54 °C, −1 corazón máx.
+
+**FIG. 4.** Al terminar la ventilación el calor queda en 54 °C, arriba del umbral de 50 °C. Sin NULLWALL no recibes daño al sobrecalentarte.
+
+## 03 Armas
+
+### Disco de plasma (Plasma Disc · inicial) — Decidido
+
+Atraviesa y rebota hasta 3 veces. El blink te teletransporta al disco en vuelo. Solo hay un disco a la vez, así que la cadencia real es menor.
+
+- **32** daño
+- **0.20 s** cd
+- **3** rebotes
+
+### Katana térmica (Thermal Katana) — Decidido
+
+Corte con dash que refleja proyectiles enemigos (daño reflejado 34). Arco más amplio en Overclock. **Nuevo:** cada corte suelta un haz (abajo).
+
+- **39** daño
+- **0.31 s** cd
+- haz **18**
+
+### Escopeta de distorsión (Glitch Shotgun) — Decidido
+
+Aturde. Un impacto cercano (< 125 px) te baja 15 °C.
+
+- **5 × 11** daño
+- **0.58 s** cd
+- **5** perdigones
+
+### Cañón de riel de rebote (Ricochet Rail) — Decidido
+
+Disparo rápido que atraviesa y rebota una vez.
+
+- **54** daño
+- **0.65 s** cd
+- **1** rebote
+
+Las 4 armas y el selector 3D: Decidido · Se empieza solo con el Disco; las otras se desbloquean en la Terminal (50 fragmentos) — Aprobado, en implementación · Munición infinita; el calor es el único limitador — Propuesta de diseño
+
+### Calor y munición — Propuesta de diseño
+
+En el código (2026-11-20) **ningún arma tiene calor por disparo o corte**: `fire()` no llama a `temp`. Eso se documenta como hueco; no se inventa un valor. El calor sube al matar y al hacer blink (ver Overclock). Un impacto cercano de la Escopeta resta 15 °C.
+
+| Arma | Calor por disparo/corte | Munición |
+| --- | --- | --- |
+| Disco de plasma | sin valor (hueco) | infinita |
+| Katana térmica | sin valor (hueco) | infinita |
+| Escopeta de distorsión | sin valor (hueco); impacto cercano −15 °C | infinita |
+| Cañón de riel de rebote | sin valor (hueco) | infinita |
+
+### Haz de la katana — Aprobado, en implementación
+
+| Dato | Valor |
+| --- | --- |
+| Forma | media luna por corte |
+| Alcance | 240 px |
+| Velocidad | 700 px/s |
+| Daño | 18 (×1.35 en OC) |
+| Atraviesa enemigos | sí |
+| Refleja balas | no |
+| Lo bloquean | muros · escudo Aegis |
+| En Overclock | 320 px · 1.5× ancho |
+
+Un enemigo dentro del arco del corte solo recibe el corte, no el haz.
+
+### Feel y VFX — Aprobado, en implementación
+
+| Arma | Efecto |
+| --- | --- |
+| Todas | fogonazo, retroceso de cámara, chispas, estelas, audio propio; más intenso en Overclock |
+| Katana | hitstop de 40 ms |
+| Escopeta | glitch RGB |
+| Riel | carga de 150 ms y línea guía |
+
+Arte: Bez.
+
+### FIG. 5 — Daño nominal y vida de enemigos
+
+**FIG. 5A — Daño nominal por segundo** (base · Overclock ×1.35)
+
+| Arma | Base | Overclock ×1.35 |
+| --- | --- | --- |
+| Disco | 160* | 216 |
+| Katana | 126 | 170 |
+| Escopeta | 95 | 128 |
+| Riel | 83 | 112 |
+
+- nominal; con un solo disco a la vez es menor.
+
+**FIG. 5B — Vida de enemigos (HP)** — piso 1 vs piso 8 (×2.4).
+
+| Enemigo | Piso 1 | Piso 8 (×2.4) |
+| --- | --- | --- |
+| Sentry | 40 | 96 |
+| Hunter | 70 | 168 |
+| Node | 80 | 192 |
+| Aegis | 90 | 216 |
+| Jefe | 700 | 2160 |
+
+**FIG. 5.** Daño nominal = daño por disparo ÷ cadencia (escopeta: 5 × 11, todos los perdigones). No cuenta rebotes, perforación, haz, mejoras ni implantes. Vida antes de la escala por piso: Sentry 40 (32 en salas tempranas), Hunter 70, Node 80, Aegis 90.
+
+### Golpes para matar · piso 1 → piso 8 (sin Overclock ni mejoras)
+
+| Enemigo | Disco (32) | Katana (39) | Escopeta (55) | Riel (54) |
+| --- | --- | --- | --- | --- |
+| Sentry | 2 → 3 | 2 → 3 | 1 → 2 | 1 → 2 |
+| Hunter | 3 → 6 | 2 → 5 | 2 → 4 | 2 → 4 |
+| Node | 3 → 6 | 3 → 5 | 2 → 4 | 2 → 4 |
+| Aegis | 3 → 7 | 3 → 6 | 2 → 4 | 2 → 4 |
+
+## 04 Mejoras
+
+Mejoras dentro de la partida — Aprobado, en implementación. Se compran en la Ripperdoc con créditos y **se pierden al morir**.
+
+### Mk II — Aprobado, en implementación
+
+**+20 % de daño** (40 CR). Primera mejora del arma equipada.
+
+### Mk III — Aprobado, en implementación
+
+**+20 % más · elige 1 de 2 mods** (80 CR). Requiere Mk II. Al comprarla eliges uno de los dos mods de tu arma.
+
+### Prisma (Disco · solo en la Bóveda · 3.ª opción de Mk III) — Legendario — Aprobado, en implementación
+
+- **Rojo:** +25 % de daño
+- **Azul:** ralentiza 40 % durante 1 s
+- **Amarillo:** +3 °C al golpear
+
+Cada rebote cambia el color. Con la skin Disco Arcoíris puesta, la estela se intensifica (solo visual).
+
+### Mods de Mk III
+
+| Arma | Mod A | Mod B |
+| --- | --- | --- |
+| Disco de plasma | **Doble disco** — 2 discos a la vez | **Disco imán** — regresa persiguiendo enemigos |
+| Katana térmica | **Haz doble** — dos medias lunas en V | **Parry** — balas reflejadas 2× daño, +5 °C |
+| Escopeta | **Más perdigones** — 7 en lugar de 5 | **Rebote** — los perdigones rebotan 1 vez |
+| Riel de rebote | **Perforante** — atraviesa enemigos | **Carga** — mantener: +60 % daño, +1 rebote |
+
+Con la vida de los enemigos subiendo 20 % por piso, Mk III te pone al día más o menos en el piso 4.
+
+## 05 Implantes
+
+Son 10 implantes. Los 6 originales ya están en el juego; Jefté aprobó el 2026-11-20 rehacer dos y sumar cuatro. Cada implante nuevo para el pool se desbloquea en la Terminal por 30 fragmentos.
+
+### 01 Refrigeración líquida (comportamiento Coolant Loop) — Aprobado, en implementación
+
+Si pasas 1 s sin matar, el calor baja 8 °C/s. Ventilación más rápida: 1.8 s.
+
+Antes: −12 °C por kill. Ya no resta calor por kill.
+
+### 02 Piernas hidráulicas — En código
+
++20 % de velocidad. Enfriamiento del blink de 0.58 s (normal 0.85 s).
+
+### 03 Amplificador de rebotes — En código
+
++2 rebotes y +25 % de daño en rebote.
+
+### 04 Escudo de emergencia — En código
+
+Blindaje: se muestra como escudos (blindaje 2).
+
+### 05 Imán de créditos — En código
+
++25 % de créditos. Radio de recolección 205 (normal 92).
+
+### 06 Córnea táctica (valores de Bullet Lag) — Aprobado, en implementación
+
+Al hacer blink, el tiempo va a 0.30 durante 0.6 s. **Nuevo:** revela al Rootkit y a GHOST.
+
+Antes: cámara lenta breve al hacer blink.
+
+### 07 Sifón térmico (Thermal Siphon · nuevo) — Aprobado, en implementación
+
+Cada kill con el calor en 70 °C o más resta 8 °C.
+
+### 08 Núcleo Redline (Redline Core · nuevo) — Aprobado, en implementación
+
+Desde 80 °C, daño extra ×1.30. Sobrecalentarte cuesta 1 corazón.
+
+### 09 Protocolo fantasma (Ghost Protocol · nuevo) — Aprobado, en implementación
+
+Durante 1.2 s después del blink, Turret Node y Sentry Drone no disparan ni te apuntan.
+
+### 10 NULLWALL (nuevo · cofres (10 %) y Bóveda) — Legendario — Aprobado, en implementación
+
+A 100 °C no ventilas: abres una brecha de 5 s con daño ×2, se borran los disparos enemigos y los enemigos van al 50 % de velocidad. Al cerrar, el calor queda en 54 °C.
+
+Costo por brecha: −1 corazón máximo (mínimo 1) y aparece un Hunter. En la 3.ª brecha sale un aviso. 3 brechas en una partida desbloquean el cosmético Ala NULLWALL.
+
+Color de tarjeta por rareza: cian = original, morado = nuevo, rosa = legendario (estilo de rareza de Bez: común lima, raro cian, legendario rosa). Íconos de implantes nuevos: Bez.
+
+## 06 Enemigos
+
+### Base — Aprobado, en implementación
+
+| Enemigo | HP base | Velocidad | Nota |
+| --- | --- | --- | --- |
+| Sentry Drone (sector 1+) | 40 | 65 | 32 de vida en las primeras salas. |
+| Hunter (sector 1+) | 70 | 48 | NULLWALL invoca uno en cada brecha; WATCHDOG invoca 2. |
+| Turret Node (sector 1+) | 80 | 0 | Fijo. |
+| Aegis Guard (sector 1+) | 90 | 47 | Escudo rompible — Aprobado, en implementación: 45 HP (escala por piso), katana ×1.5 vs el escudo, aturdido 1 s al romperse y entonces recibe daño por todos lados. Los rebotes siguen atravesando el escudo. Cuerpo 90 HP. |
+
+### Packet Leech (rápido · se pega) — S2 — Aprobado, en implementación
+
+Se te pega y te drena **5 °C/s**. Muere de un katanazo. Presiona para que pierdas el Overclock.
+
+**30** HP base.
+
+### Bomber Script (lento · explota) — S3 — Aprobado, en implementación
+
+Al morir suelta un **anillo de 12 balas** a los 0.6 s. Castiga pegarle de cerca.
+
+**50** HP base.
+
+### Rootkit (invisible · ráfagas) — S4 — Aprobado, en implementación
+
+Invisible a más de **180 px**, salvo cuando dispara. Dispara ráfagas de 3. La Córnea táctica siempre lo revela.
+
+HP base: **60** · P7 132 · P8 144.
+
+### Escala por piso · ×(1 + 0.20 × (piso − 1)) — Aprobado, en implementación
+
+| HP | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Escala | ×1.0 | ×1.2 | ×1.4 | ×1.6 | ×1.8 | ×2.0 | ×2.2 | ×2.4 |
+| Sentry | 40 | 48 | 56 | 64 | 72 | 80 | 88 | 96 |
+| Hunter | 70 | 84 | 98 | 112 | 126 | 140 | 154 | 168 |
+| Node | 80 | 96 | 112 | 128 | 144 | 160 | 176 | 192 |
+| Aegis | 90 | 108 | 126 | 144 | 162 | 180 | 198 | 216 |
+| Packet Leech | — | — | 42 | 48 | 54 | 60 | 66 | 72 |
+| Bomber Script | — | — | — | — | 90 | 100 | 110 | 120 |
+| Rootkit | — | — | — | — | — | — | 132 | 144 |
+| Jefe | 700 | 1080 | 1260 | 1440 | 1620 | 1800 | 1980 | 2160 |
+
+Valores redondeados. Jefe: 700 en el piso 1, base 900 desde el piso 2. Los enemigos nuevos aparecen desde su sector.
+
+## 07 Jefes
+
+Un jefe por piso. Cada tarjeta lleva el color de su sector. Vida ya escalada por piso.
+
+### Piso 1 · S1 — DAEMON-01 // FIREWALL CORE (fijo · siempre suelta un orbe vital) — Decidido — En código
+
+- Anillos de 20 y 28 balas.
+- Barrido de carga.
+- **Fase 2 (50 %):** invoca sentries.
+
+Vida **700**. Botín **10 fragmentos**.
+
+### Piso 2 · S1 — PROXY // MIRROR (teletransporte) — Aprobado, en implementación
+
+- Salta entre 4 nodos cada 3 s y deja 2 señuelos que mueren de un golpe.
+- Dispara abanicos de 3.
+- **Fase 2:** los señuelos también disparan + láser en cruz.
+
+Vida **1080**. Botín **10 fragmentos**.
+
+### Piso 3 · S2 — BOTNET // SWARM (drones) — Aprobado, en implementación
+
+- Inmune mientras viva alguno de sus 6 drones en órbita.
+- Sin drones, el núcleo queda expuesto 6 s y luego regresan.
+- **Fase 2:** 8 drones.
+
+Vida **1260**. Botín **10 fragmentos**.
+
+### Piso 4 · S2 — ICE // COOLANT (frío) — Aprobado, en implementación
+
+- 3 zonas frías que te bajan 10 °C/s.
+- Recibe ×1.5 de daño si tu calor es ≥ 50 °C.
+- **Fase 2:** toda la arena enfría 3 °C/s.
+
+Vida **1440**. Botín **10 fragmentos**.
+
+### Piso 5 · S3 — FORK // FORKBOMB (división) — Aprobado, en implementación
+
+- Al 66 % se divide en 2.
+- Al 33 % se divide en 4.
+- Todas las copias comparten la vida.
+
+Vida **1620**. Botín **10 fragmentos**.
+
+### Piso 6 · S3 — WATCHDOG // SENTINEL (embestidas) — Aprobado, en implementación
+
+- Te caza con embestidas que avisa con una línea 0.8 s antes.
+- 4 pilares para cubrirte.
+- **Fase 2:** invoca 2 Hunters.
+
+Vida **1800**. Botín **10 fragmentos**.
+
+### Piso 7 · S4 — GHOST // ROOTKIT (invisible) — Aprobado, en implementación
+
+- Solo se ve al cargar un ataque o 2 s después de recibir un golpe.
+- La Córnea táctica lo revela.
+
+Vida **1980**. Botín **10 fragmentos**.
+
+### Piso 8 · S4 — ROOT // KERNEL (jefe final) — Aprobado, en implementación
+
+- **Fase 1:** anillos de FIREWALL + saltos de PROXY.
+- **Fase 2:** drones de BOTNET + zonas de ICE.
+- **Fase 3 (desde 25 %):** la arena se encoge, tu calor no baja de 50 °C y lanza una espiral de balas.
+- Al vencerlo: pantalla de victoria.
+
+Vida **2160**. Botín **10 fragmentos**.
+
+## 08 Economía
+
+### FIG. 6 — Créditos por kill
+
+- Kill normal: 5 CR
+- Kill con rebote: 8 CR
+- × 2 en Overclock
+- × 1.25 con Imán
+- Redondeo hacia arriba (ceil)
+- Máximo: 8 × 2 × 1.25 = 20 CR
+
+**FIG. 6.** Multiplicadores leídos del código. Las fracciones se redondean hacia arriba (ceil): 6.25 → 7, 12.5 → 13.
+
+### Tabla rápida (CR)
+
+|  | Normal | Rebote |
+| --- | --- | --- |
+| Base | 5 | 8 |
+| Overclock | 10 | 16 |
+| Imán | 7 | 10 |
+| Ambos | 13 | 20 |
+
+### Orbes — En código
+
+| Dato | Valor |
+| --- | --- |
+| Prob. por kill | 25 % |
+| Curación | el más común |
+| Vital | ≈ 3 % |
+| Dorado | ≈ 1.5 % |
+| Jefe | siempre vital |
+
+### Cofres — Aprobado, en implementación
+
+2 salas de cofre fijas por piso, 30 % de que aparezca una tercera (la Bóveda) y 20 % de cofre chico al limpiar una sala de combate.
+
+| Cofre | Dónde | Contenido |
+| --- | --- | --- |
+| Común | salas de cofre · cofre chico | Créditos, curación o fragmentos. |
+| Raro | salas de cofre | Un implante. 10 % de traer además un cosmético. |
+| Bóveda (legendario) | 30 % por piso | Se abre con la llave que suelta un élite o con 30 CR. Trae un legendario (NULLWALL, Mod Prisma). 25 % de cosmético. |
+
+Los cosméticos que salen de cofres se conservan aunque mueras.
+
+### Precios de la Ripperdoc por piso — Propuesta de diseño
+
+precio = ceil(base × (1 + 0.15 × (piso − 1))). Bases del piso 1: implante 15, curación 1 corazón 10, Mk II 40, Mk III 80, reroll 10. El **Backup de conciencia se queda en 60** en todos los pisos. El espacio de baúl sigue en 15 y no escala con esta fórmula.
+
+| Artículo | Base | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Implante | 15 | 15 | 18 | 20 | 22 | 24 | 27 | 29 | 31 |
+| Curación 1 ♥ | 10 | 10 | 12 | 13 | 15 | 16 | 18 | 19 | 21 |
+| Mk II | 40 | 40 | 46 | 52 | 58 | 64 | 70 | 76 | 82 |
+| Mk III | 80 | 80 | 92 | 104 | 116 | 128 | 140 | 152 | 164 |
+| Reroll | 10 | 10 | 12 | 13 | 15 | 16 | 18 | 19 | 21 |
+| Backup de conciencia | 60 | 60 | 60 | 60 | 60 | 60 | 60 | 60 | 60 |
+
+### UI de la tienda — Aprobado, en implementación
+
+Pedido de Jefté (2026-11-20), prompt 14: cada artículo muestra sus **stats reales** y el **delta** contra lo que traes (verde si mejora, rosa si empeora). La compra es seleccionar y luego confirmar, para no comprar sin querer. Funciona con mouse, teclado y táctil. Arriba se ven CR, corazones e implantes. Si no te alcanza, el precio sale en rojo.
+
+## 09 Progresión
+
+### Fragmentos de datos — Aprobado, en implementación
+
+Moneda permanente: **se conserva al morir**. Los créditos sí se pierden.
+
+| Dato | Valor |
+| --- | --- |
+| Por jefe | 10 |
+| Por sala limpia | 1 |
+| Partida completa | ≈ 130 |
+
+### Terminal · pantalla de inicio — Aprobado, en implementación
+
+| Desbloqueo | Fragm. |
+| --- | --- |
+| Arma (se empieza con el Disco) | 50 |
+| Implante al pool | 30 |
+| +10 créditos iniciales | 40 |
+| Reroll gratis en Ripperdoc | 60 |
+| +1 corazón (única) | 150 |
+
+### Checkpoints — Aprobado, en implementación
+
+Vencer al jefe de un sector activa su elevador. En la siguiente partida puedes empezar en el **piso 3, 5 o 7**:
+
+| Dato | Valor |
+| --- | --- |
+| Arma | la inicial |
+| Implantes | ninguno |
+| Créditos | 25 por piso saltado |
+| Puntaje | ×0.5 |
+| Guardado | localStorage |
+
+### Revivir — Aprobado, en implementación
+
+| Dato | Valor |
+| --- | --- |
+| Backup de conciencia | 60 CR · uno a la vez |
+| → revives | ahí · 2 ♥ · 0 °C |
+| Sin Backup | 20 fragmentos |
+| → revives | inicio de la sala |
+| Límite | 1 vez por partida |
+
+### FIG. 7 — Al morir
+
+1. Mueres
+2. ¿Traías Backup (60 CR)? Sí → revives ahí, 2 corazones, 0 °C. No → ¿pagas 20 fragmentos? Sí → inicio de la sala · 1 vez/partida. No → se pierde la partida.
+3. Se pierde: créditos · implantes · mejoras Mk II/III
+4. Se conserva: fragmentos · cosméticos · desbloqueos · elevadores
+5. Terminal: gastas fragmentos
+6. Nueva partida: piso 1 · o 3, 5, 7
+
+**FIG. 7.** Primero se usa el Backup si lo traes; si no, se ofrece pagar 20 fragmentos (una sola vez por partida).
+
+## 10 Cosméticos
+
+Solo estéticos — Aprobado, en implementación: **no cambian hitbox ni stats**. El personaje (hoy un triángulo) se arma en 4 capas que se cambian por separado y se ven desde arriba.
+
+### Precios en fragmentos
+
+| Rareza | Precio |
+| --- | --- |
+| Gratis | inicial |
+| Color | 10 |
+| Común | 15 |
+| Raro | 40 |
+| Legendario | solo por logro |
+
+### Colores
+
+8 tonos neón. Cian viene gratis; los otros 7 cuestan 10.
+
+### También en cofres
+
+10 % en cofre raro, 25 % en la Bóveda.
+
+### FIG. 8 — Vestidor (Terminal)
+
+| Capa | Qué es |
+| --- | --- |
+| ↻ gira | personaje al centro |
+| Casco | casco / visor |
+| Chamarra | estela |
+| Módulo | espalda |
+| Color | acento neón · gratis · 7 colores × 10 fragmentos |
+
+**FIG. 8.** Vestidor dentro de la Terminal: el personaje gira sobre la misma rejilla 3D del selector de armas. En el celular cabe en una sola hoja. Diseño y piezas: Bez.
+
+### Set de lanzamiento
+
+| Capa | Pieza | Rareza | Fragm. / logro |
+| --- | --- | --- | --- |
+| Casco | Visor Estándar | Gratis | inicial |
+| Casco | Halo Táctico | Común | 15 |
+| Casco | Cráneo Glitch | Raro | 40 |
+| Casco | Corona ROOT | Legendario | vencer a ROOT |
+| Chamarra | Básica | Gratis | inicial |
+| Chamarra | Gabardina de datos (estela de código) | Común | 15 |
+| Chamarra | Capa Térmica (la estela cambia con el calor) | Raro | 40 |
+| Chamarra | Firewall | Legendario | ganar sin morir |
+| Módulo | Antena | Común | 15 |
+| Módulo | Aletas de disipación | Común | 15 |
+| Módulo | Tanque de coolant | Raro | 40 |
+| Módulo | Ala NULLWALL | Legendario | 3 brechas en una partida |
+| Arma | Skin por arma (una por cada arma) | Raro | ganar con esa arma |
+| Arma | Disco Arcoíris / Prisma (color que gira, estela y chispas arcoíris) | Legendario | Bóveda o ganar con el Disco |
+
+## 11 Controles
+
+### Móvil — Decidido
+
+Teléfono en horizontal a pantalla completa con dos joysticks táctiles que no se enciman.
+
+- PWA · sin barras del navegador
+- Joystick 1
+- Joystick 2
+- Zona libre
+
+**FIG. 9.** Dos joysticks táctiles en horizontal; la asignación de cada uno no está documentada en el GDD. Pantalla completa aprobada el 2026-11-20.
+
+### Pantalla completa — Aprobado, en implementación
+
+| Plataforma | Cómo |
+| --- | --- |
+| iPhone | PWA · Agregar a inicio |
+| iPad / Android | fullscreen |
+| Controles | sin encimarse |
+
+### Teclado y mouse — Propuesta de diseño
+
+| Acción | Control |
+| --- | --- |
+| Mover | WASD (flechas se mantienen) |
+| Apuntar | Mouse |
+| Disparar | Clic izquierdo |
+| Blink / dash | Clic derecho o Espacio |
+| Cambiar arma | 1–4, rueda, Q / E |
+| Interactuar | F |
+| Inventario / baúl | Tab |
+| Mapa | M |
+| Pausar | Esc |
+| PEM | C (adaptación; antes Q) |
+
+Ya coincidían: WASD, mouse, clic izquierdo, clic derecho o Espacio, rueda, F, Esc. Cambios: **1–4** (hoy 1–3; el slot 4 vacío no inventa un 4.º espacio de inventario), **Q/E** ciclan armas (hoy Q es PEM y E abre el inventario), **Tab** abre el baúl, **M** abre el mapa. El PEM, que el esquema objetivo no asignaba, se mueve a **C**. Se quedan R y ?.
+
+### Acciones del jugador
+
+| Acción | Nota |
+| --- | --- |
+| Disparar | arma equipada |
+| Blink | +9 °C |
+| PEM | 2 cargas |
+| Selector de armas | 3D |
+
+## 12 Pendientes
+
+Los 7 pendientes del 2026-11-20 quedaron como Propuesta de diseño (pendiente de veto de Jefté): pilares, layouts y trampas, precios de la Ripperdoc, vida del Rootkit (60), munición infinita y calor (hueco por disparo en el código), sala secreta NULLWALL (adaptada) y controles de teclado y mouse. También están documentados el escudo rompible del Aegis y la UI de la Ripperdoc — Aprobado, en implementación.
+
+1. Textos del terminal de lore de la sala secreta NULLWALL — tarea para Claude: escribirlos con el tono del juego y pasarlos a Jefté para su visto bueno — Por definir
