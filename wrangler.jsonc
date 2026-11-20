@@ -25,14 +25,14 @@
     "PUBLIC_URL": "https://kernel.jeftezmont.me",
     "RP_ID": "kernel.jeftezmont.me",
     "RP_NAME": "KERNEL",
+    // Prompt 28: Google / Apple sign-in are off for now (commented out in worker/index.ts).
+    // "GOOGLE_CLIENT_ID": "",
+    // "APPLE_SERVICES_ID": "",
+    // "APPLE_TEAM_ID": "",
+    // "APPLE_KEY_ID": "",
     // Email links go out through Resend (same provider as cvltmag). The sender domain must be verified there.
-    "FROM_EMAIL": "KERNEL <kernel@cvltmag.net>",
-    // Public OAuth ids. Leave empty until created; the matching button stays hidden.
-    "GOOGLE_CLIENT_ID": "",
-    "APPLE_SERVICES_ID": "",
-    "APPLE_TEAM_ID": "",
-    "APPLE_KEY_ID": ""
+    "FROM_EMAIL": "KERNEL <kernel@cvltmag.net>"
   },
-  // Secrets (wrangler secret put): GOOGLE_CLIENT_SECRET, APPLE_PRIVATE_KEY (the .p8 contents), RESEND_API_KEY.
+  // Secrets (wrangler secret put): RESEND_API_KEY. (GOOGLE_CLIENT_SECRET / APPLE_PRIVATE_KEY when OAuth returns.)
   "observability": { "enabled": true }
 }

@@ -3,8 +3,8 @@ source: craft
 document: KERNEL · Wiki
 blockId: c766b207-f3e8-7a29-9b21-a3c784937fb6
 craftUrl: craftdocs://open?spaceId=0e92e3e6-8f0c-04b9-a009-64c691c75f28&blockId=c766b207-f3e8-7a29-9b21-a3c784937fb6
-modified: 2026-11-20T06:40:00-06:00
-synced: 2026-11-20T06:40:00-06:00
+modified: 2026-11-20T07:00:00-06:00
+synced: 2026-11-20T07:00:00-06:00
 ---
 
 Fuente única del diseño junto con el GDD. Actualizado 2026-11-20.
@@ -720,7 +720,7 @@ Prompt 21 (Claude), 2026-11-20. Pedido de Jefté: en celular era difícil jugar 
 | --- | --- |
 | Pulgar izquierdo | mueve; la palanca aparece donde tocas (mitad izquierda) |
 | Apuntado y disparo | Apuntado asistido (activo por defecto en celular, prompt 26): la mira se pega al enemigo visible más cercano, o al más cercano a la dirección en que arrastras; marca lima sobre el objetivo. Disparo automático (opcional, apagado): dispara solo dentro del alcance del arma (disco 620, katana 260, escopeta 380, riel 720) |
-| Pulgar derecho | mantener el mando rosa sin moverlo dispara al objetivo asistido; arrastrarlo elige otro enemigo en esa dirección (cono de ±35°); Salto, PEM y Usar |
+| Pulgar derecho | mantener el mando rosa sin moverlo dispara al objetivo asistido; arrastrarlo elige otro enemigo en esa dirección (cono de ±45°); Salto, PEM y Usar |
 | Ajuste | Pausa → Apuntado asistido (activo por defecto) y Disparo automático (apagado por defecto) |
 | Cámara | se acerca hasta 1.8× y sigue al jugador; el minimapa y los avisos quedan fijos en pantalla |
 | Flechas en el borde | enemigos fuera de vista (rosa; jefe naranja) y puertas abiertas (cian) |
@@ -834,6 +834,7 @@ Los 7 pendientes del 2026-11-20 quedaron como Propuesta de diseño (pendiente de
 - Prompt 24 (Claude) · Ranuras 1 arma · 2 PEM · 3 power-up (teclas y toques), 4 power-ups ligados al calor, tutorial en dos partes (6 pasos + consejos de mecánica la primera vez que pasa algo).
 - Prompt 25 (Claude) · Miniaturas OG 1200×630 con la composición de cvltmag, SEO y archivos para IAs (robots.txt, sitemap.xml, llms.txt, JSON-LD, wiki.md como alternativa Markdown), pie con «2026 • Jefté Montenegro • ISNOM AI Labs» y portada móvil rediseñada.
 - Prompt 26 (Claude) · Apuntado asistido en celular activo por defecto, separado del disparo automático (apagado): mantener el mando rosa dispara al objetivo y arrastrarlo elige otro enemigo en esa dirección. Pie con solo la cita Josué 1:9 · NTV enlazada a BibleGateway.
-- Prompt 27 (Claude) · Cuenta opcional y guardado en la nube: botón Cuenta arriba y en la pausa. Passkey (Face ID / Touch ID / huella) activa; Google, Apple y enlace por correo programados, se muestran al configurar sus llaves. Al entrar, el progreso local se mezcla con la nube sin perder nada (desbloqueos y cosméticos se unen, contadores toman el mayor) y se sincroniza tras cada guardado. Worker kernel + D1 «kernel». Falta probar passkey en un iPhone/Mac reales.
+- Prompt 27 (Claude) · Cuenta opcional y guardado en la nube: botón Cuenta arriba y en la pausa. Passkey (Face ID / Touch ID / huella) activa; enlace por correo listo cuando haya llave de Resend. Google y Apple quedan comentados en el código (prompt 28) por la configuración y permisos que piden. Al entrar, el progreso local se mezcla con la nube sin perder nada y se sincroniza tras cada guardado. Worker kernel + D1 «kernel». Falta probar passkey en un iPhone/Mac reales.
+- Prompt 28 (Claude) · Apuntado asistido corregido: el mando rosa tiene zona muerta de 24 px, así que tocarlo o sostenerlo dispara al enemigo más cercano aunque el dedo no caiga justo al centro; arrastrar más allá elige otro enemigo en esa dirección (cono de ±45°).
 - Antes: pasada grande (Ripperdoc con NPC y stats, escudo del Aegis rompible, 8 pisos en 4 sectores con sus jefes, mejoras Mk II/III con mods, cosméticos y vestidor), prompt 15 (trampas por sector, precios de Ripperdoc +15 % por piso con Backup en 60, Rootkit con 60 de vida, sala NULLWALL, Q/E para armas y PEM en C) y prompt 16 (F para interactuar y teclas visibles en desktop).
 - Falta probar en iPhone físico: «Agregar a inicio» y 60 fps.

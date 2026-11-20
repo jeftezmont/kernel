@@ -13,11 +13,12 @@ export interface Env {
   RP_ID: string;
   RP_NAME: string;
   FROM_EMAIL: string;
-  GOOGLE_CLIENT_ID: string;
+  // Google / Apple (off for now, see the commented OAuth section).
+  GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
-  APPLE_SERVICES_ID: string;
-  APPLE_TEAM_ID: string;
-  APPLE_KEY_ID: string;
+  APPLE_SERVICES_ID?: string;
+  APPLE_TEAM_ID?: string;
+  APPLE_KEY_ID?: string;
   APPLE_PRIVATE_KEY?: string;
   RESEND_API_KEY?: string;
 }
@@ -115,8 +116,9 @@ async function userForIdentity(env: Env, provider: string, subject: string, emai
 function providers(env: Env) {
   return {
     passkey: true,
-    google: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
-    apple: !!(env.APPLE_SERVICES_ID && env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY),
+    // Prompt 28: Google and Apple are off; see the commented OAuth section below.
+    google: false, // !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+    apple: false, // !!(env.APPLE_SERVICES_ID && env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY),
     email: !!env.RESEND_API_KEY,
   };
 }
@@ -250,82 +252,84 @@ async function passkeyLoginVerify(env: Env, req: Request) {
   return json({ ok: true }, { headers });
 }
 
-// ── OAuth (Google, Apple) ────────────────────────────────────────────────────
-type OAuthState = { provider: "google" | "apple"; verifier: string; linkTo: string | null };
+// Prompt 28: Google and Apple sign-in are switched off for now (extra setup and permissions).
+// The code is kept, commented out, to turn back on later.
+// // ── OAuth (Google, Apple) ────────────────────────────────────────────────────
+// type OAuthState = { provider: "google" | "apple"; verifier: string; linkTo: string | null };
 
-async function pkce() {
-  const verifier = randomId(32);
-  const challenge = b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
-  return { verifier, challenge };
-}
+// async function pkce() {
+//   const verifier = randomId(32);
+//   const challenge = b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
+//   return { verifier, challenge };
+// }
 
-const decodeJwt = (token: string) => JSON.parse(new TextDecoder().decode(fromB64url(token.split(".")[1]))) as Record<string, unknown>;
+// const decodeJwt = (token: string) => JSON.parse(new TextDecoder().decode(fromB64url(token.split(".")[1]))) as Record<string, unknown>;
 
-async function oauthStart(env: Env, req: Request, provider: "google" | "apple") {
-  if (!providers(env)[provider]) return error(404, "Proveedor no configurado");
-  const { verifier, challenge } = await pkce();
-  const state = await putPending(env, "oauth", { provider, verifier, linkTo: await currentUser(env, req) } satisfies OAuthState, 10 * 60e3);
-  const redirectUri = `${env.PUBLIC_URL}/api/oauth/${provider}/callback`;
-  if (provider === "google") {
-    const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
-    url.search = new URLSearchParams({
-      client_id: env.GOOGLE_CLIENT_ID, redirect_uri: redirectUri, response_type: "code", scope: "openid email",
-      state, code_challenge: challenge, code_challenge_method: "S256", prompt: "select_account",
-    }).toString();
-    return redirect(url.toString());
-  }
-  const url = new URL("https://appleid.apple.com/auth/authorize");
-  url.search = new URLSearchParams({
-    client_id: env.APPLE_SERVICES_ID, redirect_uri: redirectUri, response_type: "code", response_mode: "form_post",
-    scope: "email", state,
-  }).toString();
-  return redirect(url.toString());
-}
+// async function oauthStart(env: Env, req: Request, provider: "google" | "apple") {
+//   if (!providers(env)[provider]) return error(404, "Proveedor no configurado");
+//   const { verifier, challenge } = await pkce();
+//   const state = await putPending(env, "oauth", { provider, verifier, linkTo: await currentUser(env, req) } satisfies OAuthState, 10 * 60e3);
+//   const redirectUri = `${env.PUBLIC_URL}/api/oauth/${provider}/callback`;
+//   if (provider === "google") {
+//     const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+//     url.search = new URLSearchParams({
+//       client_id: env.GOOGLE_CLIENT_ID, redirect_uri: redirectUri, response_type: "code", scope: "openid email",
+//       state, code_challenge: challenge, code_challenge_method: "S256", prompt: "select_account",
+//     }).toString();
+//     return redirect(url.toString());
+//   }
+//   const url = new URL("https://appleid.apple.com/auth/authorize");
+//   url.search = new URLSearchParams({
+//     client_id: env.APPLE_SERVICES_ID, redirect_uri: redirectUri, response_type: "code", response_mode: "form_post",
+//     scope: "email", state,
+//   }).toString();
+//   return redirect(url.toString());
+// }
 
-async function appleClientSecret(env: Env) {
-  const pem = (env.APPLE_PRIVATE_KEY ?? "").replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
-  const key = await crypto.subtle.importKey("pkcs8", Uint8Array.from(atob(pem), (c) => c.charCodeAt(0)),
-    { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
-  const enc = (o: unknown) => b64url(new TextEncoder().encode(JSON.stringify(o)));
-  const iat = Math.floor(now() / 1000);
-  const body = `${enc({ alg: "ES256", kid: env.APPLE_KEY_ID })}.${enc({ iss: env.APPLE_TEAM_ID, iat, exp: iat + 300, aud: "https://appleid.apple.com", sub: env.APPLE_SERVICES_ID })}`;
-  const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(body)));
-  return `${body}.${b64url(sig)}`;
-}
+// async function appleClientSecret(env: Env) {
+//   const pem = (env.APPLE_PRIVATE_KEY ?? "").replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+//   const key = await crypto.subtle.importKey("pkcs8", Uint8Array.from(atob(pem), (c) => c.charCodeAt(0)),
+//     { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+//   const enc = (o: unknown) => b64url(new TextEncoder().encode(JSON.stringify(o)));
+//   const iat = Math.floor(now() / 1000);
+//   const body = `${enc({ alg: "ES256", kid: env.APPLE_KEY_ID })}.${enc({ iss: env.APPLE_TEAM_ID, iat, exp: iat + 300, aud: "https://appleid.apple.com", sub: env.APPLE_SERVICES_ID })}`;
+//   const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(body)));
+//   return `${body}.${b64url(sig)}`;
+// }
 
-async function oauthCallback(env: Env, req: Request, provider: "google" | "apple") {
-  const fail = (why: string) => redirect(`/?cuenta=error&motivo=${encodeURIComponent(why)}`);
-  let code: string | null = null, state: string | null = null;
-  if (req.method === "POST") {
-    const form = await req.formData();
-    code = form.get("code") as string | null;
-    state = form.get("state") as string | null;
-  } else {
-    const url = new URL(req.url);
-    code = url.searchParams.get("code");
-    state = url.searchParams.get("state");
-  }
-  const pending = await takePending<OAuthState>(env, state ?? undefined, "oauth");
-  if (!pending || pending.provider !== provider || !code) return fail("El inicio de sesión expiró");
-  const redirectUri = `${env.PUBLIC_URL}/api/oauth/${provider}/callback`;
-  const params: Record<string, string> = provider === "google"
-    ? { client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET ?? "", code, grant_type: "authorization_code", redirect_uri: redirectUri, code_verifier: pending.verifier }
-    : { client_id: env.APPLE_SERVICES_ID, client_secret: await appleClientSecret(env), code, grant_type: "authorization_code", redirect_uri: redirectUri };
-  const tokenUrl = provider === "google" ? "https://oauth2.googleapis.com/token" : "https://appleid.apple.com/auth/token";
-  const res = await fetch(tokenUrl, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(params) });
-  if (!res.ok) return fail("El proveedor rechazó el inicio de sesión");
-  const tokens = await res.json() as { id_token?: string };
-  if (!tokens.id_token) return fail("Respuesta sin identidad");
-  // The id_token came straight from the provider over TLS, so its claims can be trusted here.
-  const claims = decodeJwt(tokens.id_token);
-  const expectedAud = provider === "google" ? env.GOOGLE_CLIENT_ID : env.APPLE_SERVICES_ID;
-  if (claims.aud !== expectedAud || typeof claims.sub !== "string") return fail("Identidad no válida");
-  const email = typeof claims.email === "string" ? claims.email : null;
-  const userId = await userForIdentity(env, provider, claims.sub, email, pending.linkTo);
-  const session = pending.linkTo ? [] : [await startSession(env, userId)];
-  // Apple posts cross-site, so a Lax cookie set here is fine for the following top-level redirect.
-  return redirect("/?cuenta=ok", session);
-}
+// async function oauthCallback(env: Env, req: Request, provider: "google" | "apple") {
+//   const fail = (why: string) => redirect(`/?cuenta=error&motivo=${encodeURIComponent(why)}`);
+//   let code: string | null = null, state: string | null = null;
+//   if (req.method === "POST") {
+//     const form = await req.formData();
+//     code = form.get("code") as string | null;
+//     state = form.get("state") as string | null;
+//   } else {
+//     const url = new URL(req.url);
+//     code = url.searchParams.get("code");
+//     state = url.searchParams.get("state");
+//   }
+//   const pending = await takePending<OAuthState>(env, state ?? undefined, "oauth");
+//   if (!pending || pending.provider !== provider || !code) return fail("El inicio de sesión expiró");
+//   const redirectUri = `${env.PUBLIC_URL}/api/oauth/${provider}/callback`;
+//   const params: Record<string, string> = provider === "google"
+//     ? { client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET ?? "", code, grant_type: "authorization_code", redirect_uri: redirectUri, code_verifier: pending.verifier }
+//     : { client_id: env.APPLE_SERVICES_ID, client_secret: await appleClientSecret(env), code, grant_type: "authorization_code", redirect_uri: redirectUri };
+//   const tokenUrl = provider === "google" ? "https://oauth2.googleapis.com/token" : "https://appleid.apple.com/auth/token";
+//   const res = await fetch(tokenUrl, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(params) });
+//   if (!res.ok) return fail("El proveedor rechazó el inicio de sesión");
+//   const tokens = await res.json() as { id_token?: string };
+//   if (!tokens.id_token) return fail("Respuesta sin identidad");
+//   // The id_token came straight from the provider over TLS, so its claims can be trusted here.
+//   const claims = decodeJwt(tokens.id_token);
+//   const expectedAud = provider === "google" ? env.GOOGLE_CLIENT_ID : env.APPLE_SERVICES_ID;
+//   if (claims.aud !== expectedAud || typeof claims.sub !== "string") return fail("Identidad no válida");
+//   const email = typeof claims.email === "string" ? claims.email : null;
+//   const userId = await userForIdentity(env, provider, claims.sub, email, pending.linkTo);
+//   const session = pending.linkTo ? [] : [await startSession(env, userId)];
+//   // Apple posts cross-site, so a Lax cookie set here is fine for the following top-level redirect.
+//   return redirect("/?cuenta=ok", session);
+// }
 
 // ── email links (Resend) ─────────────────────────────────────────────────────
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
@@ -375,8 +379,7 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
   // State-changing JSON calls must come from our own pages.
   if (m === "POST" || m === "PUT") {
     const origin = req.headers.get("Origin");
-    const crossSiteForm = path === "/api/oauth/apple/callback";
-    if (!crossSiteForm && origin && origin !== env.PUBLIC_URL && !origin.startsWith("http://localhost")) return error(403, "Origen no permitido");
+    if (origin && origin !== env.PUBLIC_URL && !origin.startsWith("http://localhost")) return error(403, "Origen no permitido");
   }
   if (path === "/api/me" && m === "GET") return me(env, req);
   if (path === "/api/logout" && m === "POST") return logout(env, req);
@@ -386,10 +389,11 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
   if (path === "/api/passkey/register/verify" && m === "POST") return passkeyRegisterVerify(env, req);
   if (path === "/api/passkey/login/options" && m === "POST") return passkeyLoginOptions(env);
   if (path === "/api/passkey/login/verify" && m === "POST") return passkeyLoginVerify(env, req);
-  if (path === "/api/oauth/google" && m === "GET") return oauthStart(env, req, "google");
-  if (path === "/api/oauth/apple" && m === "GET") return oauthStart(env, req, "apple");
-  if (path === "/api/oauth/google/callback" && m === "GET") return oauthCallback(env, req, "google");
-  if (path === "/api/oauth/apple/callback" && m === "POST") return oauthCallback(env, req, "apple");
+  // Prompt 28: Google / Apple routes off.
+  // if (path === "/api/oauth/google" && m === "GET") return oauthStart(env, req, "google");
+  // if (path === "/api/oauth/apple" && m === "GET") return oauthStart(env, req, "apple");
+  // if (path === "/api/oauth/google/callback" && m === "GET") return oauthCallback(env, req, "google");
+  // if (path === "/api/oauth/apple/callback" && m === "POST") return oauthCallback(env, req, "apple");
   if (path === "/api/email/start" && m === "POST") return emailStart(env, req);
   if (path === "/api/email/verify" && m === "GET") return emailVerify(env, req);
   return error(404, "No encontrado");

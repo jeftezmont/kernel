@@ -93,9 +93,10 @@ export async function passkeyLogin() {
   await api("/api/passkey/login/verify", { method: "POST", body: JSON.stringify(response) });
 }
 
-export function oauth(provider: "google" | "apple") {
-  location.href = `/api/oauth/${provider}`;
-}
+// Prompt 28: Google / Apple sign-in are off for now.
+// export function oauth(provider: "google" | "apple") {
+//   location.href = `/api/oauth/${provider}`;
+// }
 
 export async function emailLink(email: string) {
   await api("/api/email/start", { method: "POST", body: JSON.stringify({ email }) });
