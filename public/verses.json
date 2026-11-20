@@ -1,0 +1,13 @@
+{
+  "version": "RVA",
+  "note": "Reina-Valera 1909 (dominio público), ortografía actualizada. Uno por día de la semana: 0 = domingo.",
+  "verses": [
+    { "ref": "Juan 1:5", "text": "Y la luz en las tinieblas resplandece; mas las tinieblas no la comprendieron." },
+    { "ref": "Salmos 18:28", "text": "Por tanto tú alumbrarás mi lámpara: Jehová mi Dios alumbrará mis tinieblas." },
+    { "ref": "Juan 8:12", "text": "Yo soy la luz del mundo: el que me sigue, no andará en tinieblas, mas tendrá la lumbre de la vida." },
+    { "ref": "Isaías 60:1", "text": "Levántate, resplandece; que ha venido tu lumbre, y la gloria de Jehová ha nacido sobre ti." },
+    { "ref": "Filipenses 4:13", "text": "Todo lo puedo en Cristo que me fortalece." },
+    { "ref": "2 Timoteo 1:7", "text": "Porque no nos ha dado Dios el espíritu de temor, sino el de fortaleza, y de amor, y de templanza." },
+    { "ref": "Salmos 119:105", "text": "Lámpara es a mis pies tu palabra, y lumbrera a mi camino." }
+  ]
+}

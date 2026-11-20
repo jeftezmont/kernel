@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- OG thumbnail source (1200×630), same composition as cvltmag's og image: mark top-left,
+     huge word bottom-left with a colored period, mono line with a dot bottom-right.
+     Render: tools/og/render.sh  (variant via ?v=game | ?v=wiki) -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=block">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #05070b; }
+  .stage { position: relative; width: 1200px; height: 630px; overflow: hidden;
+    background:
+      radial-gradient(ellipse 70% 60% at 72% 30%, rgba(255, 52, 123, .16), transparent 70%),
+      radial-gradient(ellipse 60% 55% at 20% 85%, rgba(0, 240, 255, .14), transparent 70%),
+      #05070b; }
+  /* Flat grid */
+  .grid { position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(0, 240, 255, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 240, 255, .07) 1px, transparent 1px);
+    background-size: 48px 48px; mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.35) 100%); }
+  /* Perspective floor */
+  .floor { position: absolute; left: -300px; right: -300px; bottom: -40px; height: 330px;
+    background-image: linear-gradient(rgba(0, 240, 255, .55) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(0, 240, 255, .55) 1.5px, transparent 1.5px);
+    background-size: 80px 44px; transform: perspective(420px) rotateX(62deg); transform-origin: bottom;
+    mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent 85%); }
+  .scan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 4px); }
+  /* Mark */
+  .mark { position: absolute; left: 80px; top: 70px; display: flex; align-items: center; gap: 18px;
+    font: italic 900 64px/1 "Arial Black", Arial, sans-serif; letter-spacing: -3px; color: #eaf7f9;
+    text-shadow: 0 0 22px rgba(0, 240, 255, .55); }
+  .mark svg { width: 64px; height: 58px; fill: #00f0ff; filter: drop-shadow(0 0 10px #00f0ff); }
+  /* Ship */
+  .ship { position: absolute; right: 170px; top: 120px; width: 300px; height: 300px; }
+  .ship svg { width: 100%; height: 100%; overflow: visible; }
+  /* Big word */
+  .word { position: absolute; left: 76px; bottom: 58px; font: 600 190px/0.9 "IBM Plex Mono", monospace; letter-spacing: -10px;
+    color: #fff; text-shadow: 0 0 28px rgba(0, 240, 255, .35); }
+  .word i { font-style: normal; color: var(--dot, #ff347b); text-shadow: 0 0 18px var(--dot, #ff347b); }
+  .meta { position: absolute; right: 80px; bottom: 74px; text-align: right; font: 500 21px/1.6 "IBM Plex Mono", monospace;
+    letter-spacing: .16em; color: #b9c6cc; text-transform: uppercase; }
+  .meta b { color: #eaf7f9; font-weight: 600; }
+  .meta .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: #a8ff35; margin-right: 12px;
+    box-shadow: 0 0 10px #a8ff35; vertical-align: 2px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="grid"></div>
+  <div class="floor"></div>
+  <div class="ship"><svg viewBox="-150 -150 300 300">
+    <circle r="128" fill="none" stroke="#ff347b" stroke-width="2" opacity=".45" stroke-dasharray="6 10"/>
+    <circle r="92" fill="none" stroke="#00f0ff" stroke-width="1.5" opacity=".35"/>
+    <g transform="rotate(-24)" filter="drop-shadow(0 0 14px #00f0ff)">
+      <path d="M70 0 L-46 -42 L-24 0 L-46 42 Z" fill="none" stroke="#00f0ff" stroke-width="6" stroke-linejoin="round"/>
+      <circle cx="6" cy="0" r="12" fill="none" stroke="#9ffaff" stroke-width="5"/>
+    </g>
+    <g fill="#ff347b" filter="drop-shadow(0 0 8px #ff347b)">
+      <circle cx="-118" cy="-70" r="6"/><circle cx="104" cy="96" r="5"/><circle cx="-60" cy="118" r="4"/>
+    </g>
+  </svg></div>
+  <div class="mark"><svg viewBox="0 0 36 32"><path d="M3 27 10 4h7l-7 23zm11-11L27 4h9L21 17l9 10h-9z"/></svg>KERNEL</div>
+  <div class="word" id="word"></div>
+  <div class="meta" id="meta"></div>
+  <div class="scan"></div>
+</div>
+<script>
+  const v = new URLSearchParams(location.search).get("v") || "game";
+  const copy = {
+    game: { word: "baja", dot: "#ff347b", url: "kernel.jeftezmont.me", line: "Roguelite · 8 pisos · PC y móvil" },
+    wiki: { word: "manual", dot: "#a8ff35", url: "kernel.jeftezmont.me/wiki", line: "Mecánicas · jefes · power-ups", size: 132 },
+  }[v];
+  document.getElementById("word").innerHTML = copy.word + "<i>.</i>";
+  document.querySelector(".word").style.setProperty("--dot", copy.dot);
+  if (copy.size) document.querySelector(".word").style.fontSize = copy.size + "px";
+  document.getElementById("meta").innerHTML = `<span class="dot"></span><b>${copy.url}</b><br>${copy.line}`;
+</script>
+</body>
+</html>

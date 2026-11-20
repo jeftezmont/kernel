@@ -1,0 +1,26 @@
+# KERNEL · kernel.jeftezmont.me
+# Search engines and AI assistants are welcome to read the game page and the wiki.
+User-agent: *
+Allow: /
+
+# AI crawlers, explicitly allowed (the wiki is meant to be cited).
+User-agent: GPTBot
+Allow: /
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: Claude-User
+Allow: /
+User-agent: Claude-SearchBot
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://kernel.jeftezmont.me/sitemap.xml

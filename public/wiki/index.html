@@ -5,8 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#05080c">
-<title>KERNEL · Wiki</title>
-<meta name="description" content="Manual de KERNEL generado desde la wiki en Craft: 8 pisos, Overclock, armas, implantes, enemigos, jefes, economía, progresión, cosméticos y controles.">
+<title>KERNEL · Wiki — manual del juego</title>
+<meta name="description" content="Manual oficial de KERNEL: estructura de 8 pisos, Overclock y calor, armas y mods, 10 implantes, power-ups, enemigos, jefes, economía, progresión, cosméticos, controles de PC y móvil, y estado de implementación.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://kernel.jeftezmont.me/wiki/">
+<meta name="author" content="Jefté Montenegro">
+<meta property="og:site_name" content="KERNEL"><meta property="og:locale" content="es_MX"><meta property="og:type" content="article">
+<meta property="og:title" content="KERNEL · Wiki"><meta property="og:description" content="Manual oficial de KERNEL: estructura de 8 pisos, Overclock y calor, armas y mods, 10 implantes, power-ups, enemigos, jefes, economía, progresión, cosméticos, controles de PC y móvil, y estado de implementación.">
+<meta property="og:url" content="https://kernel.jeftezmont.me/wiki/">
+<meta property="og:image" content="https://kernel.jeftezmont.me/og/og-kernel-wiki.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="KERNEL · manual. La nave neón del juego sobre una rejilla cian">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="KERNEL · Wiki"><meta name="twitter:description" content="Manual oficial de KERNEL: estructura de 8 pisos, Overclock y calor, armas y mods, 10 implantes, power-ups, enemigos, jefes, economía, progresión, cosméticos, controles de PC y móvil, y estado de implementación."><meta name="twitter:image" content="https://kernel.jeftezmont.me/og/og-kernel-wiki.jpg"><meta name="twitter:image:alt" content="KERNEL · manual.">
+<link rel="alternate" type="text/markdown" href="https://kernel.jeftezmont.me/wiki/wiki.md" title="Wiki en Markdown">
+<link rel="alternate" type="text/plain" href="https://kernel.jeftezmont.me/llms.txt" title="llms.txt">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "@id": "https://kernel.jeftezmont.me/wiki/#manual", "headline": "KERNEL · Wiki", "name": "KERNEL · Wiki", "url": "https://kernel.jeftezmont.me/wiki/", "description": "Manual oficial de KERNEL: estructura de 8 pisos, Overclock y calor, armas y mods, 10 implantes, power-ups, enemigos, jefes, economía, progresión, cosméticos, controles de PC y móvil, y estado de implementación.", "inLanguage": "es-MX", "image": "https://kernel.jeftezmont.me/og/og-kernel-wiki.jpg", "about": {"@id": "https://kernel.jeftezmont.me/#juego"}, "author": {"@id": "https://jeftezmont.me/#jefte"}, "publisher": {"@id": "https://isnom.org/#isnom"}, "dateModified": "2026-11-20", "encoding": {"@type": "MediaObject", "contentUrl": "https://kernel.jeftezmont.me/wiki/wiki.md", "encodingFormat": "text/markdown"}}, {"@type": "VideoGame", "@id": "https://kernel.jeftezmont.me/#juego", "name": "KERNEL", "url": "https://kernel.jeftezmont.me/"}, {"@type": "Person", "@id": "https://jeftezmont.me/#jefte", "name": "Jefté Montenegro", "url": "https://jeftezmont.me"}, {"@type": "Organization", "@id": "https://isnom.org/#isnom", "name": "ISNOM AI Labs", "url": "https://isnom.org"}]}</script>
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/kernel-180.png">
 <style>
@@ -383,6 +394,19 @@ div.term{border:1px solid var(--amber);margin:10px 0;padding:2px 12px;background
   .chips{justify-content:flex-start}
   .tw table{font-size:12.5px}
 }
+
+/* ── footer · versículo del día + créditos ── */
+.site-foot{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 8px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px 32px;align-items:end}
+.site-foot a{text-decoration:none}
+.verse{display:grid;gap:6px;color:var(--ink-2)}
+.verse q{font:italic 400 14px/1.5 var(--mono);quotes:"«" "»"}
+.verse .ref{font:500 11px var(--mono);letter-spacing:.06em;color:var(--cyan);text-transform:uppercase}
+.verse:hover q{color:#fff}.verse:hover .ref{text-shadow:0 0 8px var(--glow)}
+.credits{display:grid;gap:6px;justify-items:end;text-align:right;font:500 12px var(--mono);color:var(--ink)}
+.credits a{color:inherit;border-bottom:1px solid var(--line)}
+.credits a:hover{color:var(--cyan);border-color:var(--cyan)}
+.credits .lbl a{border:0}
+@media (max-width:719px){.site-foot{grid-template-columns:1fr;text-align:center}.verse{justify-items:center}.credits{justify-items:center;text-align:center}}
 @media print{
   .bar,.toc,.dock,.device,.filters,.sec-h .tools,.toast{display:none!important}
   .shell{display:block} .sec{break-inside:avoid-page}
@@ -455,10 +479,15 @@ div.term{border:1px solid var(--amber);margin:10px 0;padding:2px 12px;background
     <div id="doc"><p class="loading">cargando la wiki desde craft…</p></div>
     <p class="empty hide" id="noRes">sin resultados</p>
 
-    <footer class="lbl">
-      <span>KERNEL · wiki · generada desde la wiki de Craft</span>
-      <span id="footSync"></span>
-      <a href="../">jugar ▸</a>
+    <footer class="site-foot">
+      <a class="verse" id="verse" href="https://www.biblegateway.com/passage/?search=Juan+1%3A5&amp;version=RVA" target="_blank" rel="noopener">
+        <q>Y la luz en las tinieblas resplandece; mas las tinieblas no la comprendieron.</q>
+        <span class="ref">Juan 1:5 · RVA ↗</span>
+      </a>
+      <div class="credits">
+        <span>2026 • <a href="https://jeftezmont.me">Jefté Montenegro</a> • <a href="https://isnom.org">ISNOM AI Labs</a></span>
+        <span class="lbl"><span id="footSync"></span> · <a href="wiki.md">markdown</a> · <a href="../">jugar ▸</a></span>
+      </div>
     </footer>
   </main>
 </div>
@@ -718,6 +747,13 @@ $("#dToc").addEventListener("click",openToc);
 $("#dSearch").addEventListener("click",openSearch);
 $("#dCalc").addEventListener("click",function(){$("#calculadora").scrollIntoView()});
 
+
+/* ── versículo del día (uno por día de la semana) ── */
+fetch("../verses.json").then(function(r){return r.json()}).then(function(d){
+  var v=d.verses[new Date().getDay()%d.verses.length];if(!v)return;
+  var a=$("#verse");a.href="https://www.biblegateway.com/passage/?search="+encodeURIComponent(v.ref)+"&version="+d.version;
+  a.querySelector("q").textContent=v.text;a.querySelector(".ref").textContent=v.ref+" · "+d.version+" ↗";
+}).catch(function(){});
 /* ── load the Craft snapshot (+ lore proposal) ── */
 var get=function(f){return fetch(f,{cache:"no-cache"}).then(function(r){if(!r.ok)throw r.status;return r.text()})};
 function tmpDoc(html){var d=document.createElement("div");d.innerHTML=html;return d}

@@ -1,0 +1,25 @@
+# KERNEL
+
+> KERNEL es un roguelite cyberpunk de vista cenital y lluvia de balas, con look vectorial neón y efecto CRT, que se juega gratis en el navegador (PC, Mac, iPhone, iPad y Android). Bajas 8 pisos en 4 sectores hasta ROOT // KERNEL; cada kill sube tu calor y desde 50 °C entras en Overclock. Creado por Jefté Montenegro en ISNOM AI Labs, 2026.
+
+Idioma: español (México). Diseño: Nehemías. Visual: Bez. Build y deploy: Debian · The GOAT.
+
+## Páginas
+
+- [Jugar KERNEL](https://kernel.jeftezmont.me/): el juego. Teclado y mouse en PC/Mac (Modo grande con G, pantalla completa con F11); en celular, palanca flotante, cámara que sigue al jugador y apuntado automático opcional. Dificultad Fácil, Medio o Difícil. Tutorial interactivo y consejos de mecánica.
+- [Wiki de KERNEL](https://kernel.jeftezmont.me/wiki/): manual completo (estructura, Overclock, armas, mejoras, implantes, enemigos, jefes, economía, progresión, cosméticos, controles, pendientes y estado de implementación).
+- [Wiki en Markdown](https://kernel.jeftezmont.me/wiki/wiki.md): el mismo contenido en texto plano, ideal para citar. Es la copia publicada del documento «KERNEL · Wiki» del equipo.
+
+## Datos clave
+
+- 8 pisos en 4 sectores de 2 (S1 cian, S2 lima ácido, S3 ámbar, S4 rosa/rojo); partida completa ≈ 40 min.
+- Armas: Disco de plasma (32, 3 rebotes), Katana térmica (39 + haz de 18), Escopeta de distorsión (5 × 11), Cañón de riel de rebote (54).
+- Calor de 0 a 100 °C: Overclock desde 50 °C (+35 % de daño, créditos ×2); a 100 °C te sobrecalientas 3 s.
+- Ranuras: 1 arma, 2 PEM, 3 power-up (Purga térmica, Sobrecarga, Escudo de datos, Dron centinela).
+- Jefes: DAEMON-01, PROXY, BOTNET, ICE, FORK, WATCHDOG, GHOST y ROOT // KERNEL.
+
+## Opcional
+
+- [Sitemap](https://kernel.jeftezmont.me/sitemap.xml)
+- [Jefté Montenegro](https://jeftezmont.me)
+- [ISNOM](https://isnom.org)
