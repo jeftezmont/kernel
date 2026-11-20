@@ -6,7 +6,7 @@ export type Room = {
   type: "start" | "combat" | "chest" | "clinic" | "boss";
   clear: boolean;
   used: boolean;
-  orbs: { x: number; y: number; gold: boolean }[];
+  orbs: { x: number; y: number; kind: "curacion" | "dorado" | "vital" }[];
   cover: Box[];
 };
 export const dirs = [

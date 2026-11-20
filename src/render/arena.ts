@@ -259,13 +259,31 @@ export function arena(
     c.shadowBlur = 0;
   }
   for (const o of g.room.orbs) {
-    const col = o.gold ? "#ffd454" : "#73ffab",
+    const col =
+        o.kind === "vital"
+          ? "#ff5387"
+          : o.kind === "dorado"
+            ? "#ffd454"
+            : "#73ffab",
       y = o.y + Math.sin(g.time * 3 + o.x) * 2;
     c.save();
     c.shadowBlur = 12;
     c.shadowColor = col;
-    circle(o.x, y, o.gold ? 12 : 9, col, 2);
-    if (o.gold) poly(o.x, y, 7, 4, -Math.PI / 2, col);
+    circle(o.x, y, o.kind === "curacion" ? 9 : 13, col, 2);
+    if (o.kind === "vital") {
+      const rows = [
+        "0110110",
+        "1111111",
+        "1111111",
+        "0111110",
+        "0011100",
+        "0001000",
+      ];
+      rows.forEach((row, j) => {
+        for (let i = 0; i < row.length; i++)
+          if (row[i] === "1") rect(o.x - 7 + 2 * i, y - 6 + j * 2, 2, 2, col);
+      });
+    } else if (o.kind === "dorado") poly(o.x, y, 7, 4, -Math.PI / 2, col);
     else {
       line(o.x - 4, y, o.x + 4, y, col, 2);
       line(o.x, y - 4, o.x, y + 4, col, 2);

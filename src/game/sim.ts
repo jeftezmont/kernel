@@ -347,8 +347,17 @@ export class Game {
       );
       this.loot.push({ x: f.x, y: f.y, v });
       const roll = Math.random();
-      if (roll < 0.22)
-        this.room.orbs.push({ x: f.x, y: f.y, gold: roll < 0.015 });
+      if (f.k === "boss" || roll < 0.25) {
+        const kind =
+          f.k === "boss"
+            ? "vital"
+            : roll < 0.015
+              ? "dorado"
+              : roll < 0.045
+                ? "vital"
+                : "curacion";
+        this.room.orbs.push({ x: f.x, y: f.y, kind });
+      }
       this.score += bounce ? 160 : 100;
       this.temp(
         (this.idle < 2.5 ? 10 : 5) +
@@ -577,7 +586,7 @@ export class Game {
           this.introductoryRoom < 2 &&
           !this.room.orbs.length
         ) {
-          this.room.orbs.push({ x: W / 2, y: H / 2, gold: false });
+          this.room.orbs.push({ x: W / 2, y: H / 2, kind: "curacion" });
         }
         if (Math.random() < 0.22)
           this.grant(
@@ -587,16 +596,33 @@ export class Game {
     }
     if (this.state === "play")
       this.room.orbs = this.room.orbs.filter((o) => {
-        if (dist(o, this.p) > 24 || (!o.gold && this.hp >= this.maxHp))
+        if (
+          dist(o, this.p) > 24 ||
+          (o.kind === "curacion" && this.hp >= this.maxHp)
+        )
           return true;
-        if (o.gold) {
+        if (o.kind === "vital") {
+          this.maxHp++;
+          this.hp++;
+        } else if (o.kind === "dorado") {
           this.hp = this.maxHp;
           this.armor = 2;
         } else this.hp++;
-        this.burst(o, o.gold ? "#ffd454" : "#73ffab");
+        this.burst(
+          o,
+          o.kind === "vital"
+            ? "#ff5387"
+            : o.kind === "dorado"
+              ? "#ffd454"
+              : "#73ffab",
+        );
         this.sound.push("pickup");
         this.msg(
-          o.gold ? "ORBE DORADO · VIDA COMPLETA Y 2 DE BLINDAJE" : "+1 VIDA",
+          o.kind === "vital"
+            ? "ORBE VITAL · +1 CORAZÓN MÁXIMO"
+            : o.kind === "dorado"
+              ? "ORBE DORADO · VIDA COMPLETA Y 2 DE BLINDAJE"
+              : "+1 VIDA",
         );
         return false;
       });

@@ -151,10 +151,27 @@ function hud() {
   };
   for (const [k, v] of Object.entries(val))
     if (el(k).textContent !== v) el(k).textContent = v;
-  const vida = el("vida") as HTMLProgressElement;
   if (g) {
-    vida.max = g.maxHp;
-    vida.value = g.hp;
+    const hearts = el("corazones"),
+      key = [g.hp, g.maxHp, g.armor].join("/");
+    if (hearts.dataset.state !== key) {
+      hearts.dataset.state = key;
+      hearts.setAttribute(
+        "aria-label",
+        g.hp + " de " + g.maxHp + " corazones, blindaje " + g.armor,
+      );
+      const icon = (type: string) =>
+        '<b aria-hidden="true" class="' + type + '"></b>';
+      hearts.innerHTML =
+        g.maxHp <= 6
+          ? icon("heart").repeat(Math.max(0, g.hp)) +
+            icon("heart empty").repeat(g.maxHp - Math.max(0, g.hp))
+          : icon("heart") + "<small>" + g.hp + "/" + g.maxHp + "</small>";
+      hearts.innerHTML += icon("shield").repeat(g.armor);
+    }
+    const heat = el("termometro");
+    heat.style.setProperty("--carga", Math.ceil(g.heat / 10) * 10 + "%");
+    heat.style.setProperty("--tinte", g.heat >= 50 ? "#ff537f" : "#ffc456");
   }
   const weapon = weapons[g?.weapon ?? 0];
   if (el("s3").dataset.w !== weapon) {

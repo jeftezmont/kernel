@@ -613,17 +613,10 @@ footer i {
     padding: 0 3px;
   }
 }
-#vida,
 #arsenal {
   display: none;
 }
-.playing #vida {
-  display: block;
-  width: 100%;
-  max-width: 180px;
-  height: 9px;
-  accent-color: #72ffae;
-}
+
 .playing #arsenal {
   display: inline-block;
   justify-self: start;
@@ -665,9 +658,6 @@ footer i {
   overscroll-behavior: contain;
 }
 @media (max-height: 540px) and (orientation: landscape) {
-  .playing #vida {
-    width: 40px;
-  }
   .playing #s3 {
     display: none;
   }
@@ -708,10 +698,7 @@ footer i {
 .playing #estadisticas strong {
   font-size: clamp(13px, 1.55vw, 19px);
 }
-.playing #estadisticas #vida {
-  width: 100%;
-  height: 7px;
-}
+
 .playing #estadisticas > div:last-child {
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto auto;
@@ -742,4 +729,95 @@ footer i {
   body.playing main {
     max-width: calc((100dvh - 146px) * 1.8 + 190px);
   }
+}
+#corazones,
+#termometro {
+  display: none;
+}
+.playing #estadisticas {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 3px, #00ebff04 3px 4px),
+    linear-gradient(105deg, #171327, #0a1822 54%, #09151c);
+  border-block: 1px solid #2b535f;
+  box-shadow: inset 3px 0 #ff5485;
+}
+.playing #estadisticas #l1 {
+  color: #ffaac5;
+}
+.playing #estadisticas #s1 {
+  display: none;
+}
+.playing #corazones {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+  filter: drop-shadow(0 0 3px #ff42763b);
+}
+.heart,
+.shield {
+  display: block;
+  width: clamp(11px, 1.45vw, 19px);
+  aspect-ratio: 1;
+  flex: none;
+  background: linear-gradient(#ffa7c3 0 24%, #ff4a7d 24% 72%, #c62f61 72%);
+  clip-path: polygon(
+    0 18%,
+    14% 18%,
+    14% 4%,
+    40% 4%,
+    40% 18%,
+    58% 18%,
+    58% 4%,
+    86% 4%,
+    86% 18%,
+    100% 18%,
+    100% 53%,
+    86% 53%,
+    86% 68%,
+    71% 68%,
+    71% 82%,
+    57% 82%,
+    57% 96%,
+    43% 96%,
+    43% 82%,
+    29% 82%,
+    29% 68%,
+    14% 68%,
+    14% 53%,
+    0 53%
+  );
+}
+.heart.empty {
+  background: #4f3247;
+}
+.shield {
+  background: linear-gradient(90deg, #ffe59a 50%, #ffa931 50%);
+  clip-path: polygon(5% 8%, 95% 8%, 88% 65%, 50% 98%, 12% 65%);
+}
+.playing #termometro {
+  display: block;
+  width: min(90px, 100%);
+  height: 5px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 8%, #101720 8% 10%),
+    linear-gradient(90deg, var(--tinte) var(--carga), #34333e var(--carga));
+}
+.playing #estadisticas #l3 {
+  color: #c2ed8d;
+}
+.playing #estadisticas #l3::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #baff46;
+  transform: rotate(45deg);
+  margin-right: 5px;
+  background: #6f9b2f;
+}
+.playing #version {
+  color: #a5fff3;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
 }
