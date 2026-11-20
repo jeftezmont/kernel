@@ -102,6 +102,76 @@ async function takePending<T>(env: Env, id: string | undefined, kind: string): P
   return JSON.parse(row.data) as T;
 }
 
+// ── email + password (like isnomCMS) ─────────────────────────────────────────
+// PBKDF2-SHA256 (Web Crypto has no bcrypt): "pbkdf2$<iterations>$<salt>$<hash>".
+const PBKDF2_ITERATIONS = 100_000;
+async function hashPassword(password: string, salt = crypto.getRandomValues(new Uint8Array(16)), iterations = PBKDF2_ITERATIONS) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations }, key, 256);
+  return `pbkdf2$${iterations}$${b64url(salt)}$${b64url(new Uint8Array(bits))}`;
+}
+async function checkPassword(password: string, stored: string | null) {
+  if (!stored) return false;
+  const [kind, iter, salt, hash] = stored.split("$");
+  if (kind !== "pbkdf2") return false;
+  const again = (await hashPassword(password, fromB64url(salt), Number(iter))).split("$")[3];
+  // constant-time compare
+  let diff = again.length ^ hash.length;
+  for (let i = 0; i < Math.min(again.length, hash.length); i++) diff |= again.charCodeAt(i) ^ hash.charCodeAt(i);
+  return diff === 0;
+}
+const LOGIN_MAX = 8, LOGIN_WINDOW = 15 * 60e3;
+async function tooManyLogins(env: Env, ip: string, email: string) {
+  const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM login_attempts WHERE success = 0 AND attempted_at > ? AND (ip = ? OR email = ?)")
+    .bind(now() - LOGIN_WINDOW, ip, email).first<{ n: number }>();
+  return (row?.n ?? 0) >= LOGIN_MAX;
+}
+async function recordLogin(env: Env, ip: string, email: string, success: boolean) {
+  if (success) await env.DB.prepare("DELETE FROM login_attempts WHERE ip = ? OR email = ?").bind(ip, email).run();
+  else await env.DB.prepare("INSERT INTO login_attempts (ip, email, success, attempted_at) VALUES (?, ?, 0, ?)").bind(ip, email, now()).run();
+}
+const passwordProblem = (p: string) =>
+  p.length < 10 ? "La contraseña debe tener al menos 10 caracteres" : p.length > 200 ? "Contraseña demasiado larga" : null;
+
+async function register(env: Env, req: Request) {
+  const { email: raw, password = "" } = await req.json() as { email?: string; password?: string };
+  const email = (raw ?? "").trim().toLowerCase();
+  if (!EMAIL_RE.test(email)) return error(400, "Correo no válido");
+  const problem = passwordProblem(password);
+  if (problem) return error(400, problem);
+  const exists = await env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
+  if (exists) return error(409, "Ese correo ya tiene cuenta; entra con tu contraseña");
+  const id = randomId(16);
+  await env.DB.prepare("INSERT INTO users (id, created_at, email, password_hash) VALUES (?, ?, ?, ?)")
+    .bind(id, now(), email, await hashPassword(password)).run();
+  return json({ ok: true }, { headers: { "Set-Cookie": await startSession(env, id) } });
+}
+
+async function login(env: Env, req: Request) {
+  const { email: raw, password = "" } = await req.json() as { email?: string; password?: string };
+  const email = (raw ?? "").trim().toLowerCase();
+  const ip = req.headers.get("CF-Connecting-IP") ?? "?";
+  if (await tooManyLogins(env, ip, email)) return error(429, "Demasiados intentos. Intenta de nuevo en unos minutos.");
+  const user = await env.DB.prepare("SELECT id, password_hash FROM users WHERE email = ?").bind(email).first<{ id: string; password_hash: string | null }>();
+  const ok = !!user && await checkPassword(password, user.password_hash);
+  await recordLogin(env, ip, email, ok);
+  if (!ok || !user) return error(401, "Correo o contraseña incorrectos.");
+  return json({ ok: true }, { headers: { "Set-Cookie": await startSession(env, user.id) } });
+}
+
+async function setPassword(env: Env, req: Request) {
+  const userId = await currentUser(env, req);
+  if (!userId) return error(401, "Sin sesión");
+  const { password = "", current = "" } = await req.json() as { password?: string; current?: string };
+  const problem = passwordProblem(password);
+  if (problem) return error(400, problem);
+  const user = await env.DB.prepare("SELECT password_hash FROM users WHERE id = ?").bind(userId).first<{ password_hash: string | null }>();
+  // Changing an existing password needs the current one; a first password (e.g. after an email link) does not.
+  if (user?.password_hash && !await checkPassword(current, user.password_hash)) return error(401, "La contraseña actual no coincide");
+  await env.DB.prepare("UPDATE users SET password_hash = ? WHERE id = ?").bind(await hashPassword(password), userId).run();
+  return json({ ok: true });
+}
+
 // Finds or creates the user for an external identity. When already signed in, links it to that user.
 async function userForIdentity(env: Env, provider: string, subject: string, email: string | null, linkTo: string | null) {
   const found = await env.DB.prepare("SELECT user_id FROM identities WHERE provider = ? AND subject = ?")
@@ -115,6 +185,7 @@ async function userForIdentity(env: Env, provider: string, subject: string, emai
 
 function providers(env: Env) {
   return {
+    password: true,
     passkey: true,
     // Prompt 28: Google and Apple are off; see the commented OAuth section below.
     google: false, // !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
@@ -130,12 +201,14 @@ async function me(env: Env, req: Request) {
   const ids = await env.DB.prepare("SELECT provider, email FROM identities WHERE user_id = ?").bind(userId).all<{ provider: string; email: string | null }>();
   const keys = await env.DB.prepare("SELECT COUNT(*) AS n FROM passkeys WHERE user_id = ?").bind(userId).first<{ n: number }>();
   const save = await env.DB.prepare("SELECT updated_at FROM saves WHERE user_id = ?").bind(userId).first<{ updated_at: number }>();
+  const account = await env.DB.prepare("SELECT email, password_hash FROM users WHERE id = ?").bind(userId).first<{ email: string | null; password_hash: string | null }>();
   return json({
     user: {
       id: userId,
       identities: ids.results,
       passkeys: keys?.n ?? 0,
-      email: ids.results.find((i) => i.email)?.email ?? null,
+      email: account?.email ?? ids.results.find((i) => i.email)?.email ?? null,
+      hasPassword: !!account?.password_hash,
       savedAt: save?.updated_at ?? null,
     },
     providers: providers(env),
@@ -172,8 +245,10 @@ async function putSave(env: Env, req: Request) {
 
 // ── passkeys ─────────────────────────────────────────────────────────────────
 async function passkeyRegisterOptions(env: Env, req: Request) {
-  const userId = await currentUser(env, req) ?? null;
-  const handle = userId ?? randomId(16);
+  // Prompt 29: accounts are created with email + password; a passkey is added afterwards.
+  const userId = await currentUser(env, req);
+  if (!userId) return error(401, "Primero crea tu cuenta con correo o entra con ella");
+  const handle = userId;
   const existing = userId
     ? (await env.DB.prepare("SELECT id, transports FROM passkeys WHERE user_id = ?").bind(userId).all<{ id: string; transports: string | null }>()).results
     : [];
@@ -345,8 +420,11 @@ async function emailStart(env: Env, req: Request) {
     const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM email_sends WHERE key = ? AND sent_at > ?").bind(key, hour).first<{ n: number }>();
     if ((n?.n ?? 0) >= 5) return error(429, "Demasiados intentos; espera un rato");
   }
+  const user = await env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first<{ id: string }>();
+  // Same answer whether or not the address has an account, so nobody can probe for accounts.
+  if (!user) return json({ ok: true });
   const token = randomId(32);
-  await putPending(env, "email", { email, linkTo: await currentUser(env, req) }, 15 * 60e3, await sha256(token));
+  await putPending(env, "email", { userId: user.id }, 15 * 60e3, await sha256(token));
   const link = `${env.PUBLIC_URL}/api/email/verify?token=${token}`;
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -367,10 +445,10 @@ async function emailStart(env: Env, req: Request) {
 
 async function emailVerify(env: Env, req: Request) {
   const token = new URL(req.url).searchParams.get("token") ?? "";
-  const pending = await takePending<{ email: string; linkTo: string | null }>(env, token ? await sha256(token) : undefined, "email");
+  const pending = await takePending<{ userId: string }>(env, token ? await sha256(token) : undefined, "email");
   if (!pending) return redirect(`/?cuenta=error&motivo=${encodeURIComponent("El enlace expiró o ya se usó")}`);
-  const userId = await userForIdentity(env, "email", pending.email, pending.email, pending.linkTo);
-  return redirect("/?cuenta=ok", pending.linkTo ? [] : [await startSession(env, userId)]);
+  // Signed in by link: the account window offers to set a new password.
+  return redirect("/?cuenta=enlace", [await startSession(env, pending.userId)]);
 }
 
 // ── router ───────────────────────────────────────────────────────────────────
@@ -382,6 +460,9 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     if (origin && origin !== env.PUBLIC_URL && !origin.startsWith("http://localhost")) return error(403, "Origen no permitido");
   }
   if (path === "/api/me" && m === "GET") return me(env, req);
+  if (path === "/api/register" && m === "POST") return register(env, req);
+  if (path === "/api/login" && m === "POST") return login(env, req);
+  if (path === "/api/password" && m === "POST") return setPassword(env, req);
   if (path === "/api/logout" && m === "POST") return logout(env, req);
   if (path === "/api/save" && m === "GET") return getSave(env, req);
   if (path === "/api/save" && m === "PUT") return putSave(env, req);
@@ -410,6 +491,7 @@ export default {
         env.DB.prepare("DELETE FROM pending WHERE expires_at < ?").bind(now()),
         env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(now()),
         env.DB.prepare("DELETE FROM email_sends WHERE sent_at < ?").bind(now() - 864e5),
+        env.DB.prepare("DELETE FROM login_attempts WHERE attempted_at < ?").bind(now() - LOGIN_WINDOW),
       ]));
       return res;
     } catch (e) {

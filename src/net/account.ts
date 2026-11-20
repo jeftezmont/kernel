@@ -4,12 +4,13 @@
 import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
 import { mergeSaves, onSaveWritten, parseSave, writeSave, type Save } from "../game/save";
 
-export type Providers = { passkey: boolean; google: boolean; apple: boolean; email: boolean };
+export type Providers = { password?: boolean; passkey: boolean; google: boolean; apple: boolean; email: boolean };
 export type Account = {
   id: string;
   identities: { provider: string; email: string | null }[];
   passkeys: number;
   email: string | null;
+  hasPassword?: boolean;
   savedAt: number | null;
 };
 export type AccountState = { user: Account | null; providers: Providers; offline?: boolean; syncing?: boolean; lastSync?: number | null; error?: string };
@@ -98,6 +99,17 @@ export async function passkeyLogin() {
 //   location.href = `/api/oauth/${provider}`;
 // }
 
+// Prompt 29: accounts are email + password (like isnomCMS); passkeys are an optional extra.
+export async function register(email: string, password: string) {
+  await api("/api/register", { method: "POST", body: JSON.stringify({ email, password }) });
+}
+export async function login(email: string, password: string) {
+  await api("/api/login", { method: "POST", body: JSON.stringify({ email, password }) });
+}
+export async function setPassword(password: string, current = "") {
+  await api("/api/password", { method: "POST", body: JSON.stringify({ password, current }) });
+}
+
 export async function emailLink(email: string) {
   await api("/api/email/start", { method: "POST", body: JSON.stringify({ email }) });
 }
@@ -109,7 +121,7 @@ export async function logout() {
 }
 
 // Reads ?cuenta=ok|error from an OAuth / email redirect and cleans the URL.
-export function takeRedirectResult(): { ok: boolean; message?: string } | null {
+export function takeRedirectResult(): { ok: boolean; link?: boolean; message?: string } | null {
   const url = new URL(location.href);
   const result = url.searchParams.get("cuenta");
   if (!result) return null;
@@ -117,5 +129,5 @@ export function takeRedirectResult(): { ok: boolean; message?: string } | null {
   url.searchParams.delete("cuenta");
   url.searchParams.delete("motivo");
   history.replaceState(null, "", url.pathname + url.search + url.hash);
-  return { ok: result === "ok", message };
+  return { ok: result === "ok" || result === "enlace", link: result === "enlace", message };
 }
