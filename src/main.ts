@@ -119,14 +119,19 @@ const input = (): Input => {
 };
 function hud() {
   const playing = !!g;
+  const stats = el("estadisticas");
+  const viewport = canvas.closest(".viewport")!;
+  if (playing && stats.parentElement !== viewport) viewport.prepend(stats);
+  else if (!playing && stats.parentElement === viewport)
+    el("mandos").after(stats);
   const val: Record<string, string> = {
     l1: playing ? "VIDA" : "MEJOR PISO",
     s1: playing
       ? g!.hp + " / " + g!.maxHp + (g!.armor ? "  ✦" + g!.armor : "")
       : String(best).padStart(2, "0"),
-    l2: playing ? "TEMPERATURA DEL NÚCLEO" : "PUNTUACIÓN MÁXIMA",
+    l2: playing ? (g!.vent > 0 ? "VENTILANDO" : "CALOR") : "PUNTUACIÓN MÁXIMA",
     s2: playing ? Math.ceil(g!.heat) + " °C" : String(record).padStart(6, "0"),
-    l3: playing ? "ARMA  /  " + g!.credits + " CR" : "ARMA INICIAL",
+    l3: playing ? g!.credits + " CR · PEM ×" + g!.emp : "ARMA INICIAL",
     mode: playing
       ? "PISO " +
         String(g!.level).padStart(2, "0") +

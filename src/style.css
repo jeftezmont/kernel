@@ -672,3 +672,74 @@ footer i {
     display: none;
   }
 }
+/* El panel ocupa su propia fila dentro de la pantalla del juego. */
+.playing .viewport {
+  aspect-ratio: auto;
+}
+.playing .campo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.8;
+}
+.playing #estadisticas {
+  display: grid;
+  grid-template-columns: minmax(82px, 1fr) minmax(62px, 0.7fr) minmax(
+      144px,
+      1.7fr
+    );
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid #31525d;
+  border-radius: 0;
+  background: #0b151c;
+  padding: 6px 0;
+}
+.playing #estadisticas > div {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 0 clamp(6px, 1.8vw, 22px);
+}
+.playing #estadisticas label {
+  font-size: 10px;
+  letter-spacing: 0.8px;
+}
+.playing #estadisticas strong {
+  font-size: clamp(13px, 1.55vw, 19px);
+}
+.playing #estadisticas #vida {
+  width: 100%;
+  height: 7px;
+}
+.playing #estadisticas > div:last-child {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+}
+.playing #estadisticas #s3 {
+  display: block;
+  grid-area: 2/1;
+  font-size: clamp(11px, 1.4vw, 16px);
+  line-height: 1.15;
+}
+.playing #estadisticas #s3 .disc {
+  display: none;
+}
+.playing #estadisticas #arsenal {
+  grid-area: 1/2/3/3;
+  position: relative;
+  z-index: 1;
+  min-height: 36px;
+  padding: 4px 7px;
+  font-size: 12px;
+}
+@media (pointer: coarse) {
+  .playing #estadisticas #arsenal {
+    min-height: 44px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  body.playing main {
+    max-width: calc((100dvh - 146px) * 1.8 + 190px);
+  }
+}

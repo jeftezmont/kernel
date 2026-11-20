@@ -355,13 +355,5 @@ export function arena(
                 : "#404957",
     );
   }
-  label(
-    weapons[g.weapon].toUpperCase() + "   /   PEM ×" + g.emp,
-    28,
-    H - 29,
-    "#a4c3ce",
-    14,
-    "left",
-  );
   if (g.noticeTime > 0) label(g.notice, W / 2, 82, "#e7ffff", 18);
 }
