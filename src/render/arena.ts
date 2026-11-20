@@ -258,6 +258,20 @@ export function arena(
     }
     c.shadowBlur = 0;
   }
+  for (const o of g.room.orbs) {
+    const col = o.gold ? "#ffd454" : "#73ffab",
+      y = o.y + Math.sin(g.time * 3 + o.x) * 2;
+    c.save();
+    c.shadowBlur = 12;
+    c.shadowColor = col;
+    circle(o.x, y, o.gold ? 12 : 9, col, 2);
+    if (o.gold) poly(o.x, y, 7, 4, -Math.PI / 2, col);
+    else {
+      line(o.x - 4, y, o.x + 4, y, col, 2);
+      line(o.x, y - 4, o.x, y + 4, col, 2);
+    }
+    c.restore();
+  }
   for (const l of g.loot) poly(l.x, l.y, 5, 4, g.time, lime);
   c.save();
   c.translate(g.p.x, g.p.y);

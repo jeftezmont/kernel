@@ -6,6 +6,7 @@ export type Room = {
   type: "start" | "combat" | "chest" | "clinic" | "boss";
   clear: boolean;
   used: boolean;
+  orbs: { x: number; y: number; gold: boolean }[];
   cover: Box[];
 };
 export const dirs = [
@@ -24,6 +25,7 @@ export function floor(): Room[] {
       type,
       clear: type !== "combat" && type !== "boss",
       used: false,
+      orbs: [],
       cover:
         type === "combat"
           ? [

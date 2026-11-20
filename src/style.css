@@ -613,3 +613,62 @@ footer i {
     padding: 0 3px;
   }
 }
+#vida,
+#arsenal {
+  display: none;
+}
+.playing #vida {
+  display: block;
+  width: 100%;
+  max-width: 180px;
+  height: 9px;
+  accent-color: #72ffae;
+}
+.playing #arsenal {
+  display: inline-block;
+  justify-self: start;
+  color: var(--c);
+  padding: 5px 11px;
+}
+.playing .stats > div:last-child {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.playing #s3 {
+  grid-column: 1/-1;
+}
+.ficha {
+  border-top: 1px solid #34505c;
+  padding: 10px 0;
+}
+.ficha h3 {
+  margin: 0;
+  color: #53f8ed;
+  font-size: 17px;
+}
+.ficha p,
+.ficha blockquote {
+  margin: 6px 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.ficha blockquote {
+  color: #9daebb;
+  font-style: italic;
+}
+#modal:has(.ficha) {
+  align-items: safe center;
+}
+.card:has(.ficha) {
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .playing #vida {
+    width: 40px;
+  }
+  .playing #s3 {
+    display: none;
+  }
+}

@@ -57,6 +57,8 @@ export class Game {
   level = 1;
   score = 0;
   credits = 0;
+  armor = 0;
+  pendingWeapon: number | null = null;
   hp = 4;
   maxHp = 4;
   emp = 2;
@@ -329,6 +331,9 @@ export class Game {
         (bounce ? 8 : 5) * (this.hot ? 2 : 1) * (this.mods.has(4) ? 1.25 : 1),
       );
       this.loot.push({ x: f.x, y: f.y, v });
+      const roll = Math.random();
+      if (roll < 0.22)
+        this.room.orbs.push({ x: f.x, y: f.y, gold: roll < 0.015 });
       this.score += bounce ? 160 : 100;
       this.temp(
         (this.idle < 2.5 ? 10 : 5) +
@@ -348,7 +353,8 @@ export class Game {
   }
   hurt() {
     if (this.inv > 0) return;
-    this.hp--;
+    if (this.armor > 0) this.armor--;
+    else this.hp--;
     this.inv = 1.1;
     this.shake = 8;
     this.damageFlash = 0.32;
@@ -359,12 +365,18 @@ export class Game {
   offer(i: number) {
     return { x: W / 2 + (i - 1) * 188, y: H / 2 };
   }
-  grant(item: string) {
+  grant(item: string, replace?: number) {
     const wi = weapons.indexOf(item),
       mi = implants.indexOf(item);
     if (wi >= 0 && !this.inventory.includes(wi)) {
-      this.inventory.push(wi);
-      this.inventory.sort();
+      if (this.inventory.length >= 3) {
+        if (replace === undefined || !this.inventory.includes(replace)) {
+          this.pendingWeapon = wi;
+          return false;
+        }
+        this.inventory[this.inventory.indexOf(replace)] = wi;
+      } else this.inventory.push(wi);
+      this.pendingWeapon = null;
       this.weapon = wi;
     } else if (mi >= 0 && !this.mods.has(mi)) {
       this.mods.add(mi);
@@ -376,8 +388,9 @@ export class Game {
     else this.hp = Math.min(this.maxHp, this.hp + 1);
     this.msg(item.toUpperCase());
     this.sound.push("pickup");
+    return true;
   }
-  interact() {
+  interact(replace?: number) {
     if (this.state !== "play") return;
     const r = this.room;
     if (
@@ -387,7 +400,8 @@ export class Game {
     ) {
       const pool = weapons.filter((_, i) => !this.inventory.includes(i));
       const m = implants.filter((_, i) => !this.mods.has(i));
-      this.grant(pool[0] ?? m[0] ?? "Reparación de escudo");
+      if (!this.grant(pool[0] ?? m[0] ?? "Reparación de escudo", replace))
+        return;
       r.used = true;
     }
     if (r.type === "clinic") {
@@ -396,8 +410,8 @@ export class Game {
       );
       if (i >= 0 && !this.sold.has(i)) {
         if (this.credits < 15) return this.msg("NECESITAS 15 CRÉDITOS");
+        if (!this.grant(this.stock[i], replace)) return;
         this.credits -= 15;
-        this.grant(this.stock[i]);
         this.sold.add(i);
       }
     }
@@ -540,9 +554,26 @@ export class Game {
       if (this.room.type === "combat") {
         this.msg("SECTOR DESPEJADO");
         if (Math.random() < 0.22)
-          this.grant(Math.random() < 0.5 ? "Carga de PEM" : "Reparación de escudo");
+          this.grant(
+            Math.random() < 0.5 ? "Carga de PEM" : "Reparación de escudo",
+          );
       }
     }
+    if (this.state === "play")
+      this.room.orbs = this.room.orbs.filter((o) => {
+        if (dist(o, this.p) > 24 || (!o.gold && this.hp >= this.maxHp))
+          return true;
+        if (o.gold) {
+          this.hp = this.maxHp;
+          this.armor = 2;
+        } else this.hp++;
+        this.burst(o, o.gold ? "#ffd454" : "#73ffab");
+        this.sound.push("pickup");
+        this.msg(
+          o.gold ? "ORBE DORADO · VIDA COMPLETA Y 2 DE BLINDAJE" : "+1 VIDA",
+        );
+        return false;
+      });
     for (const c of this.loot) {
       const d = dist(c, this.p);
       if (d < (this.mods.has(4) ? 205 : 92)) {

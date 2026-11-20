@@ -4,7 +4,14 @@ import { arena } from "./render/arena";
 import { titleArt } from "./render/title";
 import { Synth } from "./audio/synth";
 import { FixedClock } from "./game/clock";
-import { W, H, weapons, implants, roomNames } from "./data/catalog";
+import {
+  W,
+  H,
+  weapons,
+  implants,
+  weaponFiles,
+  roomNames,
+} from "./data/catalog";
 const el = (id: string) => document.getElementById(id)!;
 const canvas = el("screen") as HTMLCanvasElement,
   ctx = canvas.getContext("2d")!;
@@ -113,10 +120,9 @@ const input = (): Input => {
 function hud() {
   const playing = !!g;
   const val: Record<string, string> = {
-    l1: playing ? "ESCUDO" : "MEJOR PISO",
+    l1: playing ? "VIDA" : "MEJOR PISO",
     s1: playing
-      ? "◆".repeat(Math.max(0, g!.hp)) +
-        "◇".repeat(g!.maxHp - Math.max(0, g!.hp))
+      ? g!.hp + " / " + g!.maxHp + (g!.armor ? "  ✦" + g!.armor : "")
       : String(best).padStart(2, "0"),
     l2: playing ? "TEMPERATURA DEL NÚCLEO" : "PUNTUACIÓN MÁXIMA",
     s2: playing ? Math.ceil(g!.heat) + " °C" : String(record).padStart(6, "0"),
@@ -140,6 +146,11 @@ function hud() {
   };
   for (const [k, v] of Object.entries(val))
     if (el(k).textContent !== v) el(k).textContent = v;
+  const vida = el("vida") as HTMLProgressElement;
+  if (g) {
+    vida.max = g.maxHp;
+    vida.value = g.hp;
+  }
   const weapon = weapons[g?.weapon ?? 0];
   if (el("s3").dataset.w !== weapon) {
     el("s3").dataset.w = weapon;
@@ -188,6 +199,39 @@ function dialog(type: string) {
   held.clear();
   if (g && mode === "play") mode = "pause";
   let text = "";
+  if (type === "arsenal" && g) {
+    const game = g,
+      swap = game.pendingWeapon !== null;
+    text =
+      "<h2>ARSENAL</h2><p>" +
+      (swap
+        ? "Para recoger " +
+          weapons[game.pendingWeapon!] +
+          ", elige qué arma dejar."
+        : "Elige tu arma · " + game.inventory.length + " de 3 espacios") +
+      "</p>";
+    game.inventory.forEach((w, i) => {
+      const file = weaponFiles[w];
+      text +=
+        '<article class="ficha"><h3>' +
+        weapons[w] +
+        "</h3><p>" +
+        file.skill +
+        "</p><blockquote>" +
+        file.lore +
+        "</blockquote>" +
+        btn(
+          "slot-" + w,
+          swap
+            ? "Reemplazar"
+            : game.weapon === w
+              ? "Equipada · volver"
+              : "Equipar [" + (i + 1) + "]",
+        ) +
+        "</article>";
+    });
+    text += btn("back", swap ? "Dejar la nueva arma" : "Volver");
+  }
   if (type === "controls") {
     const rows =
       control === "raton"
@@ -213,7 +257,8 @@ function dialog(type: string) {
               ["Clic izquierdo", "Disparar o lanzar"],
               ["Espacio / Clic derecho", "Saltar o ir al disco"],
               ["Q", "Lanzar pulso PEM"],
-              ["1–4 / Rueda", "Cambiar de arma"],
+              ["I", "Abrir arsenal"],
+              ["1–3 / Rueda", "Cambiar de arma"],
               ["E", "Interactuar"],
               ["Esc", "Pausar"],
               ["R", "Reiniciar tras la derrota"],
@@ -287,11 +332,22 @@ el("modal").onchange = (e) => {
   mostrarControl();
 };
 function back() {
+  if (g) g.pendingWeapon = null;
   if (panel === "controls" && g) dialog("settings");
   else close();
 }
 el("modal").onclick = (e) => {
   const action = (e.target as HTMLElement).closest("button")?.dataset.action;
+  if (action?.startsWith("slot-") && g) {
+    const w = Number(action.slice(5));
+    if (g.inventory.includes(w)) {
+      if (g.pendingWeapon !== null) g.interact(w);
+      else g.weapon = w;
+    }
+    close();
+    hud();
+    return;
+  }
   if (action === "back") back();
   if (action === "controls") dialog("controls");
   if (action === "mute") mute();
@@ -315,10 +371,19 @@ el("modal").onclick = (e) => {
     hud();
   }
 };
+el("arsenal").onclick = () => {
+  if (mode === "play") dialog("arsenal");
+};
+function interact() {
+  if (!g) return;
+  g.interact();
+  if (g.pendingWeapon !== null) dialog("arsenal");
+}
 el("controls").onclick = () => dialog("controls");
 el("audio").onclick = mute;
 el("settings").onclick = () => {
   if (mode === "dead" || mode === "clear") return;
+  if (panel === "arsenal" && g) g.pendingWeapon = null;
   if (panel === "settings") close();
   else dialog("settings");
 };
@@ -347,11 +412,12 @@ window.addEventListener("keydown", (e) => {
   if (e.repeat) return;
   if (e.code === "Space") g.blink(input());
   if (e.code === "KeyQ") g.pulse();
-  if (e.code === "KeyE") g.interact();
-  if (/^Digit[1-4]$/.test(e.code)) {
+  if (e.code === "KeyE") interact();
+  if (e.code === "KeyI") dialog("arsenal");
+  if (/^Digit[1-3]$/.test(e.code)) {
     const w = Number(e.code.slice(-1)) - 1;
-    if (g.inventory.includes(w)) g.weapon = w;
-    else g.msg("ARMA BLOQUEADA · " + weapons[w].toUpperCase());
+    if (g.inventory[w] !== undefined) g.weapon = g.inventory[w];
+    else g.msg("ESPACIO VACÍO");
   }
 });
 window.addEventListener("keyup", (e) => held.delete(e.code));
@@ -451,11 +517,10 @@ el("mandos").onclick = (e) => {
       g.pulse();
       break;
     case "usar":
-      g.interact();
+      interact();
       break;
     case "arma":
-      g.weapon =
-        g.inventory[(g.inventory.indexOf(g.weapon) + 1) % g.inventory.length];
+      dialog("arsenal");
       break;
   }
 };

@@ -35,3 +35,26 @@ export const roomNames = {
   clinic: "Clínica",
   boss: "Jefe",
 } as const;
+
+export const weaponFiles = [
+  {
+    skill:
+      "Atraviesa enemigos y rebota hasta tres veces. Salta mientras el disco está en vuelo para teletransportarte hasta él.",
+    lore: "Los mensajeros del subsuelo usaban discos de retorno para cruzar puertas selladas. Alguien cambió el destino de retorno por las coordenadas del portador.",
+  },
+  {
+    skill:
+      "Avanza con un corte que devuelve los proyectiles enemigos. La sobrecarga amplía el arco de la hoja.",
+    lore: "Esta hoja cortaba cables en las fundiciones del piso cero. Su dueña grabó en la empuñadura los nombres de quienes salieron por aquella brecha.",
+  },
+  {
+    skill:
+      "Lanza cinco perdigones que aturden. Un impacto cercano disipa 15 °C de calor.",
+    lore: "Un técnico de refrigeración desvió la purga de sus compresores hacia cinco bocas. Cada disparo conserva el silbido de la vieja fábrica.",
+  },
+  {
+    skill:
+      "Dispara un proyectil perforante de alta velocidad que rebota una vez. Usa una pared para alcanzar al enemigo por detrás.",
+    lore: "Dos raíles del último tren orbital siguen acelerando metal en este fusil. Bajo la culata aún se lee el nombre de su estación final.",
+  },
+];
