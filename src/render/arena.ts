@@ -169,8 +169,8 @@ export function arena(
       chest
         ? g.room.used
           ? "COFRE DESCIFRADO"
-          : "[E] DESCIFRAR COFRE"
-        : "[E] USAR EL ASCENSOR KERNEL",
+          : (control === "teclado" ? "[F] " : "USAR · ") + "DESCIFRAR COFRE"
+        : (control === "teclado" ? "[F] " : "USAR · ") + "ASCENSOR KERNEL",
       W / 2,
       H / 2 + 69,
       lime,
@@ -178,6 +178,19 @@ export function arena(
   }
   if (g.room.type === "clinic") {
     label("CLÍNICA RIPPERDOC", W / 2, H / 2 - 105, cyan, 22);
+    const chest = g.offer(3);
+    c.strokeStyle = cyan;
+    c.lineWidth = 2;
+    c.strokeRect(chest.x - 19, chest.y - 13, 38, 26);
+    line(chest.x - 19, chest.y - 4, chest.x + 19, chest.y - 4, cyan);
+    rect(chest.x - 3, chest.y - 6, 6, 7, cyan);
+    label("BAÚL +1 ESPACIO", chest.x, chest.y + 35, cyan);
+    label(
+      (control === "teclado" ? "[F]" : "USAR") + " · 15 CR",
+      chest.x,
+      chest.y + 54,
+      cyan,
+    );
     g.stock.forEach((s, i) => {
       const p = g.offer(i),
         col = g.sold.has(i) ? "#49535c" : lime;
@@ -195,7 +208,9 @@ export function arena(
         label(line, p.x, p.y + 53 - (lines.length - 1) * 7 + index * 15, col),
       );
       label(
-        g.sold.has(i) ? "VENDIDO" : "[E] COMPRAR · 15 CR",
+        g.sold.has(i)
+          ? "VENDIDO"
+          : (control === "teclado" ? "[F] " : "USAR · ") + "COMPRAR · 15 CR",
         p.x,
         p.y + 77,
         col,

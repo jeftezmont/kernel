@@ -66,6 +66,43 @@ export class Game {
   heat = 0;
   vent = 0;
   inventory = [0];
+  stash: string[] = [];
+  stashCapacity = 2;
+  storeItem(name: string) {
+    if (this.stash.length >= this.stashCapacity) return;
+    const w = weapons.indexOf(name),
+      m = implants.indexOf(name);
+    if (this.inventory.includes(w) && this.inventory.length > 1) {
+      this.inventory.splice(this.inventory.indexOf(w), 1);
+      if (this.weapon === w) this.weapon = this.inventory[0];
+    } else if (this.mods.delete(m)) {
+      if (m === 3) {
+        this.maxHp--;
+        this.hp = Math.min(this.maxHp, this.hp);
+      }
+    } else return;
+    this.stash.push(name);
+  }
+  retrieveItem(index: number) {
+    const name = this.stash[index];
+    if (!name) return;
+    const w = weapons.indexOf(name),
+      m = implants.indexOf(name);
+    if (w >= 0) {
+      if (this.inventory.length === 3) {
+        this.stash[index] = weapons[this.weapon];
+        this.inventory[this.inventory.indexOf(this.weapon)] = w;
+      } else {
+        this.inventory.push(w);
+        this.stash.splice(index, 1);
+      }
+      this.weapon = w;
+    } else if (m >= 0) {
+      this.mods.add(m);
+      if (m === 3) this.maxHp++;
+      this.stash.splice(index, 1);
+    }
+  }
   weapon = 0;
   mods = new Set<number>();
   p = { x: W / 2, y: H / 2 };
@@ -151,8 +188,13 @@ export class Game {
     }
     if (r.type === "clinic" && !this.stock.length) {
       const pool = [
-        ...implants.filter((_, i) => !this.mods.has(i)),
-        ...weapons.filter((_, i) => !this.inventory.includes(i)),
+        ...implants.filter(
+          (_, i) => !this.mods.has(i) && !this.stash.includes(implants[i]),
+        ),
+        ...weapons.filter(
+          (_, i) =>
+            !this.inventory.includes(i) && !this.stash.includes(weapons[i]),
+        ),
         "Reparación de escudo",
         "Carga de PEM",
       ];
@@ -387,6 +429,7 @@ export class Game {
     if (this.hp <= 0) this.state = "dead";
   }
   offer(i: number) {
+    if (i === 3) return { x: W / 2, y: H / 2 + 164 };
     return { x: W / 2 + (i - 1) * 188, y: H / 2 };
   }
   grant(item: string, replace?: number) {
@@ -398,6 +441,8 @@ export class Game {
           this.pendingWeapon = wi;
           return false;
         }
+        if (this.stash.length < this.stashCapacity)
+          this.stash.push(weapons[replace]);
         this.inventory[this.inventory.indexOf(replace)] = wi;
       } else this.inventory.push(wi);
       this.pendingWeapon = null;
@@ -422,13 +467,25 @@ export class Game {
       !r.used &&
       dist(this.p, { x: W / 2, y: H / 2 }) < 100
     ) {
-      const pool = weapons.filter((_, i) => !this.inventory.includes(i));
-      const m = implants.filter((_, i) => !this.mods.has(i));
+      const pool = weapons.filter(
+        (_, i) =>
+          !this.inventory.includes(i) && !this.stash.includes(weapons[i]),
+      );
+      const m = implants.filter(
+        (_, i) => !this.mods.has(i) && !this.stash.includes(implants[i]),
+      );
       if (!this.grant(pool[0] ?? m[0] ?? "Reparación de escudo", replace))
         return;
       r.used = true;
     }
     if (r.type === "clinic") {
+      if (dist(this.p, this.offer(3)) < 90) {
+        if (this.credits < 15) return this.msg("NECESITAS 15 CRÉDITOS");
+        this.credits -= 15;
+        this.stashCapacity++;
+        this.sound.push("pickup");
+        return this.msg("BAÚL AMPLIADO · " + this.stashCapacity + " ESPACIOS");
+      }
       const i = this.stock.findIndex(
         (_, i) => dist(this.p, this.offer(i)) < 90,
       );

@@ -1,4 +1,5 @@
 import "./style.css";
+import { itemIcon } from "./render/itemIcon";
 import { Game, Input } from "./game/sim";
 import { arena } from "./render/arena";
 import { titleArt } from "./render/title";
@@ -120,10 +121,9 @@ const input = (): Input => {
 function hud() {
   const playing = !!g;
   const stats = el("estadisticas");
-  const viewport = canvas.closest(".viewport")!;
-  if (playing && stats.parentElement !== viewport) viewport.prepend(stats);
-  else if (!playing && stats.parentElement === viewport)
-    el("mandos").after(stats);
+  const campo = canvas.parentElement!;
+  if (playing && stats.parentElement !== campo) campo.append(stats);
+  else if (!playing && stats.parentElement === campo) el("mandos").after(stats);
   const val: Record<string, string> = {
     l1: playing ? "VIDA" : "MEJOR PISO",
     s1: playing
@@ -176,7 +176,7 @@ function hud() {
   const weapon = weapons[g?.weapon ?? 0];
   if (el("s3").dataset.w !== weapon) {
     el("s3").dataset.w = weapon;
-    el("s3").innerHTML = '<span class="disc">◎</span>' + weapon;
+    el("s3").innerHTML = itemIcon(weapon) + weapon;
   }
   el("s1").style.color = g ? "#53f8ed" : "";
   el("s2").style.color = g ? (g.heat >= 50 ? "#ff668c" : "#ffcc64") : "";
@@ -225,17 +225,20 @@ function dialog(type: string) {
     const game = g,
       swap = game.pendingWeapon !== null;
     text =
-      "<h2>ARSENAL</h2><p>" +
+      "<h2>INVENTARIO</h2><p>" +
       (swap
         ? "Para recoger " +
           weapons[game.pendingWeapon!] +
-          ", elige qué arma dejar."
+          (game.stash.length < game.stashCapacity
+            ? ", elige qué arma enviar al baúl."
+            : ", elige qué arma descartar. El baúl está lleno.")
         : "Elige tu arma · " + game.inventory.length + " de 3 espacios") +
       "</p>";
     game.inventory.forEach((w, i) => {
       const file = weaponFiles[w];
       text +=
         '<article class="ficha"><h3>' +
+        itemIcon(weapons[w]) +
         weapons[w] +
         "</h3><p>" +
         file.skill +
@@ -250,8 +253,49 @@ function dialog(type: string) {
               ? "Equipada · volver"
               : "Equipar [" + (i + 1) + "]",
         ) +
+        (!swap &&
+        game.inventory.length > 1 &&
+        game.stash.length < game.stashCapacity
+          ? btn("guardar-" + w, "Al baúl")
+          : "") +
         "</article>";
     });
+    if (!swap) {
+      for (const m of game.mods) {
+        text +=
+          '<article class="ficha"><h3>' +
+          itemIcon(implants[m]) +
+          implants[m] +
+          "</h3>" +
+          (game.stash.length < game.stashCapacity
+            ? btn("guardar-" + (weapons.length + m), "Al baúl")
+            : "") +
+          "</article>";
+      }
+      text +=
+        '<section class="ficha"><h3>Baúl · ' +
+        game.stash.length +
+        " / " +
+        game.stashCapacity +
+        "</h3>";
+      if (!game.stash.length)
+        text +=
+          "<p>Vacío. Guarda aquí armas e implantes. La clínica vende espacios por 15 créditos.</p>";
+      game.stash.forEach((name, i) => {
+        text +=
+          '<div class="reserva">' +
+          itemIcon(name) +
+          name +
+          btn(
+            "retirar-" + i,
+            weapons.includes(name) && game.inventory.length === 3
+              ? "Cambiar por " + weapons[game.weapon]
+              : "Equipar",
+          ) +
+          "</div>";
+      });
+      text += "</section>";
+    }
     text += btn("back", swap ? "Dejar la nueva arma" : "Volver");
   }
   if (type === "controls") {
@@ -270,7 +314,7 @@ function dialog(type: string) {
               ["Mando derecho", "Arrastra para apuntar y disparar"],
               ["Salto", "Esquivar o ir al disco"],
               ["PEM", "Limpiar proyectiles"],
-              ["Arma", "Cambiar arma"],
+              ["Inv.", "Inventario"],
               ["Usar", "Abrir, comprar o subir"],
             ]
           : [
@@ -279,9 +323,9 @@ function dialog(type: string) {
               ["Clic izquierdo", "Disparar o lanzar"],
               ["Espacio / Clic derecho", "Saltar o ir al disco"],
               ["Q", "Lanzar pulso PEM"],
-              ["I", "Abrir arsenal"],
+              ["E", "Inventario"],
               ["1–3 / Rueda", "Cambiar de arma"],
-              ["E", "Interactuar"],
+              ["F", "Interactuar"],
               ["Esc", "Pausar"],
               ["R", "Reiniciar tras la derrota"],
             ];
@@ -360,6 +404,20 @@ function back() {
 }
 el("modal").onclick = (e) => {
   const action = (e.target as HTMLElement).closest("button")?.dataset.action;
+  if (g && panel === "arsenal" && g.pendingWeapon === null && action) {
+    if (action.startsWith("guardar-")) {
+      g.storeItem([...weapons, ...implants][Number(action.slice(8))]);
+      dialog("arsenal");
+      hud();
+      return;
+    }
+    if (action.startsWith("retirar-")) {
+      g.retrieveItem(Number(action.slice(8)));
+      dialog("arsenal");
+      hud();
+      return;
+    }
+  }
   if (action?.startsWith("slot-") && g) {
     const w = Number(action.slice(5));
     if (g.inventory.includes(w)) {
@@ -419,6 +477,10 @@ window.addEventListener("keydown", (e) => {
   )
     e.preventDefault();
   if (!e.repeat) {
+    if (e.code === "KeyE" && panel === "arsenal") {
+      back();
+      return;
+    }
     if (e.code === "KeyR" && (mode === "dead" || mode === "clear"))
       return start();
     if (e.code === "Escape" && mode !== "dead" && mode !== "clear") {
@@ -434,8 +496,8 @@ window.addEventListener("keydown", (e) => {
   if (e.repeat) return;
   if (e.code === "Space") g.blink(input());
   if (e.code === "KeyQ") g.pulse();
-  if (e.code === "KeyE") interact();
-  if (e.code === "KeyI") dialog("arsenal");
+  if (e.code === "KeyF") interact();
+  if (e.code === "KeyE") dialog("arsenal");
   if (/^Digit[1-3]$/.test(e.code)) {
     const w = Number(e.code.slice(-1)) - 1;
     if (g.inventory[w] !== undefined) g.weapon = g.inventory[w];
