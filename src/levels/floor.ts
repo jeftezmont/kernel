@@ -5,10 +5,17 @@ export type Chest = { x: number; y: number; tier: "common" | "rare" | "vault"; o
 export type WallSide = 0 | 1 | 2 | 3;
 type SecretRoom = Room & { type: "secret"; secret: NullwallSecret };
 type NullwallSecret = { visible: boolean; fragmentsTaken: boolean; terminalRead: boolean };
+// Prompt 36 · Combat rooms can carry an objective instead of plain "kill everything".
+export type RoomMode = "waves" | "survive" | "core" | "elite" | "cold" | "miniboss";
 export type Room = {
   x: number;
   y: number;
-  type: "start" | "combat" | "chest" | "vault" | "clinic" | "boss" | "secret";
+  // "rest" = quiet room right before the boss (no enemies).
+  type: "start" | "combat" | "chest" | "vault" | "clinic" | "boss" | "secret" | "rest";
+  // Objective of a combat room (undefined = classic).
+  mode?: RoomMode;
+  // Set the first time the player enters; the map shows unseen rooms differently.
+  seen?: boolean;
   clear: boolean;
   rewarded: boolean;
   chests: Chest[];

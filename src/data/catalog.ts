@@ -495,7 +495,7 @@ export const roomNames = {
   chest: "Cofre",
   vault: "Bóveda",
   secret: "NULLWALL",
-  clinic: "Clínica",
+  clinic: "Clínica", rest: "Respiro",
   boss: "Jefe",
 } as const;
 

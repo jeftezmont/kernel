@@ -35,6 +35,7 @@ import { advanceRoomTrap, createRoomTrap, type RoomTrap } from "./roomTraps";
 import { combatRewardPosition } from "../levels/rooms";
 import { ARENA_BOUNDS, type Bounds, type Encounter } from "./battle";
 import { createProxy } from "./proxy";
+import { createRoomMode } from "./roomModes";
 import { createSector2 } from "./sector2";
 import { createSector3 } from "./sector3";
 import { createSector4, fireFirewallRing } from "./sector4";
@@ -500,6 +501,7 @@ export class Game {
   private introductoryRoom = -1;
   enter(r: Room, x: number, y: number, retry = false) {
     this.room = r;
+    r.seen = true;
     this.roomTrap = this.roomTraps.get(r);
     if (r.trap && (!this.roomTrap || retry)) {
       this.roomTrap = createRoomTrap(r.trap);
@@ -523,6 +525,8 @@ export class Game {
     const boss = r.type === "boss" && !r.clear ? this.bossId : undefined;
     this.encounters = [createSector2(boss), createSector3(boss), createSector4(boss)];
     if (boss === "proxy") this.encounters.push(createProxy());
+    const roomMode = !r.clear ? createRoomMode(this, r) : undefined;
+    if (roomMode) this.encounters.push(roomMode);
     if (r.type === "clinic") r.cover = [RIPPERDOC_COUNTER];
     this.railCharge = 0;
     this.railCharging = false;
