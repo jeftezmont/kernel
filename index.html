@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080b10" />
+    <title>KERNEL — Arcade vectorial</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='8' fill='%23070b11'/%3E%3Cpath d='M10 37V12h7v10l10-10h10L23 25l13 12H25l-8-8v8z' fill='%2300f0ff'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 36 32" aria-hidden="true">
+            <path d="M3 27 10 4h7l-7 23zm11-11L27 4h9L21 17l9 10h-9z" /></svg
+          >KERNEL<span class="separator"></span><small>SISTEMA ARCADE</small>
+        </div>
+        <div class="tools">
+          <button id="audio" aria-label="Silenciar sonido"></button
+          ><button id="settings" aria-label="Ajustes">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 7h7m4 0h5M4 17h3m4 0h9" />
+              <circle cx="13" cy="7" r="2" />
+              <circle cx="9" cy="17" r="2" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <section id="frame">
+        <div class="rail">
+          <span><i></i> <b id="mode">SISTEMA EN LÍNEA</b></span
+          ><span id="version">SO KERNEL <strong>//</strong> V1.0</span>
+        </div>
+        <div class="viewport">
+          <canvas id="screen" aria-label="Arena de combate vectorial de KERNEL"></canvas>
+          <div class="scan"></div>
+          <div id="title">
+            <div class="eyebrow"><em></em> SISTEMA DE COMBATE VECTORIAL</div>
+            <h1>KERNEL</h1>
+            <div class="sub">COMBATE CENITAL · LLUVIA DE BALAS</div>
+            <div class="actions">
+              <button class="primary" id="start">
+                <span class="triangle"></span>JUGAR</button
+              ><button class="quiet" id="controls">
+                Controles <kbd>?</kbd>
+              </button>
+            </div>
+          </div>
+          <div id="modal" hidden></div>
+        </div>
+        <div class="rail bottom">
+          <span><i></i> <b id="link">ENLACE NEURONAL LISTO</b></span
+          ><span id="fps"></span>
+        </div>
+      </section>
+      <div class="stats">
+        <div><label id="l1">MEJOR PISO</label><strong id="s1">00</strong></div>
+        <div>
+          <label id="l2">PUNTUACIÓN MÁXIMA</label><strong id="s2">000000</strong>
+        </div>
+        <div>
+          <label id="l3">ARMA INICIAL</label
+          ><strong id="s3"><span class="disc">◎</span> Disco de plasma</strong>
+        </div>
+      </div>
+      <footer>
+        <span><i></i> SISTEMA LOCAL</span><span>TECLADO + RATÓN</span>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
