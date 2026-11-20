@@ -3,8 +3,8 @@ source: craft
 document: KERNEL · Wiki
 blockId: c766b207-f3e8-7a29-9b21-a3c784937fb6
 craftUrl: craftdocs://open?spaceId=0e92e3e6-8f0c-04b9-a009-64c691c75f28&blockId=c766b207-f3e8-7a29-9b21-a3c784937fb6
-modified: 2026-11-20T02:48:14-06:00
-synced: 2026-11-20T03:05:00-06:00
+modified: 2026-11-20T03:30:00-06:00
+synced: 2026-11-20T03:30:00-06:00
 ---
 
 Fuente única del diseño junto con el GDD. Actualizado 2026-11-20.
@@ -112,7 +112,7 @@ Orden del piso (salas del piso en orden aleatorio, salvo entrada, clínica, jefe
 | Jefe | 10 fragmentos |  |
 | Elevador → piso +1 |  | checkpoint al cerrar sector |
 
-**FIG. 2.** Hoy el código tiene un solo piso con 1 sala de cofre; las 2 salas fijas, la Bóveda y el cofre chico están aprobados y en implementación.
+**FIG. 2.** En código: 8 pisos, cada uno con sala de cofre común, sala de cofre raro, 30 % de Bóveda y 20 % de cofre chico al limpiar una sala de combate.
 
 ### Layouts de sala — Propuesta de diseño
 
@@ -198,7 +198,7 @@ Umbrales: 0 · NORMAL · OVERCLOCK · 50 · 54 · mínimo tras ventilar · SOBRE
 | Ventilando (hasta 54 °C) | −16/s |
 | Implantes | ver 05 |
 
-**FIG. 3.** Valores leídos del código el 2026-11-20. Refrigeración líquida y Sifón térmico cambian el enfriamiento (ver 05).
+**FIG. 3.** Valores leídos del código el 2026-11-20. El contador de «2 s sin matar» también se reinicia al hacer blink (con Refrigeración líquida, solo al matar). Refrigeración líquida y Sifón térmico cambian el enfriamiento (ver 05).
 
 ### FIG. 4 — Estados del calor
 
@@ -359,7 +359,7 @@ Son 10 implantes. Los 6 originales ya están en el juego; Jefté aprobó el 2026
 
 ### 01 Refrigeración líquida (comportamiento Coolant Loop) — Aprobado, en implementación
 
-Si pasas 1 s sin matar, el calor baja 8 °C/s. Ventilación más rápida: 1.8 s.
+Si pasas 1 s sin matar, el calor baja 8 °C/s. Ventilación más rápida: 1.8 s, enfriando −26 °C/s.
 
 Antes: −12 °C por kill. Ya no resta calor por kill.
 
@@ -373,7 +373,7 @@ Antes: −12 °C por kill. Ya no resta calor por kill.
 
 ### 04 Escudo de emergencia — En código
 
-Blindaje: se muestra como escudos (blindaje 2).
++1 corazón máximo y +1 corazón al instalarlo. (El blindaje 2 lo da el orbe dorado, no este implante.)
 
 ### 05 Imán de créditos — En código
 
@@ -558,7 +558,7 @@ Vida **2160**. Botín **10 fragmentos**.
 | --- | --- | --- |
 | Común | salas de cofre · cofre chico | Créditos, curación o fragmentos. |
 | Raro | salas de cofre | Un implante. 10 % de traer además un cosmético. |
-| Bóveda (legendario) | 30 % por piso | Se abre con la llave que suelta un élite o con 30 CR. Trae un legendario (NULLWALL, Mod Prisma). 25 % de cosmético. |
+| Bóveda (legendario) | 30 % por piso | Se abre con la llave que suelta un élite o con 30 CR. Siempre trae un legendario (NULLWALL o Mod Prisma, el que te falte; si ya tienes ambos, fragmentos) y además 25 % de cosmético. En código desde el prompt 20. |
 
 Los cosméticos que salen de cofres se conservan aunque mueras.
 
@@ -687,6 +687,8 @@ Solo estéticos — Aprobado, en implementación: **no cambian hitbox ni stats**
 | Arma | Skin por arma (una por cada arma) | Raro | ganar con esa arma |
 | Arma | Disco Arcoíris / Prisma (color que gira, estela y chispas arcoíris) | Legendario | Bóveda o ganar con el Disco |
 
+Nota (auditoría 2026-11-20): en código las 4 skins de arma son legendarias, y la del Disco es el propio Disco Prisma.
+
 ## 11 Controles
 
 ### Móvil — Decidido
@@ -733,6 +735,7 @@ Prompt 16, 2026-11-20.
 
 - F interactúa con cofres, Bóveda, Ripperdoc, Terminal, el ascensor de salida y NULLWALL. E ya no interactúa; Q/E cambian de arma.
 - Las puertas abiertas se cruzan caminando (WASD o joystick), sin F — En código (prompt 18).
+- Orbes de vida, créditos, llaves de Bóveda y fragmentos se recogen al pasar encima, sin F, en teclado y táctil — En código (prompt 20). El orbe de curación se queda si tienes la vida llena.
 
 ### Modo grande y pantalla completa en desktop — En código
 
@@ -743,7 +746,7 @@ Prompt 17, 2026-11-20. En PC y Mac el juego ocupa la ventana.
 | Modo grande | G o ajustes; activo por defecto en desktop; se guarda |
 | Escala | proporcional 1.8:1, sin estirar; barras en ultrawide |
 | Pantalla completa | F11 o botón ⛶ |
-| Salir | F11, o Esc (también pausa) |
+| Salir | F11 o el botón ✕ Salir. Esc solo cierra ventanas (en Chrome y Edge no saca de pantalla completa; mantenerla 2 s sí sale) |
 | En Mac | el botón ⛶, porque F11 suele estar tomado por el sistema |
 
 ### Acciones del jugador
@@ -766,5 +769,6 @@ Los 7 pendientes del 2026-11-20 quedaron como Propuesta de diseño (pendiente de
 - Prompt 17 · Terminal NULLWALL con siete registros persistentes, Modo grande (G) y pantalla completa de escritorio (F11 o botón).
 - Prompt 18 · Las puertas abiertas se cruzan caminando con el teclado o el mando táctil. F sigue activando el ascensor y los objetos interactivos.
 - Prompt 19 · El juego (/) y la wiki (/wiki/) se despliegan juntos en el Worker `kernel` de Cloudflare, en https://kernel.jeftezmont.me.
+- Prompt 20 (Claude) · Modo grande inmersivo: el piso llega a los bordes, sin barra de título ni barras negras, botones flotantes ▣ Modo grande G y ⛶ Pantalla completa F11; recogida al pasar; Esc solo cierra ventanas. Auditoría multiagente: Bóveda siempre con legendario, anillos 20/28 de DAEMON-01, créditos del piso se guardan al salir de la sala, la clínica no cobra un implante repetido, revivir con Backup en brecha deja 0 °C, ventilación hasta 54 °C, ventanas altas con scroll, foco atrapado en ventanas, controles táctiles fuera de las puertas, botón de pantalla completa y Salir al menú en la pausa.
 - Antes: pasada grande (Ripperdoc con NPC y stats, escudo del Aegis rompible, 8 pisos en 4 sectores con sus jefes, mejoras Mk II/III con mods, cosméticos y vestidor), prompt 15 (trampas por sector, precios de Ripperdoc +15 % por piso con Backup en 60, Rootkit con 60 de vida, sala NULLWALL, Q/E para armas y PEM en C) y prompt 16 (F para interactuar y teclas visibles en desktop).
 - Falta probar en iPhone físico: «Agregar a inicio» y 60 fps.
