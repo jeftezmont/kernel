@@ -191,6 +191,8 @@ export function arena(
     line(-68, 0, 68, 0, col, g.room.clear ? 1 : 5);
     line(-70, 0, -70, 14, col, 4);
     line(70, 0, 70, 14, col, 4);
+    // The bottom door is drawn turned 180°; flip its label back so it reads upright.
+    if (i === 2) { c.translate(0, 18); c.rotate(Math.PI); c.translate(0, -27); }
     label(
       g.room.clear ? roomNames[r.type].toUpperCase() : "BLOQUEADA",
       0,
