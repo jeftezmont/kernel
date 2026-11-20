@@ -4,7 +4,7 @@ document: KERNEL · Wiki
 blockId: c766b207-f3e8-7a29-9b21-a3c784937fb6
 craftUrl: craftdocs://open?spaceId=0e92e3e6-8f0c-04b9-a009-64c691c75f28&blockId=c766b207-f3e8-7a29-9b21-a3c784937fb6
 modified: 2026-11-20T02:48:14-06:00
-synced: 2026-11-20T03:40:00-06:00
+synced: 2026-11-20T03:05:00-06:00
 ---
 
 Fuente única del diseño junto con el GDD. Actualizado 2026-11-20.
@@ -131,13 +131,13 @@ También dañan a los enemigos (**30** de daño), así que se pueden usar tácti
 
 ### Sala secreta NULLWALL — Propuesta de diseño
 
-**En código desde el prompt 15 (2026-11-20):** sala secreta NULLWALL desde el piso 2 con 15 % por piso, se abre con calor ≥ 80 °C (o cualquier golpe si traes NULLWALL); dentro, Bóveda gratis, 5 fragmentos y un terminal de lore con texto provisional. Se mantiene lo ya aprobado: implante legendario en cofres al 10 % y en la Bóveda; brecha de 5 s a 100 °C (daño ×2, borra proyectiles enemigos, enemigos al 50 %); calor a 54 °C al cerrar; −1 corazón máximo (mínimo 1) y aparece un Hunter; aviso en la 3.ª brecha; 3 brechas en una partida desbloquean el cosmético Ala NULLWALL.
+**En código desde el prompt 15 (2026-11-20):** sala secreta NULLWALL desde el piso 2 con 15 % por piso, se abre con calor ≥ 80 °C (o cualquier golpe si traes NULLWALL); dentro, Bóveda gratis, 5 fragmentos y un terminal de lore (los 7 registros están en código desde el prompt 17). Se mantiene lo ya aprobado: implante legendario en cofres al 10 % y en la Bóveda; brecha de 5 s a 100 °C (daño ×2, borra proyectiles enemigos, enemigos al 50 %); calor a 54 °C al cerrar; −1 corazón máximo (mínimo 1) y aparece un Hunter; aviso en la 3.ª brecha; 3 brechas en una partida desbloquean el cosmético Ala NULLWALL.
 
 La idea histórica de desbloquear la sala con 3 brechas no se adopta. **Desde el piso 2, 15 % por piso** hay una sala secreta detrás de un muro con una marca tenue de grieta-glitch. Se abre al golpearla con calor ≥ 80 °C, o con cualquier golpe si traes NULLWALL. Dentro: 1 cofre de Bóveda gratis + 5 fragmentos + un terminal de lore (7 registros, abajo; escritos por Claude y aprobados por Jefté el 2026-11-20). Abrirla cuenta como brecha para el cosmético, pero no cuesta corazón ni invoca un Hunter.
 
-#### Terminal de lore — Aprobado, en implementación
+#### Terminal de lore — En código
 
-Aprobado por Jefté el 2026-11-20. Un registro por sala secreta encontrada, en orden (no por piso): la primera sala siempre muestra el LOG 01, aunque estés en el piso 6. Si ya leíste los 7, el terminal repite el LOG 07. Cada texto cabe en una pantalla del terminal (≤ 300 caracteres). Firma: op. cero, una runner que llegó antes que tú.
+Aprobado por Jefté y en código desde el prompt 17 (2026-11-20): el avance se guarda entre partidas. Un registro por sala secreta encontrada, en orden (no por piso): la primera sala siempre muestra el LOG 01, aunque estés en el piso 6. Si ya leíste los 7, el terminal repite el LOG 07. Cada texto cabe en una pantalla del terminal (≤ 300 caracteres). Firma: op. cero, una runner que llegó antes que tú.
 
 1. `LOG 01/07 · nodo huérfano` — si lees esto, rompiste el muro sin quemarte. bien. yo no tuve tanta suerte. me decían operadora cero. este cuarto no sale en ningún mapa de ROOT: aquí guardo lo que el kernel borra. toma los fragmentos. a mí ya no me sirven.
 2. `LOG 02/07 · calor` — el calor no es un bug. lo diseñaron así: mientras más rápido matas, más te pareces a ellos. a 100 °C el sistema te apaga para que no recuerdes lo que viste a 99. yo aprendí a no ventilar.
@@ -731,7 +731,20 @@ Ya coincidían: WASD, mouse, clic izquierdo, clic derecho o Espacio, rueda, F, E
 
 Prompt 16, 2026-11-20.
 
-- F interactúa con cofres, Bóveda, Ripperdoc, Terminal, salidas y NULLWALL. E ya no interactúa; Q/E cambian de arma.
+- F interactúa con cofres, Bóveda, Ripperdoc, Terminal, el ascensor de salida y NULLWALL. E ya no interactúa; Q/E cambian de arma.
+- Las puertas abiertas se cruzan caminando (WASD o joystick), sin F — En código (prompt 18).
+
+### Modo grande y pantalla completa en desktop — En código
+
+Prompt 17, 2026-11-20. En PC y Mac el juego ocupa la ventana.
+
+| Qué | Cómo |
+| --- | --- |
+| Modo grande | G o ajustes; activo por defecto en desktop; se guarda |
+| Escala | proporcional 1.8:1, sin estirar; barras en ultrawide |
+| Pantalla completa | F11 o botón ⛶ |
+| Salir | F11, o Esc (también pausa) |
+| En Mac | el botón ⛶, porque F11 suele estar tomado por el sistema |
 
 ### Acciones del jugador
 
@@ -746,10 +759,12 @@ Prompt 16, 2026-11-20.
 
 Los 7 pendientes del 2026-11-20 quedaron como Propuesta de diseño (pendiente de veto de Jefté): pilares, layouts y trampas, precios de la Ripperdoc, vida del Rootkit (60), munición infinita y calor (hueco por disparo en el código), sala secreta NULLWALL (adaptada) y controles de teclado y mouse. También están documentados el escudo rompible del Aegis y la UI de la Ripperdoc — Aprobado, en implementación.
 
-1. ~~Textos del terminal de lore de la sala secreta NULLWALL~~ — Resuelto 2026-11-20: Claude escribió los 7 registros y Jefté los aprobó (ver Sala secreta NULLWALL en 01 Estructura). Falta implementarlos: hoy el juego muestra un texto provisional.
+1. ~~Textos del terminal de lore de la sala secreta NULLWALL~~ — Resuelto 2026-11-20: Claude escribió los 7 registros y Jefté los aprobó (ver Sala secreta NULLWALL en 01 Estructura). En código desde el prompt 17.
 
 ## Estado de implementación · 2026-11-20
 
-- En línea en kernel.jeftezmont.me: pasada grande (Ripperdoc con NPC y stats, escudo del Aegis rompible, 8 pisos en 4 sectores con sus jefes, mejoras Mk II/III con mods, cosméticos y vestidor) y prompt 15 (trampas por sector, precios de Ripperdoc +15 % por piso con Backup en 60, Rootkit con 60 de vida, sala NULLWALL, Q/E para armas y PEM en C).
-- En curso: prompt 16 (F para interactuar y teclas visibles en desktop).
+- Prompt 17 · Terminal NULLWALL con siete registros persistentes, Modo grande (G) y pantalla completa de escritorio (F11 o botón).
+- Prompt 18 · Las puertas abiertas se cruzan caminando con el teclado o el mando táctil. F sigue activando el ascensor y los objetos interactivos.
+- Prompt 19 · El juego (/) y la wiki (/wiki/) se despliegan juntos en el Worker `kernel` de Cloudflare, en https://kernel.jeftezmont.me.
+- Antes: pasada grande (Ripperdoc con NPC y stats, escudo del Aegis rompible, 8 pisos en 4 sectores con sus jefes, mejoras Mk II/III con mods, cosméticos y vestidor), prompt 15 (trampas por sector, precios de Ripperdoc +15 % por piso con Backup en 60, Rootkit con 60 de vida, sala NULLWALL, Q/E para armas y PEM en C) y prompt 16 (F para interactuar y teclas visibles en desktop).
 - Falta probar en iPhone físico: «Agregar a inicio» y 60 fps.
