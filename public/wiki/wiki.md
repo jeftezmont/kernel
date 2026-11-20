@@ -3,8 +3,8 @@ source: craft
 document: KERNEL · Wiki
 blockId: c766b207-f3e8-7a29-9b21-a3c784937fb6
 craftUrl: craftdocs://open?spaceId=0e92e3e6-8f0c-04b9-a009-64c691c75f28&blockId=c766b207-f3e8-7a29-9b21-a3c784937fb6
-modified: 2026-11-20T04:30:00-06:00
-synced: 2026-11-20T04:30:00-06:00
+modified: 2026-11-20T05:00:00-06:00
+synced: 2026-11-20T05:00:00-06:00
 ---
 
 Fuente única del diseño junto con el GDD. Actualizado 2026-11-20.
@@ -59,6 +59,16 @@ Las armas cambian cómo te mueves, no solo los números.
 | Cofre | 2 fijas + 30 % Bóveda |
 | Clínica Ripperdoc | 1 |
 | Jefe | 1 · cierra el piso |
+
+### Dificultad — En código
+
+Prompt 23 (Claude), 2026-11-20. Se elige al iniciar la incursión y se guarda. La palanca principal es cuántos enemigos salen por sala de combate (máximo 12); la vida y los puntos se ajustan un poco.
+
+| Modo | Enemigos por sala | Vida de enemigos y jefes | Puntos |
+| --- | --- | --- | --- |
+| Fácil | ×0.65 (mínimo 1) | −15 % | ×0.75 |
+| Medio | el diseño base | base | ×1 |
+| Difícil | ×1.6, repitiendo la mezcla de la sala | +15 % | ×1.5 |
 
 ### Jugador al iniciar
 
@@ -709,9 +719,9 @@ Prompt 21 (Claude), 2026-11-20. Pedido de Jefté: en celular era difícil jugar 
 | Qué | Cómo |
 | --- | --- |
 | Pulgar izquierdo | mueve; la palanca aparece donde tocas (mitad izquierda) |
-| Apuntado y disparo | automáticos al enemigo visible más cercano, en el alcance del arma (disco 620, katana 260, escopeta 380, riel 720); marca lima sobre el objetivo |
-| Pulgar derecho | Salto, PEM y Usar; arrastrar el mando rosa apunta a mano mientras lo sostienes |
-| Ajuste | Pausa → Apuntado y disparo automáticos (activo por defecto) |
+| Apuntado y disparo | opcional: automáticos al enemigo visible más cercano, en el alcance del arma (disco 620, katana 260, escopeta 380, riel 720); marca lima sobre el objetivo |
+| Pulgar derecho | arrastrar el mando rosa apunta y dispara (si activas el automático, solo corrige la puntería); Salto, PEM y Usar |
+| Ajuste | Pausa → Apuntado y disparo automáticos (apagado por defecto desde el prompt 23) |
 | Cámara | se acerca hasta 1.8× y sigue al jugador; el minimapa y los avisos quedan fijos en pantalla |
 | Flechas en el borde | enemigos fuera de vista (rosa; jefe naranja) y puertas abiertas (cian) |
 | Piso | cuadrícula al 40 % y sin puntos; balas enemigas 1.4× más grandes con borde oscuro |
@@ -803,5 +813,6 @@ Los 7 pendientes del 2026-11-20 quedaron como Propuesta de diseño (pendiente de
 - Prompt 20 (Claude) · Modo grande inmersivo: el piso llega a los bordes, sin barra de título ni barras negras, botones flotantes ▣ Modo grande G y ⛶ Pantalla completa F11; recogida al pasar; Esc solo cierra ventanas. Auditoría multiagente: Bóveda siempre con legendario, anillos 20/28 de DAEMON-01, créditos del piso se guardan al salir de la sala, la clínica no cobra un implante repetido, revivir con Backup en brecha deja 0 °C, ventilación hasta 54 °C, ventanas altas con scroll, foco atrapado en ventanas, controles táctiles fuera de las puertas, botón de pantalla completa y Salir al menú en la pausa.
 - Prompt 21 (Claude) · Móvil jugable: apuntado y disparo automáticos, palanca flotante más grande, cámara que sigue al jugador con flechas a enemigos y puertas, piso más limpio y balas enemigas más visibles. Tipografía IBM Plex Mono en todo el juego (salvo los logotipos).
 - Prompt 22 (Claude) · Tutorial interactivo de 8 pasos, versión escritorio y versión táctil; botón Tutorial en el inicio y Repetir tutorial en la pausa.
+- Prompt 23 (Claude) · Dificultad Fácil / Medio / Difícil; apuntado automático apagado por defecto; menú de pausa táctil en dos columnas con botones de 44 px y casillas neón; las ventanas de la portada ocupan toda la pantalla en celular.
 - Antes: pasada grande (Ripperdoc con NPC y stats, escudo del Aegis rompible, 8 pisos en 4 sectores con sus jefes, mejoras Mk II/III con mods, cosméticos y vestidor), prompt 15 (trampas por sector, precios de Ripperdoc +15 % por piso con Backup en 60, Rootkit con 60 de vida, sala NULLWALL, Q/E para armas y PEM en C) y prompt 16 (F para interactuar y teclas visibles en desktop).
 - Falta probar en iPhone físico: «Agregar a inicio» y 60 fps.
