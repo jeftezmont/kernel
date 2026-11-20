@@ -27,7 +27,7 @@ import {
 } from "../data/catalog";
 import { floor, dirs, Room, Chest, type WallSide, createChest, nullwallWallPoint, rollCombatChest } from "../levels/floor";
 import { LORE_LOGS, type LoreLog } from "../data/lore";
-import { DIFFICULTY, scaleGroup, type Difficulty } from "../data/difficulty";
+import { ASSIST_MOBS, DIFFICULTY, scaleGroup, type Difficulty } from "../data/difficulty";
 import { POWERUPS, POWERUP_TUNING, randomPowerup, type PowerUpId } from "../data/powerups";
 import { readSave, writeSave, Save } from "./save";
 import { traceWall } from "./shotPath";
@@ -187,6 +187,8 @@ export class Game {
   kick = { x: 0, y: 0 };
   tactile = false;
   discRecycle = false;
+  // True while any aim assist / auto-fire is on: rooms spawn more mobs to keep the challenge.
+  assisted = false;
   railAiming = false;
   railCharge = 0;
   private railCharging = false;
@@ -538,11 +540,13 @@ export class Game {
       else {
         let spawns = this.roomSpawns.get(r);
         if (!spawns) {
-          const group = scaleGroup(this.combatGroup(), this.difficulty);
+          const group = scaleGroup(this.combatGroup(), this.difficulty, this.assisted ? ASSIST_MOBS : 1);
           const away = Math.atan2(H / 2 - y, W / 2 - x);
           spawns = group.map((k, i) => {
             const a = away + i * TAU / group.length;
-            return { k, x: W / 2 + Math.cos(a) * 230, y: H / 2 + Math.sin(a) * 130 };
+            // Big groups alternate between two rings so they don't stack on one ellipse.
+            const ring = group.length > 8 && i % 2 ? 1.5 : 1;
+            return { k, x: W / 2 + Math.cos(a) * 230 * ring, y: H / 2 + Math.sin(a) * 130 * ring };
           });
           this.roomSpawns.set(r, spawns);
         }
@@ -556,7 +560,7 @@ export class Game {
     const early = firstFloorEncounters[this.introductoryRoom];
     if (early) return early;
     const kinds: Kind[] = ["sentry", "node", "hunter", "aegis"];
-    const count = Math.min(8, 3 + this.level);
+    const count = Math.min(9, 4 + this.level);
     const offset = Math.floor(Math.random() * kinds.length);
     const group = Array.from({ length: count }, (_, i) => kinds[(i + offset) % kinds.length]);
     const current = cycleFloor(this.level);

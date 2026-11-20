@@ -62,13 +62,15 @@ Las armas cambian cómo te mueves, no solo los números.
 
 ### Dificultad — En código
 
-Prompt 23 (Claude), 2026-11-20. Se elige al iniciar la incursión y se guarda. La palanca principal es cuántos enemigos salen por sala de combate (máximo 12); la vida y los puntos se ajustan un poco.
+Prompt 23 (Claude), 2026-11-20. Se elige al iniciar la incursión y se guarda. La palanca principal es cuántos enemigos salen por sala de combate (máximo 16); la vida y los puntos se ajustan un poco. Subido en el prompt 35: las salas se veían vacías y con apuntado asistido el juego era fácil.
 
 | Modo | Enemigos por sala | Vida de enemigos y jefes | Puntos |
 | --- | --- | --- | --- |
-| Fácil | ×0.65 (mínimo 1) | −15 % | ×0.75 |
-| Medio | el diseño base | base | ×1 |
-| Difícil | ×1.6, repitiendo la mezcla de la sala | +15 % | ×1.5 |
+| Fácil | ×0.9 | −15 % | ×0.75 |
+| Medio | ×1.35 | base | ×1 |
+| Difícil | ×2 | +15 % | ×1.5 |
+
+Base por sala (antes de multiplicar): 4 + piso, máximo 9. Con apuntado asistido o disparo automático activos (celular o escritorio), las salas traen ×1.3 enemigos más. Máximo 16 por sala. Ejemplo en piso 1: Medio 7 (9 con asistido), Difícil 10 (13 con asistido).
 
 ### Jugador al iniciar
 
@@ -841,5 +843,6 @@ Los 7 pendientes del 2026-11-20 quedaron como Propuesta de diseño (pendiente de
 - Prompt 31 (Claude) · Apuntado asistido opcional en escritorio (Pausa → Apuntado asistido, apagado por defecto): el disparo se pega al enemigo más cercano a la dirección del cursor (cono de ±17°) y lo marca en lima.
 - Prompt 32 (Claude) · En celular con apuntado asistido, un disparo nuevo reemplaza al disco que sigue rebotando (en escritorio sigue el disco único). NULLWALL ya sale de cofres (10 %) y Bóveda sin comprarlo en la Terminal, y se quitó de la Terminal. Revivir con Backup de conciencia ya no cuenta como muerte. Turnstile (captcha) preparado pero comentado, en espera de las llaves.
 - Prompt 33 (Claude + agentes) · Menús rehechos: barra superior con título y ✕, pantalla completa en celular y pestañas numeradas (Pausa: 1 Partida · 2 Ajustes · 3 Cuenta · 4 Controles; Inventario: 1 Armas · 2 Implantes · 3 Baúl; Ripperdoc: 1 Stock · 2 Taller · 3 Equipo; Vestidor: 1 Casco · 2 Chamarra · 3 Módulo · 4 Color · 5 Skins). Auditoría completa: arreglado el inventario que no abría, el disco en celular, el tutorial trabado, Fácil sin enemigos de sector, brecha + revivir, y la seguridad de cuentas (bloqueo de intentos, cambio de contraseña, fragmentos gastados que regresaban al sincronizar, enlace de correo).
+- Prompt 35 (Claude) · Más enemigos por sala en los tres modos (Fácil ×0.9, Medio ×1.35, Difícil ×2, base 4 + piso) y ×1.3 extra con apuntado asistido o disparo automático; máximo 16, en dos anillos.
 - Antes: pasada grande (Ripperdoc con NPC y stats, escudo del Aegis rompible, 8 pisos en 4 sectores con sus jefes, mejoras Mk II/III con mods, cosméticos y vestidor), prompt 15 (trampas por sector, precios de Ripperdoc +15 % por piso con Backup en 60, Rootkit con 60 de vida, sala NULLWALL, Q/E para armas y PEM en C) y prompt 16 (F para interactuar y teclas visibles en desktop).
 - Falta probar en iPhone físico: «Agregar a inicio» y 60 fps.

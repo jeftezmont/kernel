@@ -190,6 +190,11 @@ let autoAim = readAutoAim();
 let aimAssist = readAimAssist();
 // Prompt 31: optional aim assist on desktop too (off by default; the mouse already aims precisely).
 let deskAssist = (() => { try { return localStorage.getItem("kernel-aim-assist-desktop") === "on"; } catch { return false; } })();
+function syncAssistFlags() {
+  if (!g) return;
+  syncAssistFlags();
+  g.assisted = coarse.matches ? aimAssist || autoAim : deskAssist;
+}
 // With the assist on, the shot snaps to the enemy closest to the cursor direction (narrow cone).
 const deskAim = (game: Game) => {
   const t = deskAssist ? coneTarget(game, Math.atan2(py - game.p.y, px - game.p.x), 0.3) : undefined;
@@ -750,9 +755,9 @@ el("modal").onchange = (e) => {
   if (selector.id === "start-weapon") startingWeapon = Number(selector.value);
   if (selector.id === "large-mode") { toggleLargeMode(); return; }
   if (selector.id === "tips") { setTipsEnabled(!tipsEnabled()); return; }
-  if (selector.id === "desk-assist") { deskAssist = !deskAssist; try { localStorage.setItem("kernel-aim-assist-desktop", deskAssist ? "on" : "off"); } catch {} return; }
-  if (selector.id === "aim-assist") { aimAssist = !aimAssist; writeAimAssist(aimAssist); if (g) g.discRecycle = coarse.matches && aimAssist; return; }
-  if (selector.id === "auto-aim") { autoAim = !autoAim; writeAutoAim(autoAim); document.body.classList.toggle("auto-aim", autoAim); return; }
+  if (selector.id === "desk-assist") { deskAssist = !deskAssist; try { localStorage.setItem("kernel-aim-assist-desktop", deskAssist ? "on" : "off"); } catch {} syncAssistFlags(); return; }
+  if (selector.id === "aim-assist") { aimAssist = !aimAssist; writeAimAssist(aimAssist); syncAssistFlags(); return; }
+  if (selector.id === "auto-aim") { autoAim = !autoAim; writeAutoAim(autoAim); document.body.classList.toggle("auto-aim", autoAim); syncAssistFlags(); return; }
   if (selector.id !== "control-mode") return;
   if (selector.value !== "teclado" && selector.value !== "raton") return;
   control = desktopControl = selector.value;
