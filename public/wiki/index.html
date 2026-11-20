@@ -366,6 +366,7 @@ code{font:500 .88em var(--mono);color:var(--cyan);background:color-mix(in srgb,v
 .facts div:nth-child(4n){border-right:0}
 .facts dd{margin:6px 0 0;font-size:13.5px;color:#fff}
 /* terminal de lore */
+div.term{border:1px solid var(--amber);margin:10px 0;padding:2px 12px;background:rgba(0,0,0,.25)}
 .term{border-color:var(--amber);box-shadow:0 0 24px color-mix(in srgb,var(--amber) 15%,transparent)}
 .term .sub-h{background:color-mix(in srgb,var(--amber) 8%,transparent);border-bottom-color:color-mix(in srgb,var(--amber) 40%,transparent)}
 .term .sub-t .lbl{color:var(--amber)}
@@ -487,11 +488,11 @@ var ST=[
   {k:"pro",re:/^propuesta/i},{k:"tbd",re:/^por definir/i},{k:"leg",re:/^legendari/i}];
 function stKey(t){t=t.trim();for(var i=0;i<ST.length;i++)if(ST[i].re.test(t))return ST[i].k;return ""}
 function chip(t){var k=stKey(t);return '<span class="st '+k+'">'+t.trim().replace(/[.:]$/,"")+'</span>'}
-var ST_RE=/(?:—\s*|^)(Decidido|En código|Aprobado, en implementación|Aprobado|Propuesta de diseño|Por definir|Legendario)\b/g;
+var ST_RE=/—\s*(Decidido|En código|Aprobado, en implementación|Aprobado|Propuesta de diseño|Por definir|Legendario)\b|^(Propuesta de diseño)\b/g;
 function inline(s){
-  s=esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
+  s=esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/~~(.+?)~~/g,"<s>$1</s>");
   s=s.replace(/<strong>([^<]*)<\/strong>/g,function(m,t){return stKey(t)&&stKey(t)!=="leg"?chip(t):m});
-  return s.replace(ST_RE,function(m,t){return chip(t)});
+  return s.replace(ST_RE,function(m,t,u){return chip(t||u)});
 }
 function status(html){var m=html.match(/class="st (dec|cod|apr|pro|tbd)"/);return m?m[1]:(/por definir/i.test(html)?"tbd":"")}
 function headInfo(raw){
@@ -541,6 +542,8 @@ function blocksHTML(bs){
     if(b.t==="h4")return '<h4 class="h4">'+b.html+'</h4>';
     if(b.t==="p")return '<p data-st="'+status(b.html)+'">'+b.html+'</p>';
     if(b.t==="table")return tableHTML(b);
+    if(b.t==="ol"&&b.items.every(function(i){return /^<code>LOG /.test(i)}))
+      return '<div class="term" id="terminal-de-lore"><ol class="logs">'+b.items.map(function(h){var m=h.match(/^<code>([^<]+)<\/code>\s*—\s*([\s\S]*)$/);return '<li class="log"><span class="log-h">&gt; '+(m?m[1]:"log")+'</span><span class="log-b">'+(m?m[2]:h)+'</span></li>'}).join("")+'</ol></div>';
     var tag=b.t==="ol"?"ol":"ul";
     return '<'+tag+'>'+b.items.map(function(i){return '<li data-st="'+status(i)+'">'+i+'</li>'}).join("")+'</'+tag+'>';
   }).join("");
@@ -604,7 +607,7 @@ function loreHTML(l){
 function build(d,lore){
   var toc=[],out="";
   d.secs.forEach(function(s,i){
-    var raw=s.title,mm=raw.match(/^(\d+)\s+(.*)$/),no=mm?mm[1]:"00",title=mm?mm[2]:raw,id=slug(title);
+    var raw=s.title,mm=raw.match(/^(\d+)\s+(.*)$/),no=mm?mm[1]:"◆",title=mm?mm[2]:raw,id=slug(title);
     var cards=/^(jefes|implantes|pilares)/i.test(title);
     toc.push('<li><a href="#'+id+'" data-id="'+id+'"><b>'+no+'</b><span>'+esc(title)+'</span></a></li>');
     var body=blocksHTML(s.blocks),subs="";
@@ -625,7 +628,7 @@ function build(d,lore){
     out='<section class="intro"><div class="content">'+blocksHTML(rest)+'</div>'+(facts.length?'<dl class="facts">'+facts.map(function(f){var m=f.match(/^<strong>([^<]+):<\/strong>\s*([\s\S]*)$/);return '<div><dt class="lbl">'+m[1].toLowerCase()+'</dt><dd>'+m[2]+'</dd></div>'}).join("")+'</dl>':'')+'</section>'+out;
   }
   $("#doc").innerHTML=out;
-  $("#tocList").innerHTML='<li><a href="#calculadora" data-id="calculadora"><b>▸</b><span>Calculadora</span></a></li>'+toc.join("")+(lore?'<li class="tsub"><a href="#terminal-de-lore" data-id="terminal-de-lore"><b></b><span>Terminal de lore · propuesta</span></a></li>':'');
+  $("#tocList").innerHTML='<li><a href="#calculadora" data-id="calculadora"><b>▸</b><span>Calculadora</span></a></li>'+toc.join("")+($("#terminal-de-lore",tmpDoc(out))?'<li class="tsub"><a href="#terminal-de-lore" data-id="terminal-de-lore"><b></b><span>Terminal de lore</span></a></li>':'');
   markNumbers($("#doc"));
   var mod=d.meta.modified?new Date(d.meta.modified):null,syn=d.meta.synced?new Date(d.meta.synced):null;
   var fmt=function(x){return x.toLocaleString("es-MX",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})};
@@ -717,7 +720,8 @@ $("#dCalc").addEventListener("click",function(){$("#calculadora").scrollIntoView
 
 /* ── load the Craft snapshot (+ lore proposal) ── */
 var get=function(f){return fetch(f,{cache:"no-cache"}).then(function(r){if(!r.ok)throw r.status;return r.text()})};
-Promise.all([get("wiki.md"),get("lore.md").catch(function(){return null})]).then(function(r){build(parse(r[0]),r[1]?parse(r[1]):null)})
+function tmpDoc(html){var d=document.createElement("div");d.innerHTML=html;return d}
+get("wiki.md").then(function(t){build(parse(t),null)})
 .catch(function(e){console.error(e);$("#doc").innerHTML='<p class="loading">no se pudo cargar wiki.md</p>'});
 })();
 </script>

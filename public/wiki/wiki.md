@@ -3,8 +3,8 @@ source: craft
 document: KERNEL · Wiki
 blockId: c766b207-f3e8-7a29-9b21-a3c784937fb6
 craftUrl: craftdocs://open?spaceId=0e92e3e6-8f0c-04b9-a009-64c691c75f28&blockId=c766b207-f3e8-7a29-9b21-a3c784937fb6
-modified: 2026-11-20T02:39:54-06:00
-synced: 2026-11-20T03:10:00-06:00
+modified: 2026-11-20T02:48:14-06:00
+synced: 2026-11-20T03:40:00-06:00
 ---
 
 Fuente única del diseño junto con el GDD. Actualizado 2026-11-20.
@@ -131,9 +131,21 @@ También dañan a los enemigos (**30** de daño), así que se pueden usar tácti
 
 ### Sala secreta NULLWALL — Propuesta de diseño
 
-En el código actual NULLWALL **no está** (solo los 6 implantes originales). Se mantiene lo ya aprobado: implante legendario en cofres al 10 % y en la Bóveda; brecha de 5 s a 100 °C (daño ×2, borra proyectiles enemigos, enemigos al 50 %); calor a 54 °C al cerrar; −1 corazón máximo (mínimo 1) y aparece un Hunter; aviso en la 3.ª brecha; 3 brechas en una partida desbloquean el cosmético Ala NULLWALL.
+**En código desde el prompt 15 (2026-11-20):** sala secreta NULLWALL desde el piso 2 con 15 % por piso, se abre con calor ≥ 80 °C (o cualquier golpe si traes NULLWALL); dentro, Bóveda gratis, 5 fragmentos y un terminal de lore con texto provisional. Se mantiene lo ya aprobado: implante legendario en cofres al 10 % y en la Bóveda; brecha de 5 s a 100 °C (daño ×2, borra proyectiles enemigos, enemigos al 50 %); calor a 54 °C al cerrar; −1 corazón máximo (mínimo 1) y aparece un Hunter; aviso en la 3.ª brecha; 3 brechas en una partida desbloquean el cosmético Ala NULLWALL.
 
-La idea histórica de desbloquear la sala con 3 brechas no se adopta. **Desde el piso 2, 15 % por piso** hay una sala secreta detrás de un muro con una marca tenue de grieta-glitch. Se abre al golpearla con calor ≥ 80 °C, o con cualquier golpe si traes NULLWALL. Dentro: 1 cofre de Bóveda gratis + 5 fragmentos + un terminal de lore (texto por definir: **tarea para Claude**, con visto bueno de Jefté). Abrirla cuenta como brecha para el cosmético, pero no cuesta corazón ni invoca un Hunter.
+La idea histórica de desbloquear la sala con 3 brechas no se adopta. **Desde el piso 2, 15 % por piso** hay una sala secreta detrás de un muro con una marca tenue de grieta-glitch. Se abre al golpearla con calor ≥ 80 °C, o con cualquier golpe si traes NULLWALL. Dentro: 1 cofre de Bóveda gratis + 5 fragmentos + un terminal de lore (7 registros, abajo; escritos por Claude y aprobados por Jefté el 2026-11-20). Abrirla cuenta como brecha para el cosmético, pero no cuesta corazón ni invoca un Hunter.
+
+#### Terminal de lore — Aprobado, en implementación
+
+Aprobado por Jefté el 2026-11-20. Un registro por sala secreta encontrada, en orden (no por piso): la primera sala siempre muestra el LOG 01, aunque estés en el piso 6. Si ya leíste los 7, el terminal repite el LOG 07. Cada texto cabe en una pantalla del terminal (≤ 300 caracteres). Firma: op. cero, una runner que llegó antes que tú.
+
+1. `LOG 01/07 · nodo huérfano` — si lees esto, rompiste el muro sin quemarte. bien. yo no tuve tanta suerte. me decían operadora cero. este cuarto no sale en ningún mapa de ROOT: aquí guardo lo que el kernel borra. toma los fragmentos. a mí ya no me sirven.
+2. `LOG 02/07 · calor` — el calor no es un bug. lo diseñaron así: mientras más rápido matas, más te pareces a ellos. a 100 °C el sistema te apaga para que no recuerdes lo que viste a 99. yo aprendí a no ventilar.
+3. `LOG 03/07 · nullwall` — la NULLWALL no protege a la red de nosotros. nos protege de lo que hay del otro lado. cada brecha me quitó un pedazo. contaba mis corazones como quien cuenta los dedos después de una explosión.
+4. `LOG 04/07 · daemons` — los jefes no son guardias. son copias. PROXY tenía mi voz. FORK caminaba como yo. ROOT los compila con lo que deja cada runner que cae. no mueras aquí abajo: le das material.
+5. `LOG 05/07 · ripperdoc` — la Ripperdoc vende backups de conciencia a 60 CR. nunca pregunta de quién es la conciencia que te devuelve. yo desperté tres veces. no estoy segura de que la tercera fuera yo.
+6. `LOG 06/07 · sector rosa` — allá abajo la luz no falla. ROOT apagó las lámparas para no tener que verse. GHOST es lo que queda de alguien que casi lo logra. si lo encuentras, no lo mires mucho tiempo.
+7. `LOG 07/07 · fin de archivo` — ROOT // KERNEL no es el final. es la puerta. cuando lo venzas, el sistema te dirá que ganaste. fíjate bien quién escribe la pantalla de victoria. — op. cero
 
 ## 02 Overclock
 
@@ -696,7 +708,9 @@ Teléfono en horizontal a pantalla completa con dos joysticks táctiles que no s
 | iPad / Android | fullscreen |
 | Controles | sin encimarse |
 
-### Teclado y mouse — Propuesta de diseño
+### Teclado y mouse — En código
+
+Prompt 15, 2026-11-20.
 
 | Acción | Control |
 | --- | --- |
@@ -713,6 +727,12 @@ Teléfono en horizontal a pantalla completa con dos joysticks táctiles que no s
 
 Ya coincidían: WASD, mouse, clic izquierdo, clic derecho o Espacio, rueda, F, Esc. Cambios: **1–4** (hoy 1–3; el slot 4 vacío no inventa un 4.º espacio de inventario), **Q/E** ciclan armas (hoy Q es PEM y E abre el inventario), **Tab** abre el baúl, **M** abre el mapa. El PEM, que el esquema objetivo no asignaba, se mueve a **C**. Se quedan R y ?.
 
+### Teclas visibles en desktop — Aprobado, en implementación
+
+Prompt 16, 2026-11-20.
+
+- F interactúa con cofres, Bóveda, Ripperdoc, Terminal, salidas y NULLWALL. E ya no interactúa; Q/E cambian de arma.
+
 ### Acciones del jugador
 
 | Acción | Nota |
@@ -726,4 +746,10 @@ Ya coincidían: WASD, mouse, clic izquierdo, clic derecho o Espacio, rueda, F, E
 
 Los 7 pendientes del 2026-11-20 quedaron como Propuesta de diseño (pendiente de veto de Jefté): pilares, layouts y trampas, precios de la Ripperdoc, vida del Rootkit (60), munición infinita y calor (hueco por disparo en el código), sala secreta NULLWALL (adaptada) y controles de teclado y mouse. También están documentados el escudo rompible del Aegis y la UI de la Ripperdoc — Aprobado, en implementación.
 
-1. Textos del terminal de lore de la sala secreta NULLWALL — tarea para Claude: escribirlos con el tono del juego y pasarlos a Jefté para su visto bueno — Por definir
+1. ~~Textos del terminal de lore de la sala secreta NULLWALL~~ — Resuelto 2026-11-20: Claude escribió los 7 registros y Jefté los aprobó (ver Sala secreta NULLWALL en 01 Estructura). Falta implementarlos: hoy el juego muestra un texto provisional.
+
+## Estado de implementación · 2026-11-20
+
+- En línea en kernel.jeftezmont.me: pasada grande (Ripperdoc con NPC y stats, escudo del Aegis rompible, 8 pisos en 4 sectores con sus jefes, mejoras Mk II/III con mods, cosméticos y vestidor) y prompt 15 (trampas por sector, precios de Ripperdoc +15 % por piso con Backup en 60, Rootkit con 60 de vida, sala NULLWALL, Q/E para armas y PEM en C).
+- En curso: prompt 16 (F para interactuar y teclas visibles en desktop).
+- Falta probar en iPhone físico: «Agregar a inicio» y 60 fps.
