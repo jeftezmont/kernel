@@ -3,8 +3,8 @@ source: craft
 document: KERNEL · Wiki
 blockId: c766b207-f3e8-7a29-9b21-a3c784937fb6
 craftUrl: craftdocs://open?spaceId=0e92e3e6-8f0c-04b9-a009-64c691c75f28&blockId=c766b207-f3e8-7a29-9b21-a3c784937fb6
-modified: 2026-11-20T04:00:00-06:00
-synced: 2026-11-20T04:00:00-06:00
+modified: 2026-11-20T04:30:00-06:00
+synced: 2026-11-20T04:30:00-06:00
 ---
 
 Fuente única del diseño junto con el GDD. Actualizado 2026-11-20.
@@ -718,6 +718,21 @@ Prompt 21 (Claude), 2026-11-20. Pedido de Jefté: en celular era difícil jugar 
 
 El Rootkit solo se apunta a menos de 180 px (o con la Córnea táctica).
 
+### Tutorial — En código
+
+Prompt 22 (Claude), 2026-11-20. Interactivo: cada paso se completa haciendo la acción. Sale solo en la primera partida; se repite con el botón Tutorial del inicio o con Pausa → Repetir tutorial; se puede saltar. Hay una versión de escritorio (teclas y mouse) y otra táctil (palanca, SALTO, apuntado automático).
+
+| # | Paso | Se completa al |
+| --- | --- | --- |
+| 1 | Moverte | moverte un poco (WASD o la palanca izquierda) |
+| 2 | Salto | hacer blink (Espacio / clic derecho, o SALTO) |
+| 3 | Puertas | cruzar a otra sala caminando |
+| 4 | Combate | eliminar un enemigo (mouse, o disparo automático) |
+| 5 | Calor y Overclock | limpiar la sala o a los 10 s |
+| 6 | Recoger | a los 6 s |
+| 7 | Armas, inventario y PEM | a los 8 s |
+| 8 | Listo | a los 6 s |
+
 ### Pantalla completa — Aprobado, en implementación
 
 | Plataforma | Cómo |
@@ -787,5 +802,6 @@ Los 7 pendientes del 2026-11-20 quedaron como Propuesta de diseño (pendiente de
 - Prompt 19 · El juego (/) y la wiki (/wiki/) se despliegan juntos en el Worker `kernel` de Cloudflare, en https://kernel.jeftezmont.me.
 - Prompt 20 (Claude) · Modo grande inmersivo: el piso llega a los bordes, sin barra de título ni barras negras, botones flotantes ▣ Modo grande G y ⛶ Pantalla completa F11; recogida al pasar; Esc solo cierra ventanas. Auditoría multiagente: Bóveda siempre con legendario, anillos 20/28 de DAEMON-01, créditos del piso se guardan al salir de la sala, la clínica no cobra un implante repetido, revivir con Backup en brecha deja 0 °C, ventilación hasta 54 °C, ventanas altas con scroll, foco atrapado en ventanas, controles táctiles fuera de las puertas, botón de pantalla completa y Salir al menú en la pausa.
 - Prompt 21 (Claude) · Móvil jugable: apuntado y disparo automáticos, palanca flotante más grande, cámara que sigue al jugador con flechas a enemigos y puertas, piso más limpio y balas enemigas más visibles. Tipografía IBM Plex Mono en todo el juego (salvo los logotipos).
+- Prompt 22 (Claude) · Tutorial interactivo de 8 pasos, versión escritorio y versión táctil; botón Tutorial en el inicio y Repetir tutorial en la pausa.
 - Antes: pasada grande (Ripperdoc con NPC y stats, escudo del Aegis rompible, 8 pisos en 4 sectores con sus jefes, mejoras Mk II/III con mods, cosméticos y vestidor), prompt 15 (trampas por sector, precios de Ripperdoc +15 % por piso con Backup en 60, Rootkit con 60 de vida, sala NULLWALL, Q/E para armas y PEM en C) y prompt 16 (F para interactuar y teclas visibles en desktop).
 - Falta probar en iPhone físico: «Agregar a inicio» y 60 fps.
