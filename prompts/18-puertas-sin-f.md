@@ -28,14 +28,6 @@ Jefté's call (2026-11-20): showing `F · SALIR` at every door is annoying. Movi
 - [ ] Pressing F at a door does nothing.
 - [ ] Chests, Bóveda, Ripperdoc, terminal, NULLWALL wall, pickups and the boss exit still show their F prompt and work.
 - [ ] Closed doors stay closed and show nothing.
-- [ ] Deployed with `npx wrangler deploy` to the `kernel` worker; https://kernel.jeftezmont.me/ and https://kernel.jeftezmont.me/wiki/ both load.
-
-## Deploy: everything goes to the `kernel` worker (applies to prompts 17 and 18)
-
-- The only deploy target is the Cloudflare Worker **`kernel`**, served at **https://kernel.jeftezmont.me** (game at `/`, wiki at `/wiki/`). Config: `wrangler.jsonc` in the repo root (static assets from `./dist`, SPA fallback, custom domain `kernel.jeftezmont.me`).
-- Deploy with `npm run build` and then `npx wrangler deploy` from the repo root. Do not create a new Worker, Pages project, subdomain or preview URL as the final target, and do not change the route or the custom domain.
-- `public/wiki/` (`index.html`, `wiki.md`) is copied into `dist/wiki/` by the build. Do not delete or overwrite it; after deploying, check that https://kernel.jeftezmont.me/wiki/ still loads.
-- After deploying, check https://kernel.jeftezmont.me/ loads the new build (new asset hashes) on desktop and phone.
 
 ## Deliverable
 
