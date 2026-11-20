@@ -20,10 +20,20 @@ Bajas 8 pisos en 4 sectores hasta ROOT // KERNEL. Cada kill sube tu calor; desde
 | Ranura 3 · power-up | 3 | tarjeta 3 |
 | Interactuar | F | USAR |
 | Inventario | Tab | INV |
+| Mapa del piso | M o botón Mapa | tocar el minimapa |
 | Pausa y menús | Esc (1–4 cambian de pestaña) | ⏸ |
 | Modo grande / pantalla completa | G / F11 | — |
 
 Puertas y objetos no necesitan tecla: se cruzan y se recogen caminando.
+
+## Pisos
+
+- **Dos rutas al jefe** desde el piso 2: una corta (2 salas) y una larga (4–5 salas con cofres, élite y a veces bóveda). Se juntan en una sala de **Respiro** (+1 vida y núcleo frío, una vez por piso) antes del jefe.
+- **Salas con objetivo:** Oleadas, Sobrevive 30 s, Núcleo, Élite (suelta llave de bóveda), Zona fría y Mini-jefe en pisos pares.
+- **Coberturas por sector:** cada uno de los 4 sectores tiene sus propias plantillas.
+- **Evento de piso:** uno al azar por piso, de 10 posibles (por ejemplo «Apagón»).
+- **Modo sin fin:** tras vencer al kernel, antes de cada piso eliges 1 de 3 modificadores (12 en total). Se acumulan y suben la dificultad y los puntos.
+- **Minimapa y mapa:** el minimapa muestra las salas con un icono por tipo; el mapa completo pausa el juego y enseña las dos rutas, el evento activo y una leyenda.
 
 ## Estructura del repo
 
@@ -31,9 +41,13 @@ Puertas y objetos no necesitan tecla: se cruzan y se recogen caminando.
 index.html            página del juego (SEO, Open Graph, JSON-LD)
 src/
   main.ts             bucle principal, entrada, HUD, menús, cuenta
-  game/               simulación: sim.ts, jefes por sector, autoAim, tutorial, save, input
-  data/               catálogo, dificultad, power-ups, lore, cosméticos, tienda
-  render/             arena, armas, cámara táctil, Ripperdoc, inventario, vestidor, lore
+  game/               simulación: sim.ts, jefes por sector, objetivos de sala, eventos de piso,
+                      modo sin fin, autoAim, tutorial, save, input
+  levels/             generación del piso (rutas, salas, coberturas)
+  data/               catálogo, dificultad, power-ups, lore, cosméticos, tienda,
+                      eventos, modificadores, plantillas por sector
+  render/             arena, minimapa y mapa, armas, cámara táctil, Ripperdoc, inventario,
+                      vestidor, lore
   net/account.ts      cliente de cuentas y guardado en la nube
   style.css, mobile.css
 worker/index.ts       Worker de Cloudflare: API /api/* (cuentas, sesiones, partidas)
