@@ -21,6 +21,9 @@ export interface Env {
   APPLE_KEY_ID?: string;
   APPLE_PRIVATE_KEY?: string;
   RESEND_API_KEY?: string;
+  // Turnstile (off for now)
+  TURNSTILE_SITEKEY?: string;
+  TURNSTILE_SECRET?: string;
 }
 
 const SESSION_COOKIE = "kernel_session";
@@ -133,9 +136,29 @@ async function recordLogin(env: Env, ip: string, email: string, success: boolean
 const passwordProblem = (p: string) =>
   p.length < 10 ? "La contraseña debe tener al menos 10 caracteres" : p.length > 200 ? "Contraseña demasiado larga" : null;
 
+// ── Turnstile (captcha, like isnomCMS) ── OFF until the keys exist (prompt 32) ──
+// To turn on: 1) create a Turnstile widget for kernel.jeftezmont.me; 2) set TURNSTILE_SITEKEY in
+// wrangler.jsonc and run `npx wrangler secret put TURNSTILE_SECRET`; 3) uncomment this function, the
+// two calls in register() / login(), the `turnstile` line in providers(), and the widget in
+// src/main.ts (search "Turnstile").
+//
+// async function verifyTurnstile(env: Env, req: Request, token: string | undefined) {
+//   if (!env.TURNSTILE_SECRET) return true; // not configured: don't block
+//   if (!token) return false;
+//   const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+//     method: "POST",
+//     body: new URLSearchParams({
+//       secret: env.TURNSTILE_SECRET, response: token, remoteip: req.headers.get("CF-Connecting-IP") ?? "",
+//     }),
+//   });
+//   const data = await res.json() as { success?: boolean; hostname?: string };
+//   return data.success === true && data.hostname === env.RP_ID;
+// }
+
 async function register(env: Env, req: Request) {
   const { email: raw, password = "" } = await req.json() as { email?: string; password?: string };
   const email = (raw ?? "").trim().toLowerCase();
+  // Turnstile (off): const { turnstile } = body; if (!await verifyTurnstile(env, req, turnstile)) return error(400, "No pudimos validar el CAPTCHA. Intenta de nuevo.");
   if (!EMAIL_RE.test(email)) return error(400, "Correo no válido");
   const problem = passwordProblem(password);
   if (problem) return error(400, problem);
@@ -152,6 +175,7 @@ async function login(env: Env, req: Request) {
   const email = (raw ?? "").trim().toLowerCase();
   const ip = req.headers.get("CF-Connecting-IP") ?? "?";
   if (await tooManyLogins(env, ip, email)) return error(429, "Demasiados intentos. Intenta de nuevo en unos minutos.");
+  // Turnstile (off): if (!await verifyTurnstile(env, req, turnstile)) { await recordLogin(env, ip, email, false); return error(400, "No pudimos validar el CAPTCHA. Intenta de nuevo."); }
   const user = await env.DB.prepare("SELECT id, password_hash FROM users WHERE email = ?").bind(email).first<{ id: string; password_hash: string | null }>();
   const ok = !!user && await checkPassword(password, user.password_hash);
   await recordLogin(env, ip, email, ok);
@@ -186,6 +210,7 @@ async function userForIdentity(env: Env, provider: string, subject: string, emai
 function providers(env: Env) {
   return {
     password: true,
+    // turnstile: env.TURNSTILE_SITEKEY || null, // Turnstile (off): the client renders the widget with this key
     passkey: true,
     // Prompt 28: Google and Apple are off; see the commented OAuth section below.
     google: false, // !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),

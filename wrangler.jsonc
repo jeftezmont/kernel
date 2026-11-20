@@ -30,9 +30,11 @@
     // "APPLE_SERVICES_ID": "",
     // "APPLE_TEAM_ID": "",
     // "APPLE_KEY_ID": "",
+    // Turnstile captcha for register / login (off until the widget exists; see worker/index.ts).
+    // "TURNSTILE_SITEKEY": "",
     // Email links go out through Resend (same provider as cvltmag). The sender domain must be verified there.
     "FROM_EMAIL": "KERNEL <kernel@cvltmag.net>"
   },
-  // Secrets (wrangler secret put): RESEND_API_KEY. (GOOGLE_CLIENT_SECRET / APPLE_PRIVATE_KEY when OAuth returns.)
+  // Secrets (wrangler secret put): RESEND_API_KEY, TURNSTILE_SECRET (when Turnstile is turned on). (GOOGLE_CLIENT_SECRET / APPLE_PRIVATE_KEY when OAuth returns.)
   "observability": { "enabled": true }
 }

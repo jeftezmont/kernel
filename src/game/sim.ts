@@ -186,6 +186,7 @@ export class Game {
   shieldShake = 0;
   kick = { x: 0, y: 0 };
   tactile = false;
+  discRecycle = false;
   railAiming = false;
   railCharge = 0;
   private railCharging = false;
@@ -452,7 +453,8 @@ export class Game {
     this.noticeTime = 2.2;
   }
   private availableImplant(index: number) {
-    return this.save.unlocks.implants.includes(index) &&
+    // Prompt 32: NULLWALL is a chest/vault legendary; it no longer needs a Terminal unlock.
+    return (index === IMPLANT.nullwall || this.save.unlocks.implants.includes(index)) &&
       !this.mods.has(index) && !this.stash.includes(implants[index]);
   }
   effect(type: string, p: Point, color: string, life = 0.45, label = ""): Fx {
@@ -849,8 +851,15 @@ export class Game {
     const { level, mod } = this.weaponUpgrade();
     const d = (hot ? tuning.heat.overclockDamage : 1) * weaponDamageMultiplier(level);
     const b = this.mods.has(IMPLANT.ricochet) ? tuning.ricochet.extraBounces : 0;
-    if (w === 0 && this.shots.filter((s) => s.type === "disc").length >=
-      (mod === "doubleDisc" ? upgrades.doubleDisc.limit : 1)) return;
+    if (w === 0) {
+      const discs = this.shots.filter((s) => s.type === "disc");
+      if (discs.length >= (mod === "doubleDisc" ? upgrades.doubleDisc.limit : 1)) {
+        // Prompt 32: with touch aim assist, a new throw replaces the oldest disc still bouncing, so the
+        // shot always leaves toward the bracketed enemy. On desktop the single disc stays (blink to disc).
+        if (!this.discRecycle) return;
+        this.shots.splice(this.shots.indexOf(discs[0]), 1);
+      }
+    }
     this.fireCD = weaponTuning[w].cooldown;
     this.weaponSound(["throw", "slash", "shot", "rail"][w]);
     const color = vfx.colors[w];
@@ -1206,13 +1215,16 @@ export class Game {
     this.sound.push("hurt");
     this.burst(this.p, pink);
     if (this.hp <= 0) {
-      this.runDeaths++;
-      this.save.stats.deaths++;
-      writeSave(this.save);
       if (this.hasBackup) {
+        // Prompt 32: a Backup revive is not a death (it keeps the "win without dying" cosmetic).
         this.hasBackup = false;
         this.revive();
-      } else this.state = "dead";
+      } else {
+        this.runDeaths++;
+        this.save.stats.deaths++;
+        writeSave(this.save);
+        this.state = "dead";
+      }
     }
   }
   grant(item: string, replace?: number) {

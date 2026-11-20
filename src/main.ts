@@ -443,6 +443,7 @@ function start() {
   chestHintUntil = 0;
   g = new Game(progression, startingFloor, startingWeapon, startingDifficulty);
   g.tactile = coarse.matches;
+  g.discRecycle = coarse.matches && aimAssist;
   // Prompt 22: the tutorial runs on the first run, or when asked for from the title or pause menu.
   if (forceTutorial || !tutorialDone()) tutorial.begin(g, coarse.matches);
   else tutorial.attach(g, coarse.matches);
@@ -506,6 +507,7 @@ function terminal() {
       ${weapons.map((name, index) => item("weapon-" + index, name, PROGRESSION.weaponUnlock, unlocks.weapons.includes(index))).join("")}
       ${implants.slice(IMPLANT.siphon).map((name, index) => {
         const id = index + IMPLANT.siphon;
+        if (id === IMPLANT.nullwall) return ""; // Prompt 32: chest/vault legendary, not sold here.
         return item("implant-" + id, name, PROGRESSION.implantUnlock, unlocks.implants.includes(id));
       }).join("")}
       ${item("credits", "+10 CR iniciales", PROGRESSION.startingCreditsCost, unlocks.credits)}
@@ -722,7 +724,7 @@ el("modal").onchange = (e) => {
   if (selector.id === "large-mode") { toggleLargeMode(); return; }
   if (selector.id === "tips") { setTipsEnabled(!tipsEnabled()); return; }
   if (selector.id === "desk-assist") { deskAssist = !deskAssist; try { localStorage.setItem("kernel-aim-assist-desktop", deskAssist ? "on" : "off"); } catch {} return; }
-  if (selector.id === "aim-assist") { aimAssist = !aimAssist; writeAimAssist(aimAssist); return; }
+  if (selector.id === "aim-assist") { aimAssist = !aimAssist; writeAimAssist(aimAssist); if (g) g.discRecycle = coarse.matches && aimAssist; return; }
   if (selector.id === "auto-aim") { autoAim = !autoAim; writeAutoAim(autoAim); document.body.classList.toggle("auto-aim", autoAim); return; }
   if (selector.id !== "control-mode") return;
   if (selector.value !== "teclado" && selector.value !== "raton") return;
@@ -1278,6 +1280,11 @@ function accountPanel() {
     </div>
     <p class="acc-meta">${creating ? "Tu cuenta usa tu correo. Después puedes agregar una passkey (Face ID, Touch ID o huella) para entrar sin contraseña." : "La passkey funciona si ya la agregaste desde tu cuenta."}</p>` + btn("back", "Volver");
 }
+// Turnstile (off until the keys exist, see worker/index.ts). To turn on, load
+// https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit, render the widget inside the
+// account form with account().providers.turnstile as sitekey, and send its token as `turnstile`
+// in register() / login():
+//   const turnstileToken = () => (window as any).turnstile?.getResponse?.() ?? "";
 const val = (id: string) => document.querySelector<HTMLInputElement>(`#${id}`)?.value ?? "";
 async function accountAction(action: string) {
   accountNote = "";
