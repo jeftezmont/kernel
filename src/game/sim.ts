@@ -3,6 +3,7 @@ import {
   H,
   TAU,
   enemies,
+  firstFloorEncounters,
   Kind,
   weapons,
   implants,
@@ -115,8 +116,13 @@ export class Game {
     }
     this.effect("ring", p, color);
   }
+  private introductoryRoom = -1;
   enter(r: Room, x: number, y: number) {
     this.room = r;
+    this.introductoryRoom =
+      this.level === 1 && r.type === "combat"
+        ? this.rooms.filter((room) => room.type === "combat").indexOf(r)
+        : -1;
     this.p = { x, y };
     this.shots = [];
     this.foes = [];
@@ -129,10 +135,14 @@ export class Game {
         const ks: Kind[] = ["sentry", "node", "hunter", "aegis"];
         const n = Math.min(8, 3 + this.level);
         const offset = Math.floor(Math.random() * 4);
-        for (let i = 0; i < n; i++) {
-          const a = (i * TAU) / n;
+        const group =
+          firstFloorEncounters[this.introductoryRoom] ??
+          Array.from({ length: n }, (_, i) => ks[(i + offset) % ks.length]);
+        const away = Math.atan2(H / 2 - y, W / 2 - x);
+        for (let i = 0; i < group.length; i++) {
+          const a = away + (i * TAU) / group.length;
           this.spawn(
-            ks[(i + offset) % 4],
+            group[i],
             W / 2 + Math.cos(a) * 230,
             H / 2 + Math.sin(a) * 130,
           );
@@ -163,7 +173,12 @@ export class Game {
       )
         y = b.y - 24;
     }
-    const max = enemies[k].hp * (1 + 0.28 * (this.level - 1));
+    const early = this.introductoryRoom >= 0 && this.introductoryRoom < 2;
+    const max =
+      early && k === "sentry"
+        ? 32
+        : (k === "boss" && this.level === 1 ? 460 : enemies[k].hp) *
+          (1 + 0.28 * (this.level - 1));
     this.foes.push({
       x,
       y,
@@ -171,7 +186,7 @@ export class Game {
       id: this.id++,
       hp: max,
       max,
-      t: 1.3,
+      t: early ? 2.4 + this.foes.length * 0.65 : 1.3,
       angle: 0,
       spawn: 0.8,
       stun: 0,
@@ -552,7 +567,18 @@ export class Game {
       this.room.clear = true;
       this.sound.push("unlock");
       if (this.room.type === "combat") {
-        this.msg("SECTOR DESPEJADO");
+        this.msg(
+          this.introductoryRoom === 0
+            ? "SECTOR DESPEJADO · BUSCA LA PUERTA COFRE"
+            : "SECTOR DESPEJADO",
+        );
+        if (
+          this.introductoryRoom >= 0 &&
+          this.introductoryRoom < 2 &&
+          !this.room.orbs.length
+        ) {
+          this.room.orbs.push({ x: W / 2, y: H / 2, gold: false });
+        }
         if (Math.random() < 0.22)
           this.grant(
             Math.random() < 0.5 ? "Carga de PEM" : "Reparación de escudo",
@@ -629,9 +655,10 @@ export class Game {
         (Math.sin(a) * radial + Math.cos(a) * 0.7) * v * dt,
       );
       if (f.t <= 0) {
-        shoot(a, 200);
+        const early = this.introductoryRoom >= 0 && this.introductoryRoom < 2;
+        shoot(a, early ? 135 : 200);
         f.burst++;
-        f.t = f.burst % 3 ? 0.16 : 1.8;
+        f.t = early ? 2.2 : f.burst % 3 ? 0.16 : 1.8;
       }
     }
     if (f.k === "aegis") {
@@ -662,9 +689,10 @@ export class Game {
         f.seq++;
         const phase = f.seq % 4;
         if (phase === 1 || phase === 3) {
-          for (let j = 0; j < 28; j++)
+          const count = this.level === 1 ? 20 : 28;
+          for (let j = 0; j < count; j++)
             if ((j + f.seq) % 9 > 1)
-              shoot(a + (j * TAU) / 28, phase === 1 ? 140 : 175);
+              shoot(a + (j * TAU) / count, phase === 1 ? 140 : 175);
           f.t = 2;
         } else if (phase === 0 && f.phase === 2 && this.foes.length < 4) {
           this.spawn("sentry", f.x - 130, f.y);

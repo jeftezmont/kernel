@@ -24,6 +24,13 @@ export const enemies = {
   boss: { hp: 620, speed: 0, color: "#ff347b" },
 };
 export type Kind = keyof typeof enemies;
+export const firstFloorEncounters: Kind[][] = [
+  ["sentry"],
+  ["sentry", "sentry"],
+  ["sentry", "node"],
+  ["sentry", "hunter", "node"],
+  ["sentry", "aegis", "node"],
+];
 export const cyan = "#00f0ff",
   pink = "#ff347b",
   lime = "#a8ff35";
