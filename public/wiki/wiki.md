@@ -3,21 +3,81 @@ source: craft
 document: KERNEL · Wiki
 blockId: c766b207-f3e8-7a29-9b21-a3c784937fb6
 craftUrl: craftdocs://open?spaceId=0e92e3e6-8f0c-04b9-a009-64c691c75f28&blockId=c766b207-f3e8-7a29-9b21-a3c784937fb6
-modified: 2026-11-20T07:30:00-06:00
-synced: 2026-11-20T07:30:00-06:00
+modified: 2026-11-29T02:30:00-06:00
+synced: 2026-11-29T02:30:00-06:00
 ---
 
-Fuente única del diseño junto con el GDD. Actualizado 2026-11-20.
+Manual de KERNEL: empieza por la Guía del jugador. Actualizado 2026-11-29.
 
 Roguelite cyberpunk de vista cenital, estilo Enter the Gungeon, con look vectorial neón y efecto CRT. Bajas **8 pisos en 4 sectores** hasta ROOT // KERNEL, subes tu calor con cada kill y decides cuánto arriesgar antes de sobrecalentarte.
 
 - **Género:** Roguelite top-down
-- **Plataforma:** Web → Mac / iOS
-- **Motor:** Vite + TypeScript + Canvas
+- **Plataforma:** Web (PC, Mac y celular) · app nativa para iPhone y iPad (beta en TestFlight)
+- **Motor:** Vite + TypeScript + Canvas en la web · Swift + SwiftUI en iOS
 - **Partida:** 8 pisos · ≈ 40 min
 - **Diseño:** Nehemías
 - **Visual:** Bez
 - **Build / deploy:** Debian · The GOAT
+
+## 00 Guía del jugador
+
+Todo lo que necesitas para jugar, en una página. El resto de la wiki es el manual completo: armas, jefes, economía y números.
+
+### Dónde jugar
+
+| Dónde | Cómo | Controles |
+| --- | --- | --- |
+| PC y Mac | Navegador en kernel.jeftezmont.me | Teclado y mouse · G modo grande · F11 pantalla completa |
+| Celular (navegador) | La misma dirección; puedes añadirla a la pantalla de inicio | Táctiles |
+| iPhone y iPad | App nativa KERNEL, beta en TestFlight por invitación · iOS 27.2 o más reciente | Táctiles, en horizontal |
+
+### Cómo se juega en un minuto
+
+- Bajas **8 pisos** hasta ROOT // KERNEL. Cada piso tiene salas de combate, cofres, una clínica Ripperdoc y un jefe.
+- Cada kill sube tu **calor**. Desde **50 °C** entras en **Overclock**: +35 % de daño y más velocidad. A **100 °C** te sobrecalientas: durante 3 s pierdes el Overclock y el salto. Si dejas de matar, el calor baja solo.
+- Las puertas se cruzan caminando y los objetos se recogen pasando encima. USAR abre cofres y la clínica.
+- Gastas **créditos** en la Ripperdoc (mejoras de arma, implantes, curación). Los **fragmentos** que ganas desbloquean armas y cosméticos para las siguientes partidas.
+- Si mueres, vuelves al inicio o al último elevador de checkpoint (pisos 3, 5 y 7).
+
+### Controles
+
+| Acción | PC / Mac | Celular (web) | App iPhone / iPad |
+| --- | --- | --- | --- |
+| Mover | WASD o flechas | Palanca izquierda | Palanca izquierda (aparece donde tocas) |
+| Apuntar y disparar | Mouse + clic izquierdo | Mando rosa | Mando rosa · apuntado asistido |
+| Salto (blink) | Espacio o clic derecho | SALTO | SALTO |
+| Ranura 1 · arma | 1, Q / E o rueda | Ranura 1 | Ranura 1 (toca para cambiar) |
+| Ranura 2 · PEM | 2 o C | PEM | PEM |
+| Ranura 3 · power-up | 3 | Ranura 3 | Ranura 3 |
+| Usar | F | USAR | USAR |
+| Inventario | Tab | INV | INV |
+| Mapa | M | Toca el minimapa | Toca el minimapa |
+| Pausa y ajustes | Esc | ⏸ | ⏸ |
+
+### Consejos para empezar
+
+- **No te quedes quieto.** Las torretas te bajan la vida rápido si no te mueves.
+- **Rebota el disco.** Un kill con rebote da más calor y más créditos.
+- **Juega en Overclock**, entre 50 y 99 °C: es donde más daño haces y donde ganas el doble de créditos por kill. Cerca de 100 °C, mide tus kills para no sobrecalentarte en mal momento.
+- **El PEM borra las balas cercanas.** Guárdalo para cuando te rodeen.
+- **Empieza en Fácil** y haz el Tutorial del menú. El apuntado asistido viene encendido en móvil.
+
+### App para iPhone y iPad
+
+KERNEL también es una app nativa (Swift) para iPhone y iPad, en horizontal. Es el mismo juego, adaptado al tacto:
+
+- Salas un 35 % más grandes para tener espacio con el pulgar, con la cámara siguiéndote y algunos enemigos más por sala.
+- Controles con efecto de vidrio (Liquid Glass), menús centrados y ajustes con interruptores.
+- El progreso se guarda en el dispositivo. Por ahora no comparte progreso con la web ni tiene cuentas.
+- Está en beta en TestFlight. Para probarla hace falta invitación.
+
+### Preguntas frecuentes
+
+- **¿Se guarda mi progreso?** Sí. En la web se guarda en tu navegador, y si creas una cuenta también en la nube. En la app de iOS se guarda en el dispositivo.
+- **¿La app y la web comparten progreso?** Todavía no; son partidas separadas.
+- **¿Necesito internet?** La app de iOS funciona sin conexión. La web necesita conexión para cargar.
+- **Está muy difícil, ¿qué hago?** Baja a Fácil, deja encendido el apuntado asistido y repite el Tutorial desde el menú o desde la pausa.
+- **¿Dónde veo armas, jefes y números?** En las secciones de abajo; la calculadora de golpes está al final.
 
 ## Pilares de diseño
 
@@ -846,5 +906,6 @@ Los 7 pendientes del 2026-11-20 quedaron como Propuesta de diseño (pendiente de
 - Prompt 35 (Claude) · Más enemigos por sala en los tres modos (Fácil ×0.9, Medio ×1.35, Difícil ×2, base 4 + piso) y ×1.3 extra con apuntado asistido o disparo automático; máximo 16, en dos anillos.
 - Prompt 36: pisos con decisiones. Desde el piso 2 hay dos rutas al jefe (corta: 2 salas; larga: 4–5 salas con cofres, élite y bóveda) que se juntan en una sala de Respiro (+1 vida y núcleo frío, una vez) antes del jefe. Salas con objetivo: Oleadas, Sobrevive 30 s, Núcleo, Élite (suelta llave de bóveda), Zona fría y Mini-jefe en pisos pares. Cada sector tiene sus propias coberturas. Un evento aleatorio por piso (10) y modo sin fin con modificadores acumulables (12) que suben dificultad y puntos; se elige 1 de 3 antes de cada piso. Minimapa rediseñado con iconos por tipo de sala y mapa completo que se abre con M, el botón Mapa o tocando el minimapa; muestra rutas, tipos de sala, evento activo y leyenda. Auditado con tres agentes y corregido.
 - Prompt 37: en modo grande la tira de teclas (Salto, PEM, power-up, Inv., Usar) pasa a la esquina inferior izquierda y se atenúa; ya no tapa la puerta de abajo ni su rótulo. El rótulo de la puerta de abajo ahora se lee derecho.
+- App iOS (2026-11-29): KERNEL nativo en Swift para iPhone y iPad, en horizontal, en beta en TestFlight (build 4). Splash animado con el logo de ISNOM, menú horizontal, controles táctiles con Liquid Glass, menús centrados y ajustes con interruptores. Salas un 35 % más grandes con un 15 % más de enemigos (máximo 19), balanceadas con un bot que juega solo contra el tamaño anterior. Progreso solo en el dispositivo. La wiki estrena la Guía del jugador y la vista Jugador por defecto.
 - Antes: pasada grande (Ripperdoc con NPC y stats, escudo del Aegis rompible, 8 pisos en 4 sectores con sus jefes, mejoras Mk II/III con mods, cosméticos y vestidor), prompt 15 (trampas por sector, precios de Ripperdoc +15 % por piso con Backup en 60, Rootkit con 60 de vida, sala NULLWALL, Q/E para armas y PEM en C) y prompt 16 (F para interactuar y teclas visibles en desktop).
 - Falta probar en iPhone físico: «Agregar a inicio» y 60 fps.
