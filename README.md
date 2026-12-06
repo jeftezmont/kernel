@@ -119,7 +119,7 @@ sequenceDiagram
     participant W as Worker
     participant D as D1
 
-    J->>N: Entra (correo o passkey)
+    J->>N: Entra con correo y contraseña
     N->>W: POST /api/login
     W-->>N: Sesión
     N->>W: GET /api/save
@@ -298,7 +298,7 @@ sequenceDiagram
     participant W as Worker
     participant D as D1
 
-    P->>B: Signs in (email or passkey)
+    P->>B: Signs in with email and password
     B->>W: POST /api/login
     W-->>B: Session
     B->>W: GET /api/save
